@@ -193,7 +193,10 @@ function openApp(backend, userId, url = 'https://kz.test/', extra, keepStorage) 
     assert.ok(!D.querySelector('[data-kbaddtype]')); const f = D.querySelector(`[data-kbadd="${E('__life.id')}"]`); f.querySelector('input').value = 'Сходить к врачу';
     f.dispatchEvent(new w.Event('submit', { bubbles:true, cancelable:true })); await wait(40);
     assert.ok(E(`kbItems([__life]).some(i => i.x.name === 'Сходить к врачу')`) && !D.querySelector('.kb-board .kb-type')); ok('жизнь: задача создаётся, без «стратегическая/операционная»');
-    E(`db.prefs.life = true; window.__l2 = createInfoBoard('Дом', today())`); assert.ok(E('__l2.life') && E('isLifeP(ig)')); E('delete db.prefs.life');
+    E(`db.prefs.life = true; window.__l2 = createInfoBoard('Дом', today())`); assert.ok(E('__l2.life') && E('isLifeP(ig)'));
+    E(`ui.view = 'w12'; render()`); await wait(20); assert.ok(E(`ui.view`) === 'production' && D.querySelector('.tabs [data-view="w12"]').hidden); ok('«Жизнь»: нет «Дорожной карты» (12 недель)');
+    E(`ui.view = 'mytasks'; render()`); await wait(20); assert.ok(!/Стратегические/.test(D.getElementById('app').textContent) && D.querySelectorAll('.td-sec').length === 1); ok('«Жизнь»: «Мои задачи» одним списком, без стратегических');
+    E('delete db.prefs.life; ui.view = "production"; render()');
     ok('пространство «Жизнь»: новые площадки сразу «жизненные», типов задач нет во всём пространстве'); }
   { // ответственный во «Входящих»: по имени или по роли из голосового; при «Утвердить» задача получает ответственного
     E(`db.users.push({ id:'uAnya', name:'Аня Петрова', dept:'Ассистент', role:'specialist', status:'active' }, { id:'uMont', name:'Игорь', dept:'Монтаж и моушн', role:'specialist', status:'active' })`);

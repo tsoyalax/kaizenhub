@@ -2882,6 +2882,7 @@ function ipDirChips(all, cur){
 const ipCat = () => { if (ui.ipCatForce) return ui.ipCatForce; const cur = projById(ui.prodProject); return cur && isLifeP(cur) ? 'life' : 'work'; };
 const catBoards = () => infoBoards();   // «Работа» и «Жизнь» — отдельные пространства, внутри пространства делить не нужно
 function infoTabsHtml(){
+  if (db.prefs?.life && infoBoards().length <= 1) return '';   // «Жизнь»: одна доска, без направлений и проектов
   const all = catBoards(); const cur = infoBoard(); const t0 = today(); const hasLife = infoBoards().some(isLifeP);
   const seg = `<span class="ip-cat kind-seg" role="group" aria-label="Работа или жизнь"><button type="button" data-ipcat="work" aria-pressed="${ipCat() === 'work'}">${IP_KIND_SVG('work')}Работа</button><button type="button" data-ipcat="life" aria-pressed="${ipCat() === 'life'}">${IP_KIND_SVG('life')}Жизнь</button></span>`;
   return `<div class="ip-row" role="tablist" aria-label="Направления"><span class="ip-l">Направления</span>
@@ -4404,7 +4405,10 @@ function render(){
   document.body.dataset.kind = GUEST ? '' : (db?.prefs?.kind || 'agency');
   if (isInfo() && !GUEST){ if (INFO_HIDDEN.includes(ui.view)) ui.view = 'production'; try { ensureInfoBoard(); syncInfoNames(); } catch(e) {} }
   INFO_HIDDEN.forEach(v => { const b = $(`.tabs [data-view="${v}"]`); if (b) b.hidden = isInfo() && !GUEST; });
-  ['content', 'funnel', 'priority', 'beta', 'w12'].forEach(v => { const b = $(`.tabs [data-view="${v}"]`); if (b) b.hidden = !isInfo() || GUEST || INFO_HIDDEN.includes(v) || (v === 'funnel' && !SHOW_AI_FUNNEL) || (v === 'content' && !SHOW_CONTENT); });
+  // пространство «Жизнь»: без «Дорожной карты» (12 недель), «Контента» и беты — только доска и задачи
+  const LIFE_HIDE = ['w12', 'content', 'beta', 'funnel', 'priority']; const lifeSp = !!db?.prefs?.life;
+  ['content', 'funnel', 'priority', 'beta', 'w12'].forEach(v => { const b = $(`.tabs [data-view="${v}"]`); if (b) b.hidden = !isInfo() || GUEST || INFO_HIDDEN.includes(v) || (v === 'funnel' && !SHOW_AI_FUNNEL) || (v === 'content' && !SHOW_CONTENT) || (lifeSp && LIFE_HIDE.includes(v)); });
+  if (lifeSp && LIFE_HIDE.includes(ui.view)) ui.view = 'production';
   if (ui.view === 'content' && !SHOW_CONTENT) ui.view = 'production';
   { const tb = $('.tabs [data-view="today"]'); if (tb && !SHOW_TODAY) tb.hidden = true; if (ui.view === 'today' && !SHOW_TODAY) ui.view = isInfo() ? 'production' : 'matrix'; }
   if (ui.view === 'inbox') ui.view = 'production';   // «Входящие» теперь колонка в «Производстве»
@@ -5679,7 +5683,7 @@ function inboxColHtml(boards){
         ${one ? `<input type="hidden" data-inb value="${p.id}">` : `<select data-inb aria-label="Площадка">${boards.map(b => `<option value="${b.id}" ${b.id === p.id ? 'selected' : ''}>${esc(b.name)}</option>`).join('')}</select>`}
         <select data-ind aria-label="Отдел">${deptSel(p, x.dept)}</select>
         ${inWhoSel(x, 'data-inwho')}
-        <select data-intt aria-label="Тип задачи">${Object.entries(KB_TYPES).map(([k, l]) => `<option value="${k}" ${(x.ttype || 'oper') === k ? 'selected' : ''} title="${KB_TYPE_HINT[k]}">${l}</option>`).join('')}</select>
+        ${db.prefs?.life ? '' : `<select data-intt aria-label="Тип задачи">${Object.entries(KB_TYPES).map(([k, l]) => `<option value="${k}" ${(x.ttype || 'oper') === k ? 'selected' : ''} title="${KB_TYPE_HINT[k]}">${l}</option>`).join('')}</select>`}
         <input type="date" data-indue value="${x.due || ''}" aria-label="Срок">
         <span class="in-act"><button class="primary" title="Утвердить — задача уйдёт в «К выполнению» с выбранным отделом, типом и сроком">Утвердить</button><button type="button" class="icon-btn" data-indel="${x.id}" title="Удалить" aria-label="Удалить «${esc(x.text)}»">${ICON_X}</button></span></form></div>`; };
   return `<section class="pf-col kb-in" aria-label="Входящие"><header><div><b>${INBOX_ICO}Входящие</b><span class="kb-n">${list.length}</span></div><small>После планёрок, созвонов, переговоров — потом разносим по отделам</small></header>
@@ -5932,7 +5936,7 @@ document.addEventListener('submit', e => {
   let s = p?.stages.find(y => y.id === dv);
   if (!s && p && dv.startsWith('new:') && canEditProject(p)){ const nm = dv.slice(4).trim().slice(0, 40); s = p.stages.find(y => norm(y.name) === norm(nm)); if (!s){ s = addStage(p); s.name = nm; s.custom = true; addLog(p, `Добавлен отдел «${nm}» (предложил Claude по задачам из входящих)`); } }
   if (!p || !s || !canEditProject(p)) return;
-  const nx = { id:uid(), name:x.text, done:false, at:new Date().toISOString(), src:x.src }; if (f.querySelector('[data-intt]').value === 'strat') nx.ttype = 'strat';
+  const nx = { id:uid(), name:x.text, done:false, at:new Date().toISOString(), src:x.src }; if (f.querySelector('[data-intt]')?.value === 'strat') nx.ttype = 'strat';
   const due = f.querySelector('[data-indue]').value; if (due) nx.due_date = due;
   (s.subs = s.subs || []).push(nx); db.prefs.inbox = inboxAll().filter(y => y.id !== x.id);
   const wid = f.querySelector('[data-inwho]')?.value || '';
@@ -9677,9 +9681,10 @@ function renderTodo(who){
 // «Мои задачи» двумя блоками — «Операционные» и «Стратегические»; в каждом поле «Новая задача» (своя внутренняя задача с этим типом)
 const tdType = i => i.kind === 'i' ? (i.it.ttype === 'strat' ? 'strat' : 'oper') : i.x ? kbTT(i.x) : 'oper';
 function tdSplitHtml(list, row){
-  return [['oper', 'Операционные'], ['strat', 'Стратегические']].map(([k, l]) => { const xs = list.filter(i => tdType(i) === k);
+  const groups = db.prefs?.life ? [['oper', 'Задачи']] : [['oper', 'Операционные'], ['strat', 'Стратегические']];   // «Жизнь» — одним списком
+  return groups.map(([k, l]) => { const xs = db.prefs?.life ? list : list.filter(i => tdType(i) === k);
     return `<section class="td-sec td-${k}"><h3>${l} <span class="hint">${xs.filter(i => !i.done).length}</span></h3>
-      ${GUEST ? '' : `<form class="td-add" data-tdadd="${k}"><input placeholder="Новая ${k === 'strat' ? 'стратегическая' : 'операционная'} задача" maxlength="200" aria-label="Новая задача: ${l}"><input type="date" aria-label="Срок"><button class="ghost">Добавить</button></form>`}
+      ${GUEST ? '' : `<form class="td-add" data-tdadd="${k}"><input placeholder="${db.prefs?.life ? 'Новая задача' : `Новая ${k === 'strat' ? 'стратегическая' : 'операционная'} задача`}" maxlength="200" aria-label="Новая задача: ${l}"><input type="date" aria-label="Срок"><button class="ghost">Добавить</button></form>`}
       ${xs.length ? `<ul class="td-list">${xs.map(row).join('')}</ul>` : '<p class="hint">Пока пусто.</p>'}</section>`; }).join('');
 }
 document.addEventListener('submit', e => { const f = e.target.closest?.('[data-tdadd]'); if (!f) return; e.preventDefault();
