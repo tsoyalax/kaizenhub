@@ -6117,7 +6117,11 @@ function timelineHtml(p){
 // ---------- Дорожная карта: «12 недель» — цель на 12 недель, цель каждой недели, задачи доски привязаны к неделям ----------
 // db.prefs.w12 = { start:'YYYY-MM-DD', goal:'', weeks:[{ goal:'' } ×12] }; у задачи доски x.w12 = номер недели (1–12).
 const W12_DAYS = 84;
-const W12_STRAT_W = 3;               // вес стратегической задачи в Execution Score
+const W12_STRAT_W = 70;              // доля стратегических задач в Execution Score, %; операционные — остальное
+// оценка в процентах: 70% — сколько процентов стратегических сделано, 30% — операционных; если одного вида нет — по другому
+const w12Split = a => { const s = a.filter(i => kbTT(i.x) === 'strat'), o = a.filter(i => kbTT(i.x) !== 'strat'); const r = l => l.length ? Math.round(l.filter(i => i.st === 'done').length / l.length * 100) : null;
+  const sr = r(s), or = r(o); const score = sr == null && or == null ? null : sr == null ? or : or == null ? sr : Math.round(sr * W12_STRAT_W / 100 + or * (100 - W12_STRAT_W) / 100);
+  return { score, s:{ n:s.length, d:s.filter(i => i.st === 'done').length, r:sr }, o:{ n:o.length, d:o.filter(i => i.st === 'done').length, r:or } }; };
 const W12_WIP = [20, 30];            // задач на неделю: больше 20 — «перегруз» (жёлтый), больше 30 — красный
 // закрыть неделю можно только с её воскресенья (в любой неделе 7 дней — воскресенье в ней ровно одно)
 const w12SunOf = (n, w = db.prefs ? w12() : null) => { if (!w?.start) return ''; const ws = addDays(w.start, (n - 1) * 7); for (let i = 0; i < 7; i++){ const d = addDays(ws, i); if (parse(d).getDay() === 0) return d; } return addDays(ws, 6); };
@@ -6140,12 +6144,11 @@ function w12Calc(w = w12()){
   const brd = n => { const id = w.weeks[n - 1]?.board; return id ? infoBoards().find(p => p.id === id) : null; };
   const of = n => { const b = brd(n); return items.filter(i => (b && i.p === b) || +i.x.w12 === n).filter((i, k, a) => a.indexOf(i) === k); };
   const doneOf = n => of(n).filter(i => i.st === 'done').length;
-  // взвешенно: стратегическая задача весит ×3, операционная ×1 — 2 проваленные главные задачи не спрячутся за 15 мелкими
-  const wt = i => kbTT(i.x) === 'strat' ? W12_STRAT_W : 1;
-  const wRate = n => { const a = of(n); const tot = a.reduce((m, i) => m + wt(i), 0); return tot ? Math.round(a.filter(i => i.st === 'done').reduce((m, i) => m + wt(i), 0) / tot * 100) : null; };
+  // в процентах: стратегические дают W12_STRAT_W% оценки, операционные — остальное (см. w12Split)
+  const wRate = n => w12Split(of(n)).score;
   const closed = n => !!w.weeks[n - 1]?.review || (of(n).length > 0 && doneOf(n) === of(n).length);   // закрыта ревью или все задачи в «Готово»
   let open = 1; while (open <= 12 && closed(open)) open++;                       // неделя, на которой вы сейчас (по задачам)
-  return { w, items, brd, of, doneOf, closed, open, wRate, wt };
+  return { w, items, brd, of, doneOf, closed, open, wRate };
 }
 // неделя, к которой привязана доска (для плашки «Цель недели» на самой доске)
 const w12OfBoard = pid => { if (!pid || !db.prefs) return null; for (const w of w12Dirs()){ if (!w.start) continue; const i = (w.weeks || []).findIndex(x => x?.board === pid); if (i >= 0) return { w, n:i + 1 }; } return null; };
@@ -6204,7 +6207,7 @@ function w12DirBar(){
 }
 function renderW12(){
   if (w12().start && w12EnsureBoard()) commit();
-  const { w, items, brd, of, doneOf, closed, open, wRate, wt } = w12Calc(); const t0 = today();
+  const { w, items, brd, of, doneOf, closed, open, wRate } = w12Calc(); const t0 = today();
   if (!w.start){
     app.innerHTML = `<div class="w12">${w12DirBar()}<div class="w12-hero w12-new"><small class="w12-kick">Дорожная карта · ${esc(w12Name(w))} · 12 недель</small>
       <h2>Год за 12 недель</h2><p class="lead">Одна большая цель, на каждую неделю — своя цель и своя доска. Закрыли все задачи доски — неделя закрыта, открывается следующая.</p>
@@ -6221,9 +6224,9 @@ function renderW12(){
   const fin = scores.filter(x => x != null); const exAvg = fin.length ? Math.round(fin.reduce((a, b) => a + b, 0) / fin.length) : null;
   const good = fin.filter(x => x >= 85).length; const exCls = x => x == null ? '' : x >= 85 ? 'ok' : x >= 65 ? 'mid' : 'bad';
   const allT = Array.from({ length:12 }, (_, i) => of(i + 1)); const totT = allT.reduce((a, l) => a + l.length, 0), totD = allT.reduce((a, l) => a + l.filter(i => i.st === 'done').length, 0);
-  // прогресс цикла — тоже по весу: стратегическая задача = W12_STRAT_W балла, операционная = 1
-  const allI = allT.flat(); const totW = allI.reduce((m, i) => m + wt(i), 0), doneW = allI.filter(i => i.st === 'done').reduce((m, i) => m + wt(i), 0);
-  const cyc = totW ? Math.round(doneW / totW * 100) : 0;
+  // прогресс цикла — так же в процентах: стратегические W12_STRAT_W%, операционные — остальное
+  const allI = allT.flat(); const sp = w12Split(allI); const cyc = sp.score || 0;
+  const spTxt = x => `${x.d} из ${x.n}${x.r != null ? ' · ' + x.r + '%' : ''}`;
   const behind = wk >= 1 && wk <= 12 && open < wk;
   const cw = Math.min(open, 12), cb = brd(cw), ca = of(cw).length, cd = doneOf(cw);
   const strip = Array.from({ length:12 }, (_, i) => { const n = i + 1; const st = closed(n) ? 'done' : n === open ? 'cur' : n > open ? 'lock' : '';
@@ -6258,9 +6261,9 @@ function renderW12(){
       <div class="w12-ex ${exCls(exAvg)}"><small>Execution Score · среднее по завершённым неделям</small><div><b>${exAvg == null ? '—' : exAvg + '%'}</b><span>цель 85%+</span></div>
         <i class="w12-exb"><b style="width:${exAvg || 0}%"></b><em style="left:85%"></em></i>
         <small>${fin.length ? `${good} из ${fin.length} ${plural(fin.length, 'недели', 'недель', 'недель')} на 85%+${exAvg != null && exAvg < 85 ? ' · держите дисциплину: закрывайте задачи недели в её срок' : ''}` : 'Появится после первой завершённой недели'}</small></div>
-      <div class="w12-ex"><small>Прогресс цикла · по весу задач</small><div><b>${cyc}%</b><span>${totD} из ${totT} задач · ${doneW} из ${totW} баллов</span></div><i class="w12-exb"><b style="width:${cyc}%"></b></i><small>${nClosed} из 12 недель закрыто · прошло ${pct}% срока</small></div>
+      <div class="w12-ex"><small>Прогресс цикла</small><div><b>${cyc}%</b><span>стратегические ${spTxt(sp.s)} · операционные ${spTxt(sp.o)}</span></div><i class="w12-exb"><b style="width:${cyc}%"></b></i><small>${nClosed} из 12 недель закрыто · прошло ${pct}% срока</small></div>
       <div class="w12-ex"><small>Недели по выполнению</small><div class="w12-bars">${scores.map((x, i) => `<span title="Неделя ${i + 1}${x != null ? ': ' + x + '%' : ''}" class="${exCls(x)}${i + 1 === wk ? ' cal' : ''}"><i style="height:${x == null ? 4 : Math.max(6, x)}%"></i></span>`).join('')}<em style="bottom:85%"></em></div><small>линия — 85%</small></div></div>
-    <p class="w12-legend">Проценты считаются по весу: стратегическая задача — ${W12_STRAT_W} балла, операционная — 1. Так две проваленные главные задачи не спрячутся за десятью мелкими.</p>
+    <p class="w12-legend">Как считается: ${W12_STRAT_W}% оценки — доля сделанных стратегических задач, ${100 - W12_STRAT_W}% — операционных. Сделали все стратегические и половину операционных — ${W12_STRAT_W + Math.round((100 - W12_STRAT_W) / 2)}%. Если задач одного вида нет — оценка по другому.</p>
     ${behind ? `<p class="w12-warn">Отставание от календаря: ${wk - open} ${plural(wk - open, 'неделя', 'недели', 'недель')}. Закройте задачи недели ${open}, чтобы догнать.</p>` : ''}
     ${open <= 12 ? `<div class="w12-now"><div class="w12-now-l"><small>Цель этой недели · неделя ${cw}</small><b>${w.weeks[cw - 1].goal ? esc(w.weeks[cw - 1].goal) : '<span class="hint">Впишите цель недели в карточке ниже</span>'}</b>${(w.metrics || []).length ? `<div class="w12-ms">${w12MetricRows(w, cw, true)}</div>${w12Diag(w, cw)}` : ''}${w12Load(ca) ? `<p class="w12-wip ${w12Load(ca)}">⚠ Перегруз недели: ${ca} задач (норма до ${W12_WIP[0]}). Перекиньте часть в бэклог — иначе к пятнице закроется половина.</p>` : ''}</div>
       <div class="w12-now-r"><div class="w12-prog big"><i><b style="width:${wRate(cw) || 0}%"></b></i><span>${ca ? `${cd} из ${ca} задач · ${wRate(cw)}%` : 'нет задач'}</span></div>${cb ? `<button class="ghost" data-w12open="${cb.id}">Открыть доску</button>` : '<span class="hint">Привяжите доску к неделе ↓</span>'}${w12CloseBtn(cw, 'primary', `Закрыть неделю ${cw}`)}</div></div>` : ''}
@@ -6310,7 +6313,7 @@ function openW12Review(n){
   const key = i => `${i.p.id}|${i.s.id}|${i.x.id}`;
   layer.innerHTML = `<div class="backdrop" data-close></div><div class="modal w12-rvm" role="dialog" aria-modal="true" aria-labelledby="rvT">
     <h2 id="rvT">Закрыть неделю ${n} · Weekly Review</h2>
-    <p class="lead">${c.w.weeks[n - 1].goal ? `Цель недели: <b>${esc(c.w.weeks[n - 1].goal)}</b><br>` : ''}Сделано ${done} из ${c.of(n).length} · Execution Score ${c.wRate(n) ?? 0}% <small class="hint">(стратегические ×${W12_STRAT_W})</small>${c.wRate(n) != null && c.wRate(n) < 85 ? ' — ниже 85%: запишите причину ниже' : ''}</p>
+    <p class="lead">${c.w.weeks[n - 1].goal ? `Цель недели: <b>${esc(c.w.weeks[n - 1].goal)}</b><br>` : ''}Сделано ${done} из ${c.of(n).length} · Execution Score ${c.wRate(n) ?? 0}% <small class="hint">(стратегические ${(s => `${s.s.d} из ${s.s.n}`)(w12Split(c.of(n)))} — ${W12_STRAT_W}% оценки, операционные ${(s => `${s.o.d} из ${s.o.n}`)(w12Split(c.of(n)))} — ${100 - W12_STRAT_W}%)</small>${c.wRate(n) != null && c.wRate(n) < 85 ? ' — ниже 85%: запишите причину ниже' : ''}</p>
     ${open.length ? `<h3 class="sh-h">Не завершено — ${open.length}</h3>
       <div class="w12-rvall">${nx ? `<button type="button" class="ghost" data-rvall="next">Все → на неделю ${nx}</button>` : ''}<button type="button" class="ghost" data-rvall="back">Все → в «Когда-нибудь»</button></div>
       <ul class="w12-rvl">${open.map(i => `<li><span class="w12-chk ${i.st}"></span><div><b>${esc(i.x.name)}</b><small>${esc(i.s.name)}${i.st === 'doing' ? ' · в работе' : ''}</small></div>
@@ -6328,9 +6331,8 @@ document.addEventListener('click', e => {
   layer.querySelectorAll('[data-rvact]').forEach(sel => { const i = all.find(i => `${i.p.id}|${i.s.id}|${i.x.id}` === sel.dataset.rvact); if (!i) return;
     if (sel.value === 'next'){ w12MoveSub(i.p, i.s, i.x, w12NextBoard(n + 1)); moved++; }
     else if (sel.value === 'back'){ w12MoveSub(i.p, i.s, i.x, w12Backlog()); back++; } });
-  const tw = all.reduce((m, i) => m + c.wt(i), 0), dw = all.filter(i => i.st === 'done').reduce((m, i) => m + c.wt(i), 0);
   const wk = w12().weeks[n - 1]; const note = ($('#rvNote')?.value || '').trim();
-  wk.review = { at:new Date().toISOString(), done, moved, backlog:back, total:all.length, score:tw ? Math.round(dw / tw * 100) : 0, note }; if (note) wk.note = note;
+  wk.review = { at:new Date().toISOString(), done, moved, backlog:back, total:all.length, score:w12Split(all).score || 0, note }; if (note) wk.note = note;
   const nb = w12EnsureBoard(w12()); if (nb && !moved) toast(`Доска «${nb.name}» создана`);
   layer.innerHTML = ''; commit(); render(); toast(`Неделя ${n} закрыта · сделано ${done}${moved ? `, перенесено ${moved}` : ''}${back ? `, в бэклог ${back}` : ''}`);
 });

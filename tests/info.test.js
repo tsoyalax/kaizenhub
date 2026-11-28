@@ -382,7 +382,7 @@ let n = 0; const ok = m => { n++; console.log('PASS ' + m); };
     assert.ok(D.querySelector('.kb-board .kb-rep [data-mainton]')); D.querySelector('.kb-rep [data-mainton]').click(); await wait(30);
     assert.ok(D.querySelector('.kb-board .kb-rep [data-radd]')); ok('доска: колонка «Регулярные» — включается и даёт добавить отчёт/KPI'); E(`db.prefs.kind = window.__kr; render()`); }
   { // 12 недель: взвешенный счёт, перегруз недели, действия против результата
-    assert.equal(E(`(() => { const items = [{ x:{ ttype:'strat' }, st:'todo' }, ...Array.from({ length:3 }, () => ({ x:{}, st:'done' }))]; const tot = items.reduce((m, i) => m + (kbTT(i.x) === 'strat' ? W12_STRAT_W : 1), 0); return Math.round(items.filter(i => i.st === 'done').reduce((m, i) => m + 1, 0) / tot * 100); })()`), 50); ok('12 недель: стратегическая задача весит ×3 (3 мелкие из 4 — это 50%, а не 75%)');
+    assert.equal(E(`w12Split([{ x:{ ttype:'strat' }, st:'todo' }, ...Array.from({ length:3 }, () => ({ x:{}, st:'done' }))]).score`), 30); assert.equal(E(`w12Split([{ x:{ ttype:'strat' }, st:'done' }, { x:{}, st:'done' }, { x:{}, st:'todo' }]).score`), 85); ok('12 недель: оценка в процентах — стратегические 70%, операционные 30%');
     assert.equal(E('w12Load(15)'), ''); assert.equal(E('w12Load(25)'), 'mid'); assert.equal(E('w12Load(35)'), 'bad'); ok('12 недель: перегруз — больше 20 задач жёлтый, больше 30 красный');
     assert.ok(/меняйте связку/.test(E(`w12Diag({ metrics:[{ id:'a', kind:'lead' }, { id:'b', kind:'lag' }], weeks:[{ vals:{ a:{ plan:30, fact:30 }, b:{ plan:20, fact:12 } } }] }, 1)`))); ok('12 недель: действия 100%, результат ниже — подсказка «меняйте связку»'); }
   { // направления «Дорожной карты»: у каждого свои 12 недель и доски
