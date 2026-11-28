@@ -6117,7 +6117,7 @@ function w12Calc(w = w12()){
 // неделя, к которой привязана доска (для плашки «Цель недели» на самой доске)
 const w12OfBoard = pid => { if (!pid || !db.prefs) return null; for (const w of w12Dirs()){ if (!w.start) continue; const i = (w.weeks || []).findIndex(x => x?.board === pid); if (i >= 0) return { w, n:i + 1 }; } return null; };
 // доски недель «12 недель» в ряду площадок не показываем — там только проекты; доска недели открывается из «Дорожной карты»
-const w12Hidden = p => !!p && !!w12OfBoard(p.id) && (!!p.w12board || /недел[яи]\s*\d+/i.test(p.name || ''));   // проект, привязанный к неделе вручную, остаётся
+const w12Hidden = p => !!p && !!p.w12board && !!w12OfBoard(p.id);   // прячем только доски, созданные системой; проекты (даже «… · Неделя 1») остаются
 // доска текущей недели направления создаётся сама, когда неделя начинается (старт 12 недель или закрытие предыдущей)
 function w12EnsureBoard(w = w12()){
   if (!w.start) return null; const c = w12Calc(w); if (c.open > 12) return null;
@@ -6249,7 +6249,7 @@ function w12MoveSub(p, s, x, to){
 const w12Backlog = () => infoBoards().find(p => p.w12backlog) || (() => { const p = createInfoBoard('Бэклог', today()); p.w12backlog = true; return p; })();
 const w12BoardName = (n, w = w12()) => w === db.prefs.w12 ? `Неделя ${n}` : `${w12Name(w)} · Неделя ${n}`;
 const w12NextBoard = n => { const w = w12(); const k = w.weeks[n - 1]; let b = k?.board && infoBoards().find(p => p.id === k.board);
-  if (!b && k){ b = createInfoBoard(w12BoardName(n, w), addDays(w.start || today(), (n - 1) * 7)); k.board = b.id; } return b; };
+  if (!b && k){ b = createInfoBoard(w12BoardName(n, w), addDays(w.start || today(), (n - 1) * 7)); b.w12board = true; k.board = b.id; } return b; };
 function openW12Review(n){
   const c = w12Calc(); const open = c.of(n).filter(i => i.st !== 'done'); const done = c.of(n).length - open.length; const nx = n < 12 ? n + 1 : 0;
   const key = i => `${i.p.id}|${i.s.id}|${i.x.id}`;
@@ -6570,7 +6570,7 @@ document.addEventListener('submit', e => {
   const v = f.querySelector('input').value.trim(); if (!v) return;
   const p = projById(f.dataset.kbadd); if (!canEditProject(p)) return;
   const s = p.stages.find(y => y.id === f.querySelector('[data-kbadddept]').value); if (!s) return;
-  const nx = { id:uid(), name:v, done:false, at:new Date().toISOString() }; const ty = f.querySelector('[data-kbaddtype]').value; if (ty === 'strat') nx.ttype = 'strat';
+  const nx = { id:uid(), name:v, done:false, at:new Date().toISOString() }; const ty = f.querySelector('[data-kbaddtype]')?.value; if (ty === 'strat') nx.ttype = 'strat';   // у «Жизни» типа нет
   if (isInfo() && s === contentStage(p)) (s.subs = s.subs || []).unshift(nx); else (s.subs = s.subs || []).push(nx);
   ui.kbAddDept = s.id;
   addLog(p, `Добавлена задача «${v}» в отдел «${s.name}»`); commit();

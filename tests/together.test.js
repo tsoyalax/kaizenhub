@@ -183,6 +183,12 @@ function openApp(backend, userId, url = 'https://kz.test/', extra, keepStorage) 
     assert.ok([...D.querySelectorAll('.kb-dbtn b')].some(b => b.textContent === 'Ассистенты')); ok('отделы: «+ Отдел» создаёт отдел, он сразу виден плиткой');
     assert.ok(!E(`kbDeptStages(ig).some(s => !s.custom && !(s.subs || []).some(x => !x.cycle))`)); ok('отделы: пустые отделы из шаблона в выбор не попадают');
     assert.ok(!E(`itHere({ id:'z', space:'sOther123' })`) && E(`itHere({ id:'z', space:itSpace() })`)); ok('внутренние задачи: из другого пространства не подтягиваются'); }
+  { // площадка «Жизнь»: свои отделы, без типа задачи; задачи добавляются
+    E(`window.__life = createInfoBoard('Здоровье и семья', today(), true); ui.view = 'production'; ui.infoAll = false; ui.prodProject = __life.id; ui.infoMode = 'board'; ui.kbDept = ''; render()`); await wait(40);
+    assert.ok(E('__life.life') && E(`__life.stages.filter(s => !isMaint(s)).map(s => s.name).join()`) === E('LIFE_DEPTS.join()')); ok('жизнь: свои отделы — здоровье, семья, дом, финансы, отдых, развитие');
+    assert.ok(!D.querySelector('[data-kbaddtype]')); const f = D.querySelector(`[data-kbadd="${E('__life.id')}"]`); f.querySelector('input').value = 'Сходить к врачу';
+    f.dispatchEvent(new w.Event('submit', { bubbles:true, cancelable:true })); await wait(40);
+    assert.ok(E(`kbItems([__life]).some(i => i.x.name === 'Сходить к врачу')`) && !D.querySelector('.kb-board .kb-type')); ok('жизнь: задача создаётся, без «стратегическая/операционная»'); }
   { // ответственный во «Входящих»: по имени или по роли из голосового; при «Утвердить» задача получает ответственного
     E(`db.users.push({ id:'uAnya', name:'Аня Петрова', dept:'Ассистент', role:'specialist', status:'active' }, { id:'uMont', name:'Игорь', dept:'Монтаж и моушн', role:'specialist', status:'active' })`);
     assert.equal(E(`inboxWho('ассистентам')`), 'uAnya'); assert.equal(E(`inboxWho('Ане')`), 'uAnya'); assert.equal(E(`inboxWho('монтажёру')`), 'uMont'); assert.equal(E(`inboxWho('')`), ''); ok('входящие: «ассистентам», «Ане», «монтажёру» → нужный человек');
