@@ -1495,11 +1495,10 @@ body[data-kind="info"] [data-pmpick]{pointer-events:none}
 .pf-card .tk-bar{margin-top:2px}
 .pf-card.done{background:var(--g-bg);border-color:var(--g)}
 .pf-card.done .tk-bar i{background:var(--g)}
-/* выполненная карточка — мягко светится зелёным, с галочкой в углу */
-.pf-card.kb-card.done{position:relative;border-color:color-mix(in srgb,#22c55e 55%,transparent);background:radial-gradient(130% 90% at 100% 0%,color-mix(in srgb,#22c55e 24%,transparent),transparent 62%),linear-gradient(180deg,color-mix(in srgb,#22c55e 8%,var(--surface)),var(--surface));box-shadow:0 0 0 1px color-mix(in srgb,#22c55e 22%,transparent),0 8px 28px -10px color-mix(in srgb,#22c55e 60%,transparent);transition:box-shadow .25s,transform .25s}
-.pf-card.kb-card.done:hover{box-shadow:0 0 0 1px color-mix(in srgb,#22c55e 40%,transparent),0 10px 34px -8px color-mix(in srgb,#22c55e 75%,transparent)}
-.pf-card.kb-card.done::after{content:'';position:absolute;top:10px;right:10px;width:22px;height:22px;border-radius:50%;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E") center/13px no-repeat,linear-gradient(135deg,#4ade80,#16a34a);box-shadow:0 0 0 3px color-mix(in srgb,#22c55e 18%,transparent),0 0 14px color-mix(in srgb,#22c55e 70%,transparent);pointer-events:none}
-.pf-card.kb-card.done > b,.pf-card.kb-card.done .kb-t{color:color-mix(in srgb,var(--ink) 78%,transparent)}
+/* выполненная карточка — спокойный тон шалфейно-зелёного, без свечения */
+.pf-card.kb-card.done{border-color:color-mix(in srgb,#5fae8b 30%,var(--line));background:color-mix(in srgb,#5fae8b 7%,var(--surface));box-shadow:none}
+.pf-card.kb-card.done:hover{border-color:color-mix(in srgb,#5fae8b 45%,var(--line))}
+.pf-card.kb-card.done > b{color:color-mix(in srgb,var(--ink) 70%,transparent)}
 .pf-card.here{border:2px solid var(--b);padding:9px 10px;box-shadow:0 0 0 4px var(--b-bg)}
 .pf-tick{cursor:pointer}
 .pf-tick-row{display:flex;gap:8px;align-items:flex-start}
