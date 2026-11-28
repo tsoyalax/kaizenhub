@@ -6275,10 +6275,31 @@ function w12MoveSub(p, s, x, to){
   let ts = to.stages.find(y => !isMaint(y) && !isCtStage(to, y) && norm(y.name) === norm(s.name));
   if (!ts){ ts = addStage(to); ts.name = s.name; }
   s.subs = (s.subs || []).filter(y => y !== x); delete x.w12; (ts.subs = ts.subs || []).push(x);
+  if (to.subDel?.includes(x.id)) to.subDel = to.subDel.filter(id => id !== x.id);
   (db.tasks || []).filter(t => t.project_id === p.id && t.stage_id === s.id && t.substage_id === x.id).forEach(t => { t.project_id = to.id; t.stage_id = ts.id; });
   addLog(p, `«${x.name}» перенесена на доску «${to.name}»`); addLog(to, `«${x.name}» перенесена с доски «${p.name}»`);
 }
-const w12Backlog = () => infoBoards().find(p => p.w12backlog) || (() => { const p = createInfoBoard('Бэклог', today()); p.w12backlog = true; return p; })();
+const w12Backlog = () => infoBoards().find(p => p.w12backlog) || (() => { const keep = ui.prodProject; const p = createInfoBoard('Когда-нибудь', today()); p.w12backlog = true; ui.prodProject = keep; return p; })();
+// доска следующей недели направления (создаётся, если её ещё нет)
+function w12BoardFor(w, n){ if (!w?.start || n < 1 || n > 12) return null; w12Fill(w); const k = w.weeks[n - 1]; let b = k.board && infoBoards().find(p => p.id === k.board);
+  if (!b){ const keep = ui.prodProject; b = createInfoBoard(w12BoardName(n, w), addDays(w.start, (n - 1) * 7)); b.w12board = true; k.board = b.id; ui.prodProject = keep; } return b; }
+// куда можно перенести задачу: следующая неделя направления, «Когда-нибудь», актуальные доски направлений и обычные доски
+function moveTargets(p){
+  const out = []; const hit = w12OfBoard(p.id);
+  if (hit && hit.n < 12) out.push({ k:'next', label:`На неделю ${hit.n + 1}${w12Dirs().length > 1 ? ' · ' + w12Name(hit.w) : ''}` });
+  if (!p.w12backlog) out.push({ k:'someday', label:'В «Когда-нибудь»' });
+  w12Dirs().filter(w => w.start).forEach(w => { const b = w12DirBoard(w); if (b && b !== p) out.push({ k:'b:' + b.id, label:`${w12Name(w)} · неделя ${w12OfBoard(b.id)?.n}` }); });
+  infoBoards().filter(b => b !== p && !w12OfBoard(b.id) && !b.w12backlog && b.state !== 'completed').forEach(b => out.push({ k:'b:' + b.id, label:b.name }));
+  return out;
+}
+function moveTaskTo(key, target){
+  const [pid, sid, xid] = key.split('|'); const p = projById(pid); const s = p?.stages.find(y => y.id === sid); const x = s?.subs?.find(y => y.id === xid); if (!x || !canEditProject(p)) return;
+  let to = null; const hit = w12OfBoard(p.id);
+  if (target === 'next') to = hit ? w12BoardFor(hit.w, hit.n + 1) : null;
+  else if (target === 'someday') to = w12Backlog();
+  else if (target.startsWith('b:')) to = projById(target.slice(2));
+  if (!to || to === p) return; w12MoveSub(p, s, x, to); commit(); toast(`«${x.name}» → «${to.name}»`); return to;
+}
 const w12BoardName = (n, w = w12()) => w === db.prefs.w12 ? `Неделя ${n}` : `${w12Name(w)} · Неделя ${n}`;
 const w12NextBoard = n => { const w = w12(); const k = w.weeks[n - 1]; let b = k?.board && infoBoards().find(p => p.id === k.board);
   if (!b && k){ b = createInfoBoard(w12BoardName(n, w), addDays(w.start || today(), (n - 1) * 7)); b.w12board = true; k.board = b.id; } return b; };
@@ -6289,9 +6310,9 @@ function openW12Review(n){
     <h2 id="rvT">Закрыть неделю ${n} · Weekly Review</h2>
     <p class="lead">${c.w.weeks[n - 1].goal ? `Цель недели: <b>${esc(c.w.weeks[n - 1].goal)}</b><br>` : ''}Сделано ${done} из ${c.of(n).length} · Execution Score ${c.wRate(n) ?? 0}% <small class="hint">(стратегические ×${W12_STRAT_W})</small>${c.wRate(n) != null && c.wRate(n) < 85 ? ' — ниже 85%: запишите причину ниже' : ''}</p>
     ${open.length ? `<h3 class="sh-h">Не завершено — ${open.length}</h3>
-      <div class="w12-rvall">${nx ? `<button type="button" class="ghost" data-rvall="next">Все → на неделю ${nx}</button>` : ''}<button type="button" class="ghost" data-rvall="back">Все → в бэклог</button></div>
+      <div class="w12-rvall">${nx ? `<button type="button" class="ghost" data-rvall="next">Все → на неделю ${nx}</button>` : ''}<button type="button" class="ghost" data-rvall="back">Все → в «Когда-нибудь»</button></div>
       <ul class="w12-rvl">${open.map(i => `<li><span class="w12-chk ${i.st}"></span><div><b>${esc(i.x.name)}</b><small>${esc(i.s.name)}${i.st === 'doing' ? ' · в работе' : ''}</small></div>
-        <select data-rvact="${key(i)}" aria-label="Что сделать с «${esc(i.x.name)}»">${nx ? `<option value="next">→ На неделю ${nx}</option>` : ''}<option value="back">→ В бэклог</option><option value="keep">Оставить на этой доске</option></select></li>`).join('')}</ul>`
+        <select data-rvact="${key(i)}" aria-label="Что сделать с «${esc(i.x.name)}»">${nx ? `<option value="next">→ На неделю ${nx}</option>` : ''}<option value="back">→ В «Когда-нибудь»</option><option value="keep">Оставить на этой доске</option></select></li>`).join('')}</ul>`
       : '<p class="hint">Все задачи недели выполнены 🎉</p>'}
     <div class="field"><label for="rvNote">Итог недели / причина отклонения</label><textarea id="rvNote" rows="3" maxlength="1000" placeholder="Например: просели по трафику, потому что поздно наняли ассистентов">${esc(c.w.weeks[n - 1].note || '')}</textarea></div>
     <div class="actions"><button class="ghost" data-close>Отмена</button><button class="primary" data-rvdo="${n}">Закрыть неделю${open.length ? ' и разнести задачи' : ''}</button></div></div>`;
@@ -10333,14 +10354,18 @@ function infoPropsHtml(p, s, x, t, can, pr){
   const remQuick = can && t.due_date ? [['В день срока, 10:00', `${t.due_date}T10:00`], ['За день, 10:00', `${addDays(t.due_date, -1)}T10:00`]].map(([l, at]) => `<button type="button" class="tkp-q${t.remind?.at === at ? ' on' : ''}" data-tkrem="${t.id}|${at}">${l}</button>`).join('') + (t.remind?.at ? `<button type="button" class="tkp-q x" data-tkrem="${t.id}|" title="Убрать напоминание">✕</button>` : '') : '';
   const row = (ico, label, body) => `<div class="tkp"><span class="tkp-l">${ico}${label}</span><div class="tkp-v">${body}</div></div>`;
   return `<div class="tk-props">
-    ${row('', 'Тип', seg('data-tktt', kbTT(x), [['oper', 'Операционная'], ['strat', 'Стратегическая']], KB_TYPE_HINT))}
+    ${isLifeP(p) ? '' : row('', 'Тип', seg('data-tktt', kbTT(x), [['oper', 'Операционная'], ['strat', 'Стратегическая']], KB_TYPE_HINT))}
     ${row('', 'Отдел', can ? `<select class="tkp-sel" data-tkdept="${key}" aria-label="Отдел">${depts.map(y => `<option value="${y.id}" ${y.id === s.id ? 'selected' : ''}>${esc(y.name)}</option>`).join('')}</select>` : `<b>${esc(s.name)}</b>`)}
     ${row('', 'Ответственный', can ? `<select class="tkp-sel" data-tqassign="${t.id}" aria-label="Ответственный">${peopleOpts(t.assignee_id, s?.assignee_id ? `Как у отдела: ${short(s.assignee_id)}` : 'Не назначен')}</select>` : whoChip(whoId(p, s, t)))}
     ${row(FLAG, 'Срок', `${can ? `<label class="tkp-dl">с<input type="date" class="tkp-date" data-tkfrom="${t.id}" value="${t.start_date || ''}" ${t.due_date ? `max="${t.due_date}"` : ''} aria-label="Начало"></label><label class="tkp-dl">до<input type="date" class="tkp-date${late ? ' late' : ''}" data-tkdate="${t.id}" value="${t.due_date || ''}" ${t.start_date ? `min="${t.start_date}"` : ''} aria-label="Срок — до"></label>` : `<b class="${late ? 'late' : ''}">${t.due_date ? rangeTxt(t.start_date, t.due_date) : 'не задан'}</b>`}${late ? '<span class="tkp-late">просрочено</span>' : ''}`)}
     ${row(BELL_ICO, 'Напоминание', `${can ? `<button type="button" class="dp-btn${t.remind?.at ? '' : ' empty'}" data-rempick="${t.id}">${t.remind?.at ? remShort(t.remind.at) : 'Нет'}</button>` : `<b>${t.remind?.at ? remShort(t.remind.at) : 'нет'}</b>`}<span class="tkp-qs">${remQuick || (can && !t.due_date ? '<small class="hint">Поставьте срок — появятся быстрые варианты</small>' : '')}</span>`)}
     ${pr.total ? row('', 'Прогресс', `${progTiles(pr)}<small class="tkp-n">${pr.n} из ${pr.total}</small>`) : ''}
+    ${can && !subDone(p, s, x) ? (() => { const mt = moveTargets(p); if (!mt.length) return ''; const quick = mt.filter(m => m.k === 'next' || m.k === 'someday'), rest = mt.filter(m => m.k.startsWith('b:'));
+      return row('', 'Перенести', `${quick.map(m => `<button type="button" class="tkp-q" data-tkmove="${key}|${m.k}">${esc(m.label)}</button>`).join('')}${rest.length ? `<select class="tkp-sel" data-tkmovesel="${key}" aria-label="Перенести на доску"><option value="">${p.w12backlog ? 'В актуальную доску…' : 'На другую доску…'}</option>${rest.map(m => `<option value="${m.k}">${esc(m.label)}</option>`).join('')}</select>` : ''}`); })() : ''}
   </div>`;
 }
+document.addEventListener('click', e => { const b = e.target.closest?.('[data-tkmove]'); if (!b) return; const v = b.dataset.tkmove.split('|'); if (moveTaskTo(v.slice(0, 3).join('|'), v[3])){ closeTask(); render(); } });
+document.addEventListener('change', e => { const sel = e.target.closest?.('[data-tkmovesel]'); if (!sel || !sel.value) return; if (moveTaskTo(sel.dataset.tkmovesel, sel.value)){ closeTask(); render(); } });
 document.addEventListener('click', e => {
   const b = e.target.closest?.('[data-tkst],[data-tktt],[data-tkdue],[data-tkrem]'); if (!b || !ui.taskId) return;
   if (b.dataset.tkst){ const v = b.dataset.tkst.split('|'); kbMove(v.slice(0, 3).join('|'), v[3]); renderTaskModal(); return; }
