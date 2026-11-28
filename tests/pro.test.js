@@ -39,6 +39,7 @@ function openApp(backend, userId, url = 'https://kz.test/', extra, keepStorage) 
   w.document.getElementById('spPick')?.remove(); E(`layer.innerHTML = ''`);
   E(`db.onboarded = true; commit()`); await wait(1500);   // человек уже прошёл знакомство
   const agency = await w.eval(`createSpace({ name:'Агентство-2', kind:'agency', area:'a0', copy:false })`); await wait(300);
+  await w.eval(`createSpace({ name:'Hub-инфо', kind:'info', area:'a0', copy:false })`); await wait(300);
   const store = {}; for (let i = 0; i < w.localStorage.length; i++){ const k = w.localStorage.key(i); store[k] = w.localStorage.getItem(k); }
   o.w.close();
   const reloads = [];
@@ -50,6 +51,7 @@ function openApp(backend, userId, url = 'https://kz.test/', extra, keepStorage) 
   assert.equal(info.length, 1); assert.equal(E2(`localStorage.getItem('kz-space-pro')`), info[0]); assert.ok(reloads.length >= 1); ok('нет инфо-пространства — создаётся «Инфобизнес» и сразу открывается');
   assert.equal(E2(`localStorage.getItem('kz-space')`), store['kz-space'] || null); ok('основной сайт помнит своё пространство отдельно');
   assert.ok(!E2(`sideSpaces().some(x => x.id === '${agency}')`)); ok('агентства и другие типы в Pro не видны');
+  assert.ok(!E2(`spaces.list.some(x => x.name === 'Hub-инфо')`) && E2(`spaces.all.find(x => x.id === localStorage.getItem('kz-space-pro'))?.app`) === 'pro'); ok('Hub и Pro разделены: инфо-пространство Hub в Pro не видно, пространство Pro помечено как Pro');
   assert.equal(await w2.eval(`createSpace({ name:'Ещё', kind:'agency', area:'a0' }).then(id => spaces.list.find(x => x.id === id)?.kind || 'info')`), 'info'); ok('новое пространство в Pro — всегда инфобизнес');
   assert.deepEqual([...o.errors, ...o2.errors].filter(e => !/Not implemented/.test(e)), []); ok('без ошибок');
   console.log(`\nИтого: ${n} проверок прошло`); process.exit(0);

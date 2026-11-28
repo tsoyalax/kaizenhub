@@ -6301,7 +6301,7 @@ function renderW12(){
   }
   const end = addDays(w.start, W12_DAYS - 1); const day = Math.min(W12_DAYS, Math.max(0, diffDays(t0, w.start) + 1)); const wk = w12Week(w);
   const left = Math.max(0, diffDays(end, t0)); const pct = Math.round(day / W12_DAYS * 100);
-  const rate = n => { const rv = w.weeks[n - 1].review; if (rv) return rv.score; return wRate(n); };   // Execution Score недели — взвешенный
+  const rate = n => wRate(n);   // Execution Score недели — всегда по текущей формуле и задачам доски недели (перенесённые на следующую неделю не в счёт)
   const nClosed = Array.from({ length:12 }, (_, i) => closed(i + 1)).filter(Boolean).length;
   // Execution Score: % выполненных задач недели. Завершённая неделя — закрытая или та, чей календарный срок прошёл
   const ended = n => n < wk || closed(n);
@@ -7938,7 +7938,9 @@ function watchSpaces(){
     paintOrgs();
   }, () => {})]);
   shared.subs.set('__spaces', [cloud.store.collection(`data/users/${cloud.uid}/spaces/list`).onSnapshot(snap => {
-    spaces.list = snap.docs.map(d => ({ id:d.id, name:d.data().name || 'Пространство', at:d.data().at || '', color:d.data().color || '', icon:d.data().icon || '', kind:d.data().kind || '', ws:d.data().ws || '', area:d.data().area || '' })).sort((a, b) => String(a.at).localeCompare(String(b.at)));
+    spaces.all = snap.docs.map(d => ({ id:d.id, name:d.data().name || 'Пространство', at:d.data().at || '', color:d.data().color || '', icon:d.data().icon || '', kind:d.data().kind || '', ws:d.data().ws || '', area:d.data().area || '', app:d.data().app || '' })).sort((a, b) => String(a.at).localeCompare(String(b.at)));
+    // Kaizen Hub и Kaizen Pro разделены: пространства Pro (app:'pro') в Hub не видны, и наоборот — удаление в одном не трогает другое
+    spaces.list = spaces.all.filter(x => PRO ? x.app === 'pro' : x.app !== 'pro');
     spaces.ready = true; applySpaceColor(); paintSpace(); renderSide(); if (ui.view === 'templates' && ui.setTab === 'spaces') renderSpaces();
     maybePick();
   }, () => {})]);
@@ -7989,7 +7991,7 @@ function areaBar(){
   return `<div class="side-ws"><button class="side-ws-n" data-areamenu aria-haspopup="menu" aria-expanded="${open}">${esc(name)}<span class="am-car" aria-hidden="true">▾</span></button>
     ${open ? `<div class="area-menu" role="menu">${items}${cloud.store && cloud.uid && !focusOn() ? '<button role="menuitem" class="am-i am-new" data-areamnew>+ Новая область</button>' : ''}</div>` : ''}</div>`;
 }
-const proSpaces = () => [...(normKind(spaces.mainKind) === 'info' ? [{ id:'', name:mainName() }] : []), ...spaces.list.filter(x => normKind(x.kind) === 'info')];
+const proSpaces = () => spaces.list.filter(x => normKind(x.kind) === 'info');   // spaces.list в Pro — только пространства Pro
 function sideSpaces(){
   if (PRO && !ORG) return proSpaces().map(x => ({ id:x.id, name:x.name, color:spColor(x.id), icon:spIcon(x.id), cur:(x.id || '') === SPACE }));
   // все пространства текущей области (всех её разделов — агентство, SMM…)
@@ -8078,6 +8080,7 @@ function maybePick(){
     window.__proGo = true; const first = proSpaces()[0];
     if (first){ switchSpace(first.id); return; }
     createSpace({ name:'Инфобизнес', kind:'info', area:AREA0 }).then(id => { if (id) switchSpace(id); else window.__proGo = false; }); return; }
+  if (spaces.ready && !ORG && SPACE && (spaces.all || []).some(x => x.id === SPACE && x.app === 'pro')){ switchSpace(''); return; }   // пространство ушло в Pro
   if (spaces.ready && !ORG) try { localStorage.setItem(AREA_LAST(curArea()), SPACE); } catch(e) {}
   if (spaces.ready && focusOn()){   // отдельная страница области: без выбора, сразу её пространство
     markPicked(); if (curArea() !== focusId() && spacesOfArea(focusId()).length){ openArea(focusId()); } return; }
@@ -8301,7 +8304,7 @@ async function createSpace({ name, kind, area, copy, life }){
   try {
     const used = new Set([spColor(''), ...spaces.list.map(x => spColor(x.id))]); const color = SP_COLORS.find(c => !used.has(c)) || hashColor(id);
     const usedI = new Set([spIcon(''), ...spaces.list.map(x => spIcon(x.id))]); const icon = SP_ICON_KEYS.find(k => !usedI.has(k)) || hashIcon(id);
-    await cloud.store.doc(`data/users/${cloud.uid}/spaces/list/${id}`).set({ name, at:new Date().toISOString(), color, icon, kind, area:area || AREA0 });
+    await cloud.store.doc(`data/users/${cloud.uid}/spaces/list/${id}`).set({ name, at:new Date().toISOString(), color, icon, kind, area:area || AREA0, ...(PRO ? { app:'pro' } : {}) });
     localStorage.setItem(`agency-pipeline-demo-v2-${id}`, JSON.stringify(fresh));
     try { localStorage.setItem(AREA_LAST(area || AREA0), id); } catch(x) {}
     return id;
@@ -8309,11 +8312,21 @@ async function createSpace({ name, kind, area, copy, life }){
 }
 // новый раздел: документ раздела + его первое пространство «Основное»
 // новая область: документ области; дальше на экране выбора сразу открывается «+ Новый раздел» в ней
-// удалить область: только пустую (без пространств) и не текущую; основную — нельзя
+// удалить пространство целиком: запись в списке, локальная копия, все документы данных
+async function dropSpace(sp){
+  if (sp.id === SPACE && !ORG){ clearTimeout(cloud.timer); cloud.pending = false; cloud.col = null; }   // открытое больше не пишем — иначе сохранение вернёт данные
+  try { await cloud.store.doc(`data/users/${cloud.uid}/spaces/list/${sp.id}`).delete(); } catch(err) { return false; }
+  spaces.list = spaces.list.filter(x => x.id !== sp.id); spaces.all = (spaces.all || []).filter(x => x.id !== sp.id);
+  try { localStorage.removeItem(`agency-pipeline-demo-v2-${sp.id}`); localStorage.removeItem(`agency-pipeline-demo-v2-${sp.id}-sync`); localStorage.removeItem(`agency-pipeline-demo-v2-${sp.id}-dirty`); } catch(x) {}
+  try { const col = cloud.store.collection(spacePath(cloud.uid, sp.id)); const snap = await col.get(); await Promise.allSettled(snap.docs.map(doc => col.doc(doc.id).delete())); } catch(err) {}
+  return true;
+}
+// удалить область вместе с её пространствами (Hub); основную и открытую — нельзя; пространства Pro не трогаются
 document.addEventListener('click', e => { const b = e.target.closest?.('[data-areadel]'); if (!b) return; const id = b.dataset.areadel; const ar = areaById(id);
-  if (id === AREA0) return; if (id === curArea()){ toast('Откройте другую область, потом удаляйте эту'); return; }
-  const n = spacesOfArea(id).filter(x => x.id).length; if (n){ toast(`В области ${n} ${plural(n, 'пространство', 'пространства', 'пространств')} — сначала удалите их`); return; }
-  askConfirm({ title:`Удалить область «${ar.name}»?`, text:'Она пустая — пространств в ней нет.', ok:'Удалить', danger:true }).then(async yes => { if (!yes || !cloud.store || !cloud.uid) return;
+  if (id === AREA0 || PRO) return; if (id === curArea()){ toast('Откройте другую область, потом удаляйте эту'); return; }
+  const sps = spacesOfArea(id).filter(x => x.id); const n = sps.length;
+  askConfirm({ title:`Удалить область «${ar.name}»?`, text:n ? `Вместе с ней навсегда удалятся ${n} ${plural(n, 'пространство', 'пространства', 'пространств')}: ${sps.map(x => '«' + x.name + '»').join(', ')} — все проекты, задачи и команда в них. Восстановить будет нельзя. Kaizen Pro это не затронет.` : 'Она пустая — пространств в ней нет.', ok:n ? 'Удалить навсегда' : 'Удалить', danger:true }).then(async yes => { if (!yes || !cloud.store || !cloud.uid) return;
+    for (const sp of sps) if (!(await dropSpace(sp))){ toast(`Не удалось удалить «${sp.name}». Проверьте связь.`); return; }
     try { await cloud.store.doc(`data/users/${cloud.uid}/spaces/area/${id}`).delete(); } catch(err) { toast('Не удалось удалить. Проверьте связь.'); return; }
     spaces.areas = spaces.areas.filter(x => x.id !== id); toast(`Область «${ar.name}» удалена`); render(); }); });
 document.addEventListener('submit', async e => { if (e.target.id !== 'arNew') return; e.preventDefault();
@@ -8335,17 +8348,7 @@ document.addEventListener('click', e => {
   askConfirm({ title:`Удалить пространство «${sp.name}»?`, text:'Все его проекты, задачи, команда и шаблоны удалятся из аккаунта навсегда. Восстановить их будет нельзя.', ok:'Удалить навсегда' }).then(async yes => {
     if (!yes) return;
     const cur = sp.id === SPACE && !ORG;
-    // открытое пространство больше не пишем в облако — иначе сохранение вернёт удалённые данные
-    if (cur){ clearTimeout(cloud.timer); cloud.pending = false; cloud.col = null; }
-    try {
-      // сначала запись о пространстве: оно сразу пропадает из списка и панели
-      await cloud.store.doc(`data/users/${cloud.uid}/spaces/list/${sp.id}`).delete();
-    } catch(err) { toast('Не удалось удалить пространство. Проверьте связь и попробуйте ещё раз.'); return; }
-    spaces.list = spaces.list.filter(x => x.id !== sp.id);
-    try { localStorage.removeItem(`agency-pipeline-demo-v2-${sp.id}`); localStorage.removeItem(`agency-pipeline-demo-v2-${sp.id}-sync`); localStorage.removeItem(`agency-pipeline-demo-v2-${sp.id}-dirty`); } catch(x) {}
-    // потом его данные — по одному, ошибка одного документа не останавливает остальные
-    try { const col = cloud.store.collection(spacePath(cloud.uid, sp.id)); const snap = await col.get();
-      await Promise.allSettled(snap.docs.map(doc => col.doc(doc.id).delete())); } catch(err) {}
+    if (!(await dropSpace(sp))){ toast('Не удалось удалить пространство. Проверьте связь и попробуйте ещё раз.'); return; }
     toast(`Пространство «${sp.name}» удалено`);
     if (cur){ try { localStorage.removeItem(SPACE_KEY); } catch(x) {} markPicked(); setTimeout(() => (window.kzReloadHook || (() => location.reload()))(), 150); }
     else { renderSpaces(); renderSide(); }
