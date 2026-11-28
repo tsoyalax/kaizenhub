@@ -2620,6 +2620,7 @@ svg.clip{width:14px;height:14px;flex:none}
 .kb-in .in-go:hover{filter:brightness(1.08)}.kb-in .in-go:disabled{opacity:.6;cursor:progress}
 button.w12-banner{width:100%;text-align:left;font:inherit;color:inherit;cursor:pointer}button.w12-banner:hover{border-color:var(--ink)}
 .ip-cat{margin-right:8px}.ip-cat button{display:inline-flex;align-items:center;gap:6px}
+.ip-wk{font-size:11px;opacity:.6;margin-left:2px}
 /* полировка канбана: воздух в карточках, лёгкие «Входящие», ровные края и селекторы */
 .kb-board .kb-card{padding:13px 14px 12px;gap:8px;border-radius:12px}
 .kb-board .kb-card>b{font-size:14px;line-height:1.35;font-weight:600}
@@ -2865,6 +2866,14 @@ const infoBoard = () => { const all = infoBoards(); const cur = all.find(p => p.
 const infoAllOn = () => !!ui.infoAll && ui.view === 'production' && (typeof catBoards === 'function' ? catBoards() : infoBoards()).length > 1;
 // состояние инфоповода словами — в шапке воронки (на вкладках инфоповодов плашек нет)
 const ipState = p => { const t0 = today(); return p.state === 'completed' ? 'завершён' : (p.start_date || '') > t0 ? `старт ${fmt(p.start_date)}` : p.start_date ? `идёт с ${fmt(p.start_date)}` : 'идёт'; };
+// направление «12 недель» — одной кнопкой в ряду площадок: открывает доску актуальной недели (первой незакрытой),
+// отдельных «Неделя 1 / Неделя 2» в ряду нет
+function w12DirBoard(w){ const c = w12Calc(w); for (let n = Math.min(c.open, 12); n >= 1; n--){ const b = c.brd(n); if (b) return b; } return null; }
+function ipDirChips(all, cur){
+  return w12Dirs().filter(w => w.start).map(w => { const b = w12DirBoard(w); if (!b || !all.includes(b)) return '';
+    const on = !infoAllOn() && w12OfBoard(cur?.id)?.w === w; const n = w12OfBoard(b.id)?.n;
+    return `<button class="ip-chip ip-dir${on ? ' on' : ''}" role="tab" aria-selected="${on}" data-ipsel="${b.id}" title="${esc(w12Name(w))} · актуальная доска — неделя ${n}">${boardIco(b)}<b>${esc(w12Name(w))}</b><small class="ip-wk">нед. ${n}</small></button>`; }).join('');
+}
 // «Работа» и «Жизнь» — раздельно: переключатель над площадками, «Все» и список — только своей категории
 // категория — по открытой площадке; пустую категорию (ещё нет площадок) держит ui.ipCatForce, пока не создадут первую
 const ipCat = () => { if (ui.ipCatForce) return ui.ipCatForce; const cur = projById(ui.prodProject); return cur && isLifeP(cur) ? 'life' : 'work'; };
@@ -2874,7 +2883,7 @@ function infoTabsHtml(){
   const seg = `<span class="ip-cat kind-seg" role="group" aria-label="Работа или жизнь"><button type="button" data-ipcat="work" aria-pressed="${ipCat() === 'work'}">${IP_KIND_SVG('work')}Работа</button><button type="button" data-ipcat="life" aria-pressed="${ipCat() === 'life'}">${IP_KIND_SVG('life')}Жизнь</button></span>`;
   return `<div class="ip-row" role="tablist" aria-label="Площадки">${seg}
     ${all.length > 1 && ui.view === 'production' ? `<button class="ip-chip ip-all${infoAllOn() ? ' on' : ''}" role="tab" aria-selected="${infoAllOn()}" data-ipall><b>Все</b></button>` : ''}
-    ${all.filter(p => !w12Hidden(p) || p === cur).map(p => { const on = p === cur && !infoAllOn(); return `<button class="ip-chip${on ? ' on' : ''}${isLifeP(p) ? ' life' : ''}" role="tab" aria-selected="${on}" data-ipsel="${p.id}" title="${isLifeP(p) ? 'Жизнь' : 'Работа'}">${boardIco(p)}<b>${esc(p.name)}</b></button>`; }).join('')}
+    ${ipDirChips(all, cur)}${all.filter(p => !w12OfBoard(p.id)).map(p => { const on = p === cur && !infoAllOn(); return `<button class="ip-chip${on ? ' on' : ''}${isLifeP(p) ? ' life' : ''}" role="tab" aria-selected="${on}" data-ipsel="${p.id}" title="${isLifeP(p) ? 'Жизнь' : 'Работа'}">${boardIco(p)}<b>${esc(p.name)}</b></button>`; }).join('')}
     ${ui.ipNew ? `<form class="ip-new" id="ipNew"><input type="hidden" id="ipKind" value="${ipCat()}"><input id="ipName" placeholder="Например, Челлендж Эма или Здоровье" aria-label="Название площадки" required><input type="date" id="ipStart" value="${addDays(plannedEnd(cur) || t0, 1) > t0 ? addDays(plannedEnd(cur) || t0, 1) : t0}" aria-label="Старт"><button class="primary">Добавить</button><button type="button" class="ghost" data-ipcancel>Отмена</button></form>`
       : `<button class="icon-btn ip-add" data-ipnew title="Новая площадка" aria-label="Новая площадка">+</button>`}
     </div>`;

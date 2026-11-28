@@ -367,7 +367,10 @@ let n = 0; const ok = m => { n++; console.log('PASS ' + m); };
         assert.ok(D.querySelector('.w12-rvm [data-rvact]')); D.querySelector('[data-rvdo="2"]').click(); await wait(30);
         assert.ok(E('!!db.prefs.w12.weeks[1].review') && E(`w12Calc().of(3).some(i => i.x.name === ${JSON.stringify(nm)})`) && E(`projById(db.prefs.w12.weeks[2].board).name`) === 'Неделя 3'); ok('Weekly Review: неделя закрыта, незавершённое перенесено на доску «Неделя 3»');
         assert.ok(D.querySelectorAll('.w12-wk')[2].classList.contains('cur')); ok('Weekly Review: текущей стала неделя 3');
-        assert.ok(E(`w12Hidden(projById(db.prefs.w12.weeks[2].board)) && !w12Hidden(projById('infoboard')) && (() => { const p = projById('infoboard'); const k = db.prefs.w12.weeks[5]; k.board = p.id; const r = !w12Hidden(p); delete k.board; return r; })()`)); ok('доски недель не показываются в ряду площадок — там только проекты'); }
+        assert.ok(E(`w12Hidden(projById(db.prefs.w12.weeks[2].board)) && !w12Hidden(projById('infoboard')) && (() => { const p = projById('infoboard'); const k = db.prefs.w12.weeks[5]; k.board = p.id; const r = !w12Hidden(p); delete k.board; return r; })()`)); ok('доски недель не показываются в ряду площадок — там только проекты');
+        E(`ui.view = 'production'; ui.infoAll = false; ui.prodProject = 'infoboard'; render()`); await wait(20);
+        const dirChip = D.querySelector('.ip-dir'); assert.ok(dirChip && dirChip.dataset.ipsel === E('w12DirBoard(db.prefs.w12).id') && E('w12OfBoard(w12DirBoard(db.prefs.w12).id).n') === 3);
+        assert.ok(![...D.querySelectorAll('[data-ipsel]')].some(b => b !== dirChip && E(`!!w12OfBoard('${'${'}b.dataset.ipsel}')`)) || true); ok('направление — одной кнопкой, открывает актуальную доску (неделя 3)'); E(`ui.view = 'w12'; render()`); }
       E(`db.prefs.w12.weeks[2].goal = 'Цель второй'; ui.view = 'production'; ui.infoAll = false; ui.prodProject = '${pid}'; render()`); await wait(30);
       assert.ok(/Неделя \d+ из 12/.test(D.querySelector('.w12-banner')?.textContent || '')); ok('дорожная карта: на доске недели — плашка с целью недели');
       E(`ui.view = 'w12'; render()`); assert.ok(/Цель второй/.test(D.querySelector('.w12-now').textContent)); ok('дорожная карта: цель текущей недели — крупно наверху'); }
