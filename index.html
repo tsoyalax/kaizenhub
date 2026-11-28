@@ -2665,6 +2665,43 @@ body.pro .sp-kind.sp-purpose{display:flex}.sp-purpose{display:flex;flex-directio
 :root[data-theme="dark"] .kb-type.t-strat{color:#b9a4f5}:root[data-theme="dark"] .kb-type.t-oper{color:#8cc8ea}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .kb-type.t-strat{color:#b9a4f5}:root:not([data-theme="light"]) .kb-type.t-oper{color:#8cc8ea}}
 .kb-type[data-kbtt]:hover{border-color:transparent;filter:brightness(1.15)}
+/* ================= Arc: окно залито цветом пространства, панель слева — прямо на нём, содержимое — на парящей карточке ================= */
+:root{--arc-t:var(--space,var(--brand));--arc-card:#FBFBFC;--arc-frame:color-mix(in srgb,var(--arc-t) 30%,#E9E8F0);--arc-hl:rgba(255,255,255,.7);--arc-sh:0 1px 1px rgba(16,16,32,.04),0 12px 40px -12px rgba(30,20,80,.22);
+  --arc-ink-soft:color-mix(in srgb,var(--ink) 62%,transparent);--arc-elev:#FFFFFF;--arc-hair:rgba(15,15,35,.07);--arc-sel:rgba(255,255,255,.55);--arc-on:rgba(20,20,45,.065)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--arc-card:#0E0E11;--arc-frame:color-mix(in srgb,var(--arc-t) 26%,#09090D);--arc-hl:rgba(255,255,255,.06);--arc-sh:0 1px 0 rgba(255,255,255,.04) inset,0 20px 60px -10px rgba(0,0,0,.65);--arc-elev:#151519;--arc-hair:rgba(255,255,255,.06);--arc-sel:rgba(255,255,255,.12);--arc-on:rgba(255,255,255,.09)}}
+:root[data-theme="dark"]{--arc-card:#0E0E11;--arc-frame:color-mix(in srgb,var(--arc-t) 26%,#09090D);--arc-hl:rgba(255,255,255,.06);--arc-sh:0 1px 0 rgba(255,255,255,.04) inset,0 20px 60px -10px rgba(0,0,0,.65);--arc-elev:#151519;--arc-hair:rgba(255,255,255,.06);--arc-sel:rgba(255,255,255,.12);--arc-on:rgba(255,255,255,.09)}
+@media (min-width:641px){
+  body.side-pinned{background:radial-gradient(900px 700px at 0% 0%,color-mix(in srgb,var(--arc-t) 34%,transparent),transparent 62%),radial-gradient(1100px 800px at 100% 110%,color-mix(in srgb,var(--arc-t) 18%,transparent),transparent 60%),var(--arc-frame);background-attachment:fixed;padding-right:8px;position:relative;z-index:0;isolation:isolate;min-height:100vh}
+  body.side-pinned::after{content:'';position:fixed;z-index:-1;top:8px;right:8px;bottom:8px;left:280px;height:auto;border-radius:14px;background:var(--app-glow,none),var(--arc-card);box-shadow:var(--arc-sh),0 0 0 1px var(--arc-hair);pointer-events:none}
+  body.side-pinned .side{background:transparent!important;border:0!important;box-shadow:none!important;backdrop-filter:none}
+  body.side-pinned .top{top:8px;margin-top:8px;border-radius:14px 14px 0 0;border-bottom:1px solid var(--arc-hair);background:color-mix(in srgb,var(--arc-card) 82%,transparent)!important;backdrop-filter:saturate(1.5) blur(16px);-webkit-backdrop-filter:saturate(1.5) blur(16px)}
+  body.side-pinned #app{padding-bottom:28px}
+}
+/* панель слева: пилюли как в Arc */
+.side-nav button{height:36px;border-radius:9px;color:var(--arc-ink-soft);font-weight:500;transition:background .15s,color .15s}
+.side-nav button:hover{background:color-mix(in srgb,var(--arc-sel) 60%,transparent);color:var(--ink)}
+.side-nav button[aria-current="page"]{background:var(--arc-sel);color:var(--ink);box-shadow:0 1px 0 var(--arc-hl) inset,0 1px 3px rgba(0,0,0,.08);font-weight:600}
+.side-ws,.side-head{letter-spacing:-.01em}
+/* карточки и колонки: тонкие линии, мягкая глубина */
+.pf-col,.kb-col{border-color:var(--arc-hair)!important;border-radius:14px}
+.kb-col{background:color-mix(in srgb,var(--arc-elev) 55%,transparent)}
+.pf-card,.kb-card{border-radius:12px;border-color:var(--arc-hair);background:var(--arc-elev);box-shadow:0 1px 0 var(--arc-hl) inset,0 1px 2px rgba(0,0,0,.06);transition:transform .15s,box-shadow .15s,border-color .15s}
+.pf-card:hover,.kb-card:hover{transform:translateY(-1px);box-shadow:0 1px 0 var(--arc-hl) inset,0 8px 22px -10px rgba(0,0,0,.35);border-color:color-mix(in srgb,var(--ink) 14%,transparent)}
+.pf-card.kb-card.done{background:color-mix(in srgb,#5fae8b 7%,var(--arc-elev))}
+.kb-dbtn,.ip-chip{border-color:var(--arc-hair);box-shadow:0 1px 0 var(--arc-hl) inset;transition:background .15s,border-color .15s}
+.kb-dbtn{border-radius:14px}.ip-chip{border-radius:10px}
+.kb-dbtn.on,.ip-chip.on{background:var(--arc-on);border-color:transparent;box-shadow:none}
+.w12-banner{border-radius:14px;border-color:var(--arc-hair);background:linear-gradient(120deg,color-mix(in srgb,var(--arc-t) 14%,transparent),transparent 70%),var(--arc-elev);box-shadow:0 1px 0 var(--arc-hl) inset}
+.w12-banner b{letter-spacing:-.01em}
+/* переключатели и поля */
+.seg-toggle,.kind-seg{border-radius:10px!important}
+.seg-toggle button[aria-pressed="true"],.kind-seg button[aria-pressed="true"]{box-shadow:0 1px 0 var(--arc-hl) inset,0 1px 3px rgba(0,0,0,.12)}
+input,select,textarea{border-radius:9px}
+.modal{border:1px solid var(--arc-hair);box-shadow:0 1px 0 var(--arc-hl) inset,0 40px 100px -20px rgba(0,0,0,.6)}
+h1,h2,h3,.pf-h,.fn-head-row b{letter-spacing:-.015em}
+::selection{background:color-mix(in srgb,var(--arc-t) 35%,transparent)}
+/* тонкий скролл */
+*{scrollbar-width:thin;scrollbar-color:color-mix(in srgb,var(--ink) 18%,transparent) transparent}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="/config.js"></script>
