@@ -188,7 +188,11 @@ function openApp(backend, userId, url = 'https://kz.test/', extra, keepStorage) 
     assert.ok(E('__life.life') && E(`__life.stages.filter(s => !isMaint(s)).map(s => s.name).join()`) === E('LIFE_DEPTS.join()')); ok('жизнь: свои отделы — здоровье, семья, дом, финансы, отдых, развитие');
     assert.ok(!D.querySelector('[data-kbaddtype]')); const f = D.querySelector(`[data-kbadd="${E('__life.id')}"]`); f.querySelector('input').value = 'Сходить к врачу';
     f.dispatchEvent(new w.Event('submit', { bubbles:true, cancelable:true })); await wait(40);
-    assert.ok(E(`kbItems([__life]).some(i => i.x.name === 'Сходить к врачу')`) && !D.querySelector('.kb-board .kb-type')); ok('жизнь: задача создаётся, без «стратегическая/операционная»'); }
+    assert.ok(E(`kbItems([__life]).some(i => i.x.name === 'Сходить к врачу')`) && !D.querySelector('.kb-board .kb-type')); ok('жизнь: задача создаётся, без «стратегическая/операционная»');
+    const chips = () => [...D.querySelectorAll('[data-ipsel]')].map(b => b.dataset.ipsel);
+    assert.ok(chips().includes(E('__life.id')) && !chips().includes(E('ig.id'))); ok('жизнь и работа раздельно: в «Жизни» только площадки жизни');
+    D.querySelector('[data-ipcat="work"]').click(); await wait(30);
+    assert.ok(!chips().includes(E('__life.id')) && chips().includes(E('ig.id'))); ok('переключатель «Работа» показывает только рабочие площадки'); }
   { // ответственный во «Входящих»: по имени или по роли из голосового; при «Утвердить» задача получает ответственного
     E(`db.users.push({ id:'uAnya', name:'Аня Петрова', dept:'Ассистент', role:'specialist', status:'active' }, { id:'uMont', name:'Игорь', dept:'Монтаж и моушн', role:'specialist', status:'active' })`);
     assert.equal(E(`inboxWho('ассистентам')`), 'uAnya'); assert.equal(E(`inboxWho('Ане')`), 'uAnya'); assert.equal(E(`inboxWho('монтажёру')`), 'uMont'); assert.equal(E(`inboxWho('')`), ''); ok('входящие: «ассистентам», «Ане», «монтажёру» → нужный человек');

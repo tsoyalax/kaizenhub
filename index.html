@@ -2619,6 +2619,7 @@ svg.clip{width:14px;height:14px;flex:none}
 .kb-in .in-go,.kb-in .in-go:hover{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;height:40px;border-radius:12px;border:0;background:linear-gradient(135deg,#5A8CFF,#6A3CF0);color:#fff;font-weight:600;font-size:14px;letter-spacing:.01em;box-shadow:0 6px 18px rgba(90,110,255,.28);cursor:pointer}
 .kb-in .in-go:hover{filter:brightness(1.08)}.kb-in .in-go:disabled{opacity:.6;cursor:progress}
 button.w12-banner{width:100%;text-align:left;font:inherit;color:inherit;cursor:pointer}button.w12-banner:hover{border-color:var(--ink)}
+.ip-cat{margin-right:8px}.ip-cat button{display:inline-flex;align-items:center;gap:6px}
 /* полировка канбана: воздух в карточках, лёгкие «Входящие», ровные края и селекторы */
 .kb-board .kb-card{padding:13px 14px 12px;gap:8px;border-radius:12px}
 .kb-board .kb-card>b{font-size:14px;line-height:1.35;font-weight:600}
@@ -2861,19 +2862,25 @@ const infoBoard = () => { const all = infoBoards(); const cur = all.find(p => p.
   if (cur) return cur;   // по умолчанию — основная площадка (первая), а не последняя запущенная
   const live = all.filter(p => p.state !== 'completed'); return live.find(p => p.id === INFO_BOARD_ID) || live[0] || all[0]; };
 // «Все» в строке инфоповодов: просроченные и ближайшие задачи всех инфоповодов и общий таймлайн (ui.infoAll)
-const infoAllOn = () => !!ui.infoAll && ui.view === 'production' && infoBoards().length > 1;
+const infoAllOn = () => !!ui.infoAll && ui.view === 'production' && (typeof catBoards === 'function' ? catBoards() : infoBoards()).length > 1;
 // состояние инфоповода словами — в шапке воронки (на вкладках инфоповодов плашек нет)
 const ipState = p => { const t0 = today(); return p.state === 'completed' ? 'завершён' : (p.start_date || '') > t0 ? `старт ${fmt(p.start_date)}` : p.start_date ? `идёт с ${fmt(p.start_date)}` : 'идёт'; };
+// «Работа» и «Жизнь» — раздельно: переключатель над площадками, «Все» и список — только своей категории
+// категория — по открытой площадке; пустую категорию (ещё нет площадок) держит ui.ipCatForce, пока не создадут первую
+const ipCat = () => { if (ui.ipCatForce) return ui.ipCatForce; const cur = projById(ui.prodProject); return cur && isLifeP(cur) ? 'life' : 'work'; };
+const catBoards = () => infoBoards().filter(p => (ipCat() === 'life') === isLifeP(p));
 function infoTabsHtml(){
-  const all = infoBoards(); const cur = infoBoard(); const t0 = today();
-  return `<div class="ip-row" role="tablist" aria-label="Площадки"><span class="ip-l">Площадки</span>
+  const all = catBoards(); const cur = infoBoard(); const t0 = today(); const hasLife = infoBoards().some(isLifeP);
+  const seg = `<span class="ip-cat kind-seg" role="group" aria-label="Работа или жизнь"><button type="button" data-ipcat="work" aria-pressed="${ipCat() === 'work'}">${IP_KIND_SVG('work')}Работа</button><button type="button" data-ipcat="life" aria-pressed="${ipCat() === 'life'}">${IP_KIND_SVG('life')}Жизнь</button></span>`;
+  return `<div class="ip-row" role="tablist" aria-label="Площадки">${seg}
     ${all.length > 1 && ui.view === 'production' ? `<button class="ip-chip ip-all${infoAllOn() ? ' on' : ''}" role="tab" aria-selected="${infoAllOn()}" data-ipall><b>Все</b></button>` : ''}
     ${all.filter(p => !w12Hidden(p) || p === cur).map(p => { const on = p === cur && !infoAllOn(); return `<button class="ip-chip${on ? ' on' : ''}${isLifeP(p) ? ' life' : ''}" role="tab" aria-selected="${on}" data-ipsel="${p.id}" title="${isLifeP(p) ? 'Жизнь' : 'Работа'}">${boardIco(p)}<b>${esc(p.name)}</b></button>`; }).join('')}
-    ${ui.ipNew ? `<form class="ip-new" id="ipNew"><select id="ipKind" aria-label="Работа или жизнь"><option value="work">Работа</option><option value="life">Жизнь</option></select><input id="ipName" placeholder="Например, Челлендж Эма или Здоровье" aria-label="Название площадки" required><input type="date" id="ipStart" value="${addDays(plannedEnd(cur) || t0, 1) > t0 ? addDays(plannedEnd(cur) || t0, 1) : t0}" aria-label="Старт"><button class="primary">Добавить</button><button type="button" class="ghost" data-ipcancel>Отмена</button></form>`
+    ${ui.ipNew ? `<form class="ip-new" id="ipNew"><input type="hidden" id="ipKind" value="${ipCat()}"><input id="ipName" placeholder="Например, Челлендж Эма или Здоровье" aria-label="Название площадки" required><input type="date" id="ipStart" value="${addDays(plannedEnd(cur) || t0, 1) > t0 ? addDays(plannedEnd(cur) || t0, 1) : t0}" aria-label="Старт"><button class="primary">Добавить</button><button type="button" class="ghost" data-ipcancel>Отмена</button></form>`
       : `<button class="icon-btn ip-add" data-ipnew title="Новая площадка" aria-label="Новая площадка">+</button>`}
     </div>`;
 }
 function createInfoBoard(name, start, life = false){
+  ui.ipCatForce = null;
   ensureInfoTemplate(db); const src = life ? null : infoBoard();
   const p = makeProject({ name, client:'', template_id:INFO_TPL_ID, start_date:start || today(), pm_id:ME });
   if (src){ // колонки — как у текущего инфоповода (их могли переименовать прямо на доске), задачи — пустые
@@ -2896,7 +2903,8 @@ function createInfoBoard(name, start, life = false){
   toast(`Площадка «${name}» добавлена`); return p;
 }
 document.addEventListener('click', e => {
-  const s = e.target.closest?.('[data-ipsel]'); if (s){ ui.prodProject = s.dataset.ipsel; ui.infoAll = false; ui.ctCycle = null; render(); return; }
+  const ct = e.target.closest?.('[data-ipcat]'); if (ct){ const c = ct.dataset.ipcat; ui.infoAll = false; ui.ipNew = false; ui.ipCatForce = null; const f = infoBoards().find(p => (c === 'life') === isLifeP(p) && !w12Hidden(p)); if (f) ui.prodProject = f.id; else { ui.ipCatForce = c; ui.ipNew = true; } render(); return; }
+  const s = e.target.closest?.('[data-ipsel]'); if (s){ ui.ipCatForce = null; ui.prodProject = s.dataset.ipsel; ui.infoAll = false; ui.ctCycle = null; render(); return; }
   if (e.target.closest?.('[data-ipall]')){ ui.infoAll = true; render(); return; }
   if (e.target.closest?.('[data-ipnew]')){ ui.ipNew = true; render(); $('#ipName')?.focus(); return; }
   if (e.target.closest?.('[data-ipcancel]')){ ui.ipNew = false; render(); }
@@ -5598,7 +5606,7 @@ function renderProduction(){
   }
   const p = infoBoard();
   if (!isInfo() || GUEST || !p || projById(ui.prodProject) !== p) return;
-  if (infoAllOn()){ const live = infoBoards().filter(p => p.state !== 'completed');
+  if (infoAllOn()){ const live = catBoards().filter(p => p.state !== 'completed');
     const tl = ui.infoMode === 'timeline' || ui.infoMode === 'together'; const boards = tl ? '' : kbDeptView() ? allBoardsHtml() : kanbanHtml(live, true);
     app.innerHTML = infoTabsHtml() + flowAllHtml() + (tl ? togetherHtml(true) : boards); return; }
   app.insertAdjacentHTML('afterbegin', infoTabsHtml() + w12GoalBanner(p) + flowPanelHtml(p, 'prod'));
@@ -6462,6 +6470,7 @@ const DEPT_SVG = p => `<svg class="dept-ico" viewBox="0 0 24 24" fill="none" str
 const LIFE_DEPTS = ['Здоровье', 'Семья', 'Дом', 'Финансы', 'Отдых', 'Развитие'];
 const isLifeP = p => !!p?.life;
 const IP_KIND_ICO = { work:'<path d="M4 8h16v11a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1z"/><path d="M9 8V6a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2M4 13h16"/>', life:'<path d="M12 21c-5-3.5-8-6.6-8-10.5A4.5 4.5 0 0 1 12 7a4.5 4.5 0 0 1 8 3.5c0 3.9-3 7-8 10.5z"/>' };
+const IP_KIND_SVG = k => `<svg class="ip-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IP_KIND_ICO[k]}</svg>`;
 const boardIco = p => `<svg class="ip-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IP_KIND_ICO[isLifeP(p) ? "life" : "work"]}</svg>`;
 const DEPT_ICONS = [
   [/здоров|спорт|трениров|питани/, '<path d="M3 12h4l2-5 4 10 2-5h6"/>'],
