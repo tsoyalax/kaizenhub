@@ -2653,6 +2653,18 @@ body.pro .sp-kind.sp-purpose{display:flex}.sp-purpose{display:flex;flex-directio
 .kb-in .in-act .primary{background:var(--surface-2);color:var(--ink);border:1px solid var(--line-strong);font-weight:500}.kb-in .in-act .primary:hover{border-color:var(--ink)}
 .kb-in .in-card{background:var(--surface);border-color:var(--line)}
 
+/* спокойный вид: без белых рамок выделения, без зелёной обводки, аккуратные метки типа */
+.ip-chip.on{border-color:transparent;box-shadow:none;background:color-mix(in srgb,var(--ink) 11%,var(--surface))}
+.kb-dbtn.on{border-color:var(--line);box-shadow:none;background:color-mix(in srgb,var(--ink) 7%,var(--surface))}
+.w12-banner,button.w12-banner:hover{border-color:var(--line)}
+.w12-banner .w12-bn{background:color-mix(in srgb,var(--ink) 8%,transparent)!important;color:var(--ink)!important;border:0!important;box-shadow:none!important}
+.pf-card.kb-card.done,.pf-card.kb-card.done:hover{border-color:var(--line)}
+.kb-type{font-size:10.5px;font-weight:600;letter-spacing:.01em;padding:2px 8px;border:0;border-radius:999px;background:color-mix(in srgb,var(--ink) 7%,transparent);color:var(--muted)}
+.kb-type.t-strat{color:#7c5cd6;background:color-mix(in srgb,#8b5cf6 12%,transparent)}
+.kb-type.t-oper{color:#3f86b8;background:color-mix(in srgb,#38bdf8 12%,transparent)}
+:root[data-theme="dark"] .kb-type.t-strat{color:#b9a4f5}:root[data-theme="dark"] .kb-type.t-oper{color:#8cc8ea}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .kb-type.t-strat{color:#b9a4f5}:root:not([data-theme="light"]) .kb-type.t-oper{color:#8cc8ea}}
+.kb-type[data-kbtt]:hover{border-color:transparent;filter:brightness(1.15)}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="/config.js"></script>
