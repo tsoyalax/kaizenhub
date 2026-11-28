@@ -2785,6 +2785,129 @@ button:active:not(:disabled),.ip-chip:active,.kb-dbtn:active{transform:scale(.97
 .wv-ro{margin-top:18px;font-size:12px;text-align:center}
 .w12-robar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 12px;padding:10px 14px;border-radius:12px;background:var(--arc-on,rgba(127,127,127,.08));font-size:13px;color:var(--muted)}
 .w12-robar b{color:var(--ink);font-weight:600}.w12-robar button{border:0;border-radius:999px;padding:6px 12px;background:var(--arc-elev,var(--surface));color:var(--ink);font:inherit;font-size:12.5px;font-weight:600;cursor:pointer;white-space:nowrap}
+
+/* ===================== KaizenHub Pro — мобильная версия (body.pro-m: Pro на экране до 760px) ===================== */
+body.pro-m{--pm-gap:16px;--pm-top:calc(58px + env(safe-area-inset-top,0px));--pm-nav:calc(64px + env(safe-area-inset-bottom,0px));padding:0!important;overflow-x:hidden}
+body.pro-m .top,body.pro-m #mnav,body.pro-m .side,body.pro-m .side-edge,body.pro-m .side-back,body.pro-m #filters,body.pro-m #khDash,body.pro-m #newBtn,body.pro-m .m-list{display:none!important}
+body.pro-m #app{padding:calc(var(--pm-top) + 8px) var(--pm-gap) calc(var(--pm-nav) + 88px)!important;margin:0!important;max-width:none!important;min-height:100vh;box-sizing:border-box}
+/* шапка */
+.pm-top{position:fixed;top:0;left:0;right:0;z-index:40;height:var(--pm-top);padding:env(safe-area-inset-top,0px) 12px 0;display:flex;align-items:center;gap:10px;
+  background:color-mix(in srgb,var(--bg) 86%,transparent);backdrop-filter:saturate(1.4) blur(16px);-webkit-backdrop-filter:saturate(1.4) blur(16px);border-bottom:1px solid var(--line);box-sizing:border-box}
+.pm-sp{flex:none;width:40px;height:40px;border:0;border-radius:12px;background:color-mix(in srgb,var(--c) 18%,transparent);color:var(--c);display:grid;place-items:center;padding:0}
+.pm-sp svg{width:21px;height:21px}
+.pm-tt{flex:1;min-width:0;display:grid;line-height:1.15}.pm-tt small{font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.pm-tt b{font-size:19px;font-weight:700;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pm-ib{position:relative;flex:none;width:44px;height:44px;border:0;border-radius:12px;background:var(--surface-2);color:var(--ink);display:grid;place-items:center;padding:0}
+.pm-ib svg{width:22px;height:22px}.pm-ib i{position:absolute;top:4px;right:4px;min-width:18px;height:18px;border-radius:9px;background:var(--r);color:#fff;font-style:normal;font-size:11px;font-weight:700;display:grid;place-items:center;padding:0 4px;box-sizing:border-box}
+/* нижнее меню */
+.pm-nav{position:fixed;left:0;right:0;bottom:0;z-index:40;height:var(--pm-nav);padding:6px 8px env(safe-area-inset-bottom,0px);display:flex;gap:4px;box-sizing:border-box;
+  background:color-mix(in srgb,var(--bg) 90%,transparent);backdrop-filter:saturate(1.4) blur(16px);-webkit-backdrop-filter:saturate(1.4) blur(16px);border-top:1px solid var(--line)}
+.pm-nav button{flex:1;min-width:0;border:0;background:none;color:var(--muted);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;border-radius:14px;font:inherit;font-size:11.5px;font-weight:600;padding:0}
+.pm-nav button svg{width:24px;height:24px}.pm-nav button[aria-current="page"]{color:var(--brand)}
+.pm-nav button[aria-current="page"] svg{background:color-mix(in srgb,var(--brand) 16%,transparent);border-radius:999px;padding:3px 16px;width:24px;box-sizing:content-box}
+.pm-nav button span{max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pm-fab{position:fixed;right:16px;bottom:calc(var(--pm-nav) + 16px);z-index:41;width:58px;height:58px;border:0;border-radius:18px;background:var(--brand);color:#fff;display:grid;place-items:center;box-shadow:0 10px 26px color-mix(in srgb,var(--brand) 40%,transparent),0 2px 6px rgba(0,0,0,.2)}
+.pm-fab svg{width:28px;height:28px;stroke-width:2.4}.pm-fab:active{transform:scale(.94)}
+/* общие элементы */
+.pm{display:flex;flex-direction:column;gap:12px}
+.pm-chips{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:0 calc(-1 * var(--pm-gap));padding:2px var(--pm-gap);scroll-padding:var(--pm-gap)}
+.pm-chips::-webkit-scrollbar{display:none}.pm-chips.wrap{flex-wrap:wrap;overflow:visible;margin:0;padding:0}
+.pm-chip{flex:none;display:inline-flex;align-items:center;gap:7px;height:38px;padding:0 15px;border:1px solid var(--line);border-radius:999px;background:var(--surface);color:var(--ink);font:inherit;font-size:14.5px;font-weight:500;white-space:nowrap}
+.pm-chip.on{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.pm-chip i{font-style:normal;font-size:12px;font-weight:700;color:var(--muted)}.pm-chip.on i{color:inherit;opacity:.7}
+.pm-chip svg{width:17px;height:17px}.pm-chip-add{width:38px;padding:0;justify-content:center}
+.pm-fchip{width:auto;padding:0 12px}.pm-fchip.on{background:var(--brand);border-color:var(--brand);color:#fff}
+.pm-dot{width:9px;height:9px;border-radius:50%;background:hsl(var(--kh) 65% 55%);flex:none}
+.pm-seg{display:flex;gap:4px;padding:4px;border-radius:14px;background:var(--surface-2);position:sticky;top:calc(var(--pm-top) + 4px);z-index:5;overflow-x:auto;scrollbar-width:none}
+.pm-seg::-webkit-scrollbar{display:none}
+.pm-seg button{flex:1 1 auto;min-height:40px;border:0;border-radius:10px;background:none;color:var(--muted);font:inherit;font-size:13.5px;font-weight:600;display:inline-flex;align-items:center;justify-content:center;gap:5px;padding:0 7px;white-space:nowrap}
+.pm-seg button[aria-selected="true"]{background:var(--surface);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.pm-seg i{font-style:normal;font-size:12px;min-width:20px;height:20px;border-radius:10px;background:color-mix(in srgb,var(--muted) 16%,transparent);display:grid;place-items:center;padding:0 5px;box-sizing:border-box}
+.pm-seg button[aria-selected="true"] i{background:var(--brand);color:#fff}
+/* карточки задач */
+.pm-list{display:flex;flex-direction:column;gap:10px}
+.pm-gh{margin:8px 2px 0;font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}.pm-gh.late{color:var(--r)}
+.pm-card{display:flex;align-items:flex-start;gap:12px;padding:14px 14px 14px 12px;border-radius:18px;background:var(--surface);border:1px solid var(--line);box-shadow:0 1px 2px rgba(0,0,0,.04)}
+.pm-card.late{border-color:color-mix(in srgb,var(--r) 40%,var(--line))}
+.pm-ck{flex:none;width:30px;height:30px;margin-top:1px;border-radius:50%;border:2px solid color-mix(in srgb,var(--muted) 55%,transparent);background:none;color:#fff;display:grid;place-items:center;padding:0}
+.pm-ck svg{width:17px;height:17px;stroke-width:3}.pm-ck.doing{border-color:var(--brand);background:color-mix(in srgb,var(--brand) 14%,transparent);color:var(--brand)}
+.pm-ck.done{border-color:var(--g);background:var(--g)}.pm-ck.ro{opacity:.4}
+.pm-cb{flex:1;min-width:0;display:grid;gap:6px;text-align:left;background:none;border:0;padding:0;color:var(--ink);font:inherit}
+.pm-cb b{font-size:16.5px;font-weight:600;line-height:1.3;word-break:break-word}.pm-card.st-done .pm-cb b{text-decoration:line-through;color:var(--muted)}
+.pm-cb small{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center;font-size:13.5px;color:var(--muted)}
+.pm-tags{display:flex;flex-wrap:wrap;gap:6px}
+.pm-dept,.pm-type,.pm-board{font-size:12px;font-weight:600;padding:3px 9px;border-radius:999px;background:hsl(var(--kh,220) 70% 50% / .13);color:hsl(var(--kh,220) 55% 45%)}
+.pm-type{background:var(--surface-2);color:var(--muted)}.pm-type.t-strat{background:color-mix(in srgb,var(--brand) 14%,transparent);color:var(--brand)}.pm-board{background:var(--surface-2);color:var(--ink)}
+.pm-due{font-weight:600}.pm-due.late{color:var(--r)}.pm-due.today{color:var(--y)}.pm-due.none{font-weight:400;opacity:.8}
+.pm-who{display:inline-flex;align-items:center;gap:5px}
+.pm-prog{display:block;height:5px;border-radius:3px;background:var(--surface-2);overflow:hidden}.pm-prog i{display:block;height:100%;background:var(--g)}.pm-pn{font-size:12px!important}
+.pm-empty{text-align:center;padding:48px 20px;color:var(--muted);display:grid;gap:6px}.pm-empty b{color:var(--ink);font-size:17px}.pm-empty p{margin:0;font-size:14.5px}
+.pm-showall{height:46px;border:1px dashed var(--line);border-radius:14px;background:none;color:var(--ink);font:inherit;font-size:15px}
+.pm-inbox .pf-col{width:auto!important;max-width:none!important;min-width:0!important;flex:none!important;border-radius:18px}
+.pm-inbox textarea,.pm-inbox input,.pm-inbox select{font-size:16px!important;min-height:44px}
+.pm-inbox .in-to{display:flex!important;flex-wrap:wrap;gap:8px}.pm-inbox .in-to select,.pm-inbox .in-to input{flex:1 1 140px}
+/* листы снизу (меню, фильтры, новая задача, любые окна) */
+body.pro-m #layer .modal,body.pro-m #confirmBox .modal{position:fixed!important;left:0!important;right:0!important;bottom:0!important;top:auto!important;transform:none!important;width:100%!important;max-width:none!important;
+  max-height:calc(100dvh - env(safe-area-inset-top,0px) - 24px)!important;margin:0!important;border-radius:22px 22px 0 0!important;padding:10px 18px calc(18px + env(safe-area-inset-bottom,0px))!important;overflow:auto!important;box-sizing:border-box;animation:pmUp .22s ease-out}
+body.pro-m #layer .backdrop,body.pro-m #confirmBox .backdrop{z-index:59!important}body.pro-m #layer .modal,body.pro-m #confirmBox .modal{z-index:60!important}body.pro-m #taskLayer{position:relative;z-index:70}
+@keyframes pmUp{from{transform:translateY(40px);opacity:.6}to{transform:none;opacity:1}}
+.pm-grab{display:none;width:40px;height:5px;border-radius:3px;background:color-mix(in srgb,var(--muted) 40%,transparent);margin:0 auto 12px}
+.pm-sh{margin:0 0 14px;font-size:20px}
+.pm-sgrp{display:grid;gap:10px;margin:0 0 18px}.pm-sgrp>small{font-size:12.5px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+.pm-vl{display:grid;border-radius:16px;background:var(--surface-2);overflow:hidden}
+.pm-vl button{display:flex;align-items:center;gap:14px;min-height:54px;padding:0 16px;border:0;border-bottom:1px solid var(--line);background:none;color:var(--ink);font:inherit;font-size:16px;text-align:left}
+.pm-vl button:last-child{border-bottom:0}.pm-vl button>svg:first-child{width:22px;height:22px;color:var(--muted)}.pm-vl button b{flex:1;font-weight:500}.pm-vl button>svg:last-child{width:18px;height:18px;color:var(--muted)}
+.pm-vl button[aria-current="page"]{color:var(--brand)}
+.pm-spl{display:grid;gap:8px}
+.pm-spi{display:flex;align-items:center;gap:12px;min-height:54px;padding:0 14px;border:1px solid var(--line);border-radius:16px;background:var(--surface);color:var(--ink);font:inherit;font-size:16px;text-align:left}
+.pm-spi>span{width:34px;height:34px;border-radius:10px;background:color-mix(in srgb,var(--c) 18%,transparent);color:var(--c);display:grid;place-items:center}.pm-spi>span svg{width:19px;height:19px}
+.pm-spi b{flex:1;font-weight:500}.pm-spi>svg{width:20px;height:20px;color:var(--brand)}.pm-spi.cur{border-color:var(--brand)}
+.pm-foot{border-top:1px solid var(--line);padding-top:14px}
+.pm-acts{display:flex;gap:10px}.pm-acts button{flex:1;height:50px;font-size:16px;border-radius:14px}
+.pm-form{display:grid;gap:14px}
+.pm-form input,.pm-form select{width:100%;height:52px;border:1px solid var(--line);border-radius:14px;background:var(--surface);color:var(--ink);font:inherit;font-size:16px;padding:0 14px;box-sizing:border-box}
+.pm-form #pmAName{height:56px;font-size:17px;font-weight:500}
+.pm-form label{display:grid;gap:6px;font-size:13px;font-weight:600;color:var(--muted)}
+.pm-two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.pm-big{height:54px;border-radius:14px;font-size:16.5px;font-weight:600}
+/* окно задачи — во весь экран */
+body.pro-m #taskLayer .modal,body.pro-m #taskLayer [role="dialog"]{position:fixed!important;inset:0!important;width:100%!important;max-width:none!important;height:100dvh!important;max-height:none!important;margin:0!important;border-radius:0!important;
+  padding:calc(12px + env(safe-area-inset-top,0px)) 16px calc(24px + env(safe-area-inset-bottom,0px))!important;transform:none!important;overflow:auto!important;box-sizing:border-box}
+body.pro-m #taskLayer input,body.pro-m #taskLayer select,body.pro-m #taskLayer textarea,body.pro-m #layer input,body.pro-m #layer select,body.pro-m #layer textarea{font-size:16px!important}
+body.pro-m #taskLayer button,body.pro-m #layer .actions button{min-height:44px}
+body.pro-m #taskLayer [data-close],body.pro-m #taskLayer .x,body.pro-m #taskLayer .close{min-width:44px;min-height:44px;font-size:22px}
+body.pro-m #taskLayer select,body.pro-m #taskLayer input[type=date],body.pro-m #taskLayer input[type=text]{max-width:100%}
+body.pro-m #taskLayer .tk-props select{width:100%}
+.pm-seg button{font-size:13px!important;padding:0 4px!important;gap:4px!important}.pm-seg i{min-width:18px;height:18px;font-size:11px;padding:0 4px}
+body.pro-m #toastBox{bottom:calc(var(--pm-nav) + 86px)!important}
+/* «Дорожная карта» — одна колонка, недели аккордеоном */
+.pm-w12{display:flex!important;flex-direction:column;gap:14px}
+.pm-w12 .w12-hero,.pm-w12 .w12-dash,.pm-w12 .w12-now{display:flex!important;flex-direction:column!important;gap:14px;grid-template-columns:none!important}
+.pm-w12 .w12-hero{padding:18px!important}.pm-w12 .w12-side{order:-1;align-self:center}.pm-w12 .w12-ring{width:112px!important;height:112px!important}
+.pm-w12 .w12-big{font-size:20px!important;line-height:1.3}.pm-w12 .w12-stats{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:14px}
+.pm-w12 .w12-kpis{display:grid!important;grid-template-columns:1fr!important;gap:10px}
+.pm-w12 .w12-dash>*{width:auto!important}
+.pm-w12 .w12-dirs{display:flex!important;flex-wrap:nowrap!important;overflow-x:auto;scrollbar-width:none;gap:8px;margin:0 calc(-1 * var(--pm-gap));padding:0 var(--pm-gap)}
+.pm-w12 .w12-dirs::-webkit-scrollbar{display:none}.pm-w12 .w12-dir{flex:none;min-height:40px;font-size:14.5px}
+.pm-w12 .w12-dact{flex:none;display:flex;gap:12px;align-items:center;white-space:nowrap}
+.pm-w12 .w12-strip{display:flex!important;overflow-x:auto;scrollbar-width:none;gap:6px;margin:0 calc(-1 * var(--pm-gap));padding:4px var(--pm-gap)}
+.pm-w12 .w12-strip::-webkit-scrollbar{display:none}.pm-w12 .w12-seg{flex:0 0 52px!important;min-height:52px}
+.pm-w12 .w12-grid{display:flex!important;flex-direction:column;gap:10px;grid-template-columns:none!important}
+.pm-w12 .w12-wk{position:relative;padding:14px!important;border-radius:18px!important}
+.pm-w12 .w12-wk header{display:flex;align-items:center;gap:10px;padding-right:44px}
+.pm-wtog{position:absolute;top:10px;right:10px;width:40px;height:40px;border:0;border-radius:12px;background:var(--surface-2);color:var(--ink);display:grid;place-items:center;padding:0}
+.pm-wtog svg{width:20px;height:20px;transition:transform .2s}.pm-wtog[aria-expanded="true"] svg{transform:rotate(180deg)}
+.pm-w12 .w12-wk.pm-shut>*:not(header){display:none!important}.pm-w12 .w12-wk.pm-shut{cursor:pointer}
+.pm-w12 .w12-wk footer{display:flex!important;flex-direction:column;gap:8px}.pm-w12 .w12-wk footer>*{width:100%!important;min-height:46px;font-size:15px}
+.pm-w12 .w12-goal{font-size:16px!important}.pm-w12 .w12-wk ul{font-size:15px}.pm-w12 .w12-wk li{min-height:36px;align-items:center}
+.pm-w12 .w12-setup{display:grid!important;gap:12px}.pm-w12 .w12-setup input,.pm-w12 .w12-setup button{width:100%;min-height:50px;font-size:16px}
+/* остальные разделы Pro на телефоне — по ширине экрана, крупный шрифт полей */
+body.pro-m #app input,body.pro-m #app select,body.pro-m #app textarea{font-size:16px}
+body.pro-m #app table{display:block;overflow-x:auto;max-width:100%}
+body.pro-m #app .fn-head-row{flex-wrap:wrap;gap:10px}
+body.pro-m .bs-p,body.pro-m .bs-p>*{min-width:0}
+body.pro-m .bs-hd{flex-wrap:wrap}body.pro-m .bs-name{flex:1 1 100%;height:46px;font-size:16px}body.pro-m .bs-hd select,body.pro-m .bs-hd button{flex:1;height:42px}
+body.pro-m .bs-d{gap:8px;padding:6px}body.pro-m .bs-d input{flex:1 1 0;width:0;min-width:0;height:40px;font-size:16px}body.pro-m .bs-d{max-width:100%;box-sizing:border-box}body.pro-m .set-panel{padding:14px}body.pro-m .bs-d small{display:none}
+body.pro-m .bs-act{gap:2px}body.pro-m .bs-act .icon-btn{width:34px;height:34px}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="/config.js"></script>
@@ -4565,13 +4688,15 @@ function render(){
   renderFilters();
   const nb = $('#newBtn'); if (nb) nb.textContent = W('Новый проект', 'Новое видео', 'Новый блогер');
   if (!isCRM()) ui.crmStage = null;
-  ({ matrix:renderMatrix, kanban:renderKanban, production:renderProduction, funnel:renderFunnel, priority:renderPriority, beta:renderBeta, w12:renderW12, content:renderContent, mine:renderMine, mytasks:() => renderMyDay('exec'), review:renderReview, archive:renderArchive, today:renderToday, assign:() => renderMyDay('admin'), reports:renderReports, load:renderLoad, team:renderTeam, templates:renderSettings })[ui.view]();
+  if (proM() && !PM_OK.includes(ui.view)) ui.view = 'production';
+  if (proM() && PM_VIEWS[ui.view]) PM_VIEWS[ui.view]();
+  else ({ matrix:renderMatrix, kanban:renderKanban, production:renderProduction, funnel:renderFunnel, priority:renderPriority, beta:renderBeta, w12:renderW12, content:renderContent, mine:renderMine, mytasks:() => renderMyDay('exec'), review:renderReview, archive:renderArchive, today:renderToday, assign:() => renderMyDay('admin'), reports:renderReports, load:renderLoad, team:renderTeam, templates:renderSettings })[ui.view]();
   if (ui.view === 'matrix' && isSMM() && !GUEST) app.insertAdjacentHTML('afterbegin', smmPanelHtml());
   if ((ui.view === 'matrix' || ui.view === 'kanban') && isCRM() && !GUEST && !(ui.view === 'matrix' && density() === 'funnel')) app.insertAdjacentHTML('afterbegin', crmSumHtml());
   if (ui.open) renderDrawer();
   try { paintPage(); } catch(e) {}
   paintSelect();
-  renderMobileNav(); paintMeBtn();
+  renderMobileNav(); paintMeBtn(); try { paintProM(); } catch(e) { console.warn(e); }
   if (!GUEST && !$('#spPick')) try { maybePick(); } catch(e) {}
 }
 
@@ -5755,6 +5880,178 @@ function openSubsModal(t, i){
 
 // ---------- Производство: доска выбранного проекта (поиск и список всех проектов слева) ----------
 // «Производство»: над доской проекта — вкладки «Доска | Внутренние задачи» (внутренние задачи отделов этого проекта и регулярные из «Ведения»)
+// ===================== KaizenHub Pro — мобильная версия (сделана заново) =====================
+// В Pro на телефоне (экран до 760px) старая телефонная раскладка не используется: своя шапка (раздел + пространство + колокольчик),
+// нижнее меню «Задачи · Дорожная карта · Ещё», свой экран задач (направления, статусы вкладками, отделы, крупные карточки,
+// кнопка «+»), «Дорожная карта» в одну колонку с неделями-аккордеоном, окна — листами снизу на весь экран.
+// Обычный KaizenHub (не /pro) и большой экран Pro не меняются.
+const PROM_MQ = matchMedia('(max-width:760px)');
+const proM = () => typeof PRO !== 'undefined' && PRO && !GUEST && PROM_MQ.matches && !ORG;
+PROM_MQ.addEventListener?.('change', () => { if (typeof db !== 'undefined' && db) render(); });
+const PM_OK = ['production', 'w12', 'content', 'mytasks', 'review', 'team', 'templates', 'mine'];
+const PM_VIEWS = { production:() => pmProduction(), w12:() => pmW12() };
+const pmSvg = d => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+const PM_I = {
+  tasks:'<rect x="3" y="4" width="18" height="16" rx="3"/><path d="M8 9h8M8 13h8M8 17h5"/>',
+  map:'<path d="M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3z"/><path d="M9 3v15M15 6v15"/>',
+  more:'<circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/>',
+  bell:'<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>',
+  plus:'<path d="M12 5v14M5 12h14"/>', filter:'<path d="M3 5h18l-7 8v6l-4-2v-4z"/>', check:'<path d="M5 12.5 10 17l9-10"/>',
+  undo:'<path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/>', chev:'<path d="m9 6 6 6-6 6"/>', down:'<path d="m6 9 6 6 6-6"/>'
+};
+const PM_TITLE = { production:'Задачи', w12:'Дорожная карта' };
+function paintProM(){
+  const on = proM(); document.body.classList.toggle('pro-m', on);
+  let top = document.getElementById('pmTop'), nav = document.getElementById('pmNav'), fab = document.getElementById('pmFab');
+  if (!on){ top?.remove(); nav?.remove(); fab?.remove(); return; }
+  if (!top){ document.body.insertAdjacentHTML('afterbegin', '<header class="pm-top" id="pmTop"></header>'); top = document.getElementById('pmTop'); }
+  if (!nav){ document.body.insertAdjacentHTML('beforeend', '<nav class="pm-nav" id="pmNav" aria-label="Разделы"></nav>'); nav = document.getElementById('pmNav'); }
+  const n = ($('#bellCount')?.textContent || '').trim();
+  const title = PM_TITLE[ui.view] || MNAV[ui.view]?.[0] || '';
+  top.innerHTML = `<button type="button" class="pm-sp" data-pmspaces style="--c:${spColor(SPACE)}" aria-label="Пространства и меню"><span>${spIco(spIcon(SPACE))}</span></button>
+    <div class="pm-tt"><small>${esc(spaceName())}</small><b>${esc(title)}</b></div>
+    <button type="button" class="pm-ib" data-pmbell aria-label="Уведомления${n ? ': ' + n : ''}">${pmSvg(PM_I.bell)}${n ? `<i>${esc(n)}</i>` : ''}</button>`;
+  const inMore = !['production', 'w12'].includes(ui.view);
+  const tab = (v, ico, label) => `<button type="button" data-pmview="${v}" aria-current="${ui.view === v ? 'page' : 'false'}">${pmSvg(ico)}<span>${label}</span></button>`;
+  nav.innerHTML = tab('production', PM_I.tasks, 'Задачи') + (db.prefs?.life ? '' : tab('w12', PM_I.map, 'Карта'))
+    + `<button type="button" data-pmmore aria-current="${inMore ? 'page' : 'false'}">${pmSvg(PM_I.more)}<span>${inMore ? esc(MNAV[ui.view]?.[0] || 'Ещё') : 'Ещё'}</span></button>`;
+  const showFab = ui.view === 'production' && (ui.pmSt || 'todo') !== 'in' && pmBoards().some(p => canEditProject(p));
+  if (showFab && !fab){ document.body.insertAdjacentHTML('beforeend', `<button type="button" class="pm-fab" id="pmFab" data-pmadd aria-label="Новая задача">${pmSvg(PM_I.plus)}</button>`); }
+  if (!showFab) fab?.remove();
+}
+// доски экрана: «Все» направления или одно
+const pmBoards = () => { if (typeof infoBoard !== 'function') return []; const cur = infoBoard(); return infoAllOn() ? catBoards().filter(p => p.state !== 'completed') : (cur ? [cur] : []); };
+const pmDue = i => taskFor(i.p.id, i.s.id, i.x.id)?.due_date || i.x.due_date || '';
+function pmProduction(){
+  if (infoBoard()) ui.prodProject = infoBoard().id;
+  const dirs = catBoards().filter(p => !w12OfBoard(p.id)); const cur = infoBoard(); const allOn = infoAllOn();
+  const boards = pmBoards(); const t0 = today(), wk = addDays(t0, 7);
+  const dirChips = `<div class="pm-chips pm-dirs" role="tablist" aria-label="Направления">
+    ${dirs.length > 1 ? `<button type="button" class="pm-chip${allOn ? ' on' : ''}" data-ipall aria-pressed="${allOn}">Все</button>` : ''}
+    ${dirs.map(p => `<button type="button" class="pm-chip${p === cur && !allOn ? ' on' : ''}" data-ipsel="${p.id}" aria-pressed="${p === cur && !allOn}">${esc(p.name)}</button>`).join('')}
+    <button type="button" class="pm-chip pm-chip-add" data-pmdir aria-label="Новое направление">${pmSvg(PM_I.plus)}</button></div>`;
+  if (!boards.length){ app.innerHTML = `<div class="pm">${dirChips}<div class="pm-empty"><b>Пока нет направлений</b><p>Добавьте первое — кнопкой «+» выше.</p></div></div>`; return; }
+  const items = kbItems(boards);
+  const depts = [...new Map(items.map(i => [norm(i.s.name), i.s.name])).values()];
+  if (ui.kbDept && !depts.some(d => norm(d) === ui.kbDept)) ui.kbDept = '';
+  const dueOk = i => { const d = pmDue(i); return !ui.kbDue || (ui.kbDue === 'none' ? !d : !!d && i.st !== 'done' && (ui.kbDue === 'late' ? d < t0 : ui.kbDue === 'today' ? d <= t0 : d <= wk)); };
+  const base = items.filter(i => (!ui.kbDept || norm(i.s.name) === ui.kbDept) && (!ui.kbType || kbTT(i.x) === ui.kbType) && dueOk(i));
+  const canIn = boards.some(p => canEditProject(p)); const inN = canIn ? inboxAll().length : 0;
+  let st = ui.pmSt || 'todo'; if (st === 'in' && !canIn) st = ui.pmSt = 'todo';
+  const cnt = k => base.filter(i => i.st === k).length;
+  const seg = `<div class="pm-seg" role="tablist" aria-label="Статус">
+    ${canIn ? `<button type="button" role="tab" data-pmst="in" aria-selected="${st === 'in'}">Входящие${inN ? `<i>${inN}</i>` : ''}</button>` : ''}
+    ${KB_COLS.map(([k, l]) => `<button type="button" role="tab" data-pmst="${k}" aria-selected="${st === k}">${l === 'К выполнению' ? 'Сделать' : l}<i>${cnt(k)}</i></button>`).join('')}</div>`;
+  const nF = (ui.kbType ? 1 : 0) + (ui.kbDue ? 1 : 0);
+  const deptChips = st === 'in' ? '' : `<div class="pm-chips pm-depts" aria-label="Отдел">
+    <button type="button" class="pm-chip pm-fchip${nF ? ' on' : ''}" data-pmfilter aria-label="Фильтры">${pmSvg(PM_I.filter)}${nF ? `<i>${nF}</i>` : ''}</button>
+    <button type="button" class="pm-chip${!ui.kbDept ? ' on' : ''}" data-kbdept="">Все отделы</button>
+    ${depts.map(d => `<button type="button" class="pm-chip pm-dchip${ui.kbDept === norm(d) ? ' on' : ''}" data-kbdept="${esc(norm(d))}" style="--kh:${kbHue(d)}"><span class="pm-dot"></span>${esc(d)}<i>${items.filter(i => norm(i.s.name) === norm(d) && i.st !== 'done').length}</i></button>`).join('')}</div>`;
+  let body;
+  if (st === 'in') body = `<div class="pm-inbox">${inboxColHtml(boards.filter(p => canEditProject(p)))}</div>`;
+  else {
+    const list = base.filter(i => i.st === st).sort((a, b) => { const da = pmDue(a), dbb = pmDue(b); return (da ? 0 : 1) - (dbb ? 0 : 1) || da.localeCompare(dbb) || (PRI_W[taskFor(a.p.id, a.s.id, a.x.id)?.priority] ?? 2) - (PRI_W[taskFor(b.p.id, b.s.id, b.x.id)?.priority] ?? 2); });
+    const LIM = 60; const vis = st === 'done' && !ui.pmAllDone ? list.slice(0, LIM) : list;
+    // группы по срокам: просрочено / сегодня / на неделе / позже / без срока
+    const grp = i => { if (st === 'done') return ''; const d = pmDue(i); return !d ? 'Без срока' : d < t0 ? 'Просрочено' : d === t0 ? 'Сегодня' : d <= wk ? 'На этой неделе' : 'Позже'; };
+    let last = null;
+    body = vis.length ? `<div class="pm-list">${vis.map(i => { const g = grp(i); const h = g && g !== last ? `<h3 class="pm-gh${g === 'Просрочено' ? ' late' : ''}">${g}</h3>` : ''; last = g; return h + pmCard(i, allOn); }).join('')}
+      ${vis.length < list.length ? `<button type="button" class="pm-showall" data-pmalldone>Показать все (${list.length})</button>` : ''}</div>`
+      : `<div class="pm-empty"><b>${st === 'done' ? 'Пока ничего не сделано' : st === 'doing' ? 'Сейчас ничего не в работе' : 'Задач нет'}</b><p>${st === 'todo' ? 'Нажмите «+», чтобы добавить задачу.' : 'Задачи появятся здесь.'}</p></div>`;
+  }
+  app.innerHTML = `<div class="pm">${dirChips}${seg}${deptChips}${body}</div>`;
+}
+function pmCard({ p, s, x, st }, showBoard){
+  const t = taskFor(p.id, s.id, x.id); const pr = t ? taskProgress(t) : null; const due = t?.due_date || x.due_date || ''; const t0 = today();
+  const key = `${p.id}|${s.id}|${x.id}`; const mv = canMoveKb(p); const late = due && due < t0 && st !== 'done';
+  const next = st === 'todo' ? 'doing' : 'done';
+  return `<article class="pm-card st-${st}${late ? ' late' : ''}">
+    ${mv ? (st === 'done' ? `<button type="button" class="pm-ck done" data-pmundo="${key}" aria-label="Вернуть «${esc(x.name)}» в работу">${pmSvg(PM_I.check)}</button>`
+      : `<button type="button" class="pm-ck ${st}" data-kbnext="${key}|${next}" aria-label="${st === 'todo' ? 'Взять в работу' : 'Готово'}: ${esc(x.name)}">${st === 'doing' ? pmSvg(PM_I.check) : ''}</button>`) : '<span class="pm-ck ro"></span>'}
+    <button type="button" class="pm-cb" data-tgsub="${key}">
+      <span class="pm-tags"><span class="pm-dept" style="--kh:${kbHue(s.name)}">${esc(s.name)}</span>${isLifeP(p) ? '' : `<span class="pm-type t-${kbTT(x)}">${kbTT(x) === 'strat' ? 'Стратегическая' : 'Операционная'}</span>`}${showBoard ? `<span class="pm-board">${esc(p.name)}</span>` : ''}</span>
+      <b>${priIco(t?.priority)}${esc(x.name)}</b>
+      <small>${due ? `<span class="pm-due${late ? ' late' : due === t0 ? ' today' : ''}">${t?.start_date ? rangeTxt(t.start_date, due) : (late ? 'просрочено · ' : due === t0 ? 'сегодня · ' : '') + fmt(due)}</span>` : st !== 'done' ? '<span class="pm-due none">без срока</span>' : ''}<span class="pm-who">${whoChip(x.cycle ? contentWho(p, s, x, t) : whoId(p, s, t))}</span></small>
+      ${pr && pr.total && st !== 'done' ? `<span class="pm-prog"><i style="width:${pr.pct}%"></i></span><small class="pm-pn">${pr.n} из ${pr.total}</small>` : ''}
+    </button></article>`;
+}
+// лист снизу (общий для «Ещё», фильтров, новой задачи)
+function pmSheet(title, inner, cls = ''){
+  layer.innerHTML = `<div class="backdrop pm-back" data-close></div><div class="modal pm-sheet ${cls}" role="dialog" aria-modal="true" aria-label="${esc(title)}"><span class="pm-grab" aria-hidden="true"></span>${title ? `<h2 class="pm-sh">${esc(title)}</h2>` : ''}${inner}</div>`;
+}
+function pmMore(spacesFirst){
+  const views = ['content', 'mytasks', 'review', 'team', 'templates'].filter(v => { const b = $(`.tabs [data-view="${v}"]`); return b && !b.hidden; });
+  const all = sideSpaces();
+  const spacesHtml = all.length ? `<div class="pm-sgrp"><small>Пространства</small><div class="pm-spl">${all.map(x => `<button type="button" class="pm-spi${x.cur ? ' cur' : ''}" data-sidesp="${x.id}" style="--c:${x.color}"><span>${spIco(x.icon)}</span><b>${esc(x.name)}</b>${x.cur ? pmSvg(PM_I.check) : ''}</button>`).join('')}</div></div>` : '';
+  const viewsHtml = `<div class="pm-sgrp"><small>Разделы</small><div class="pm-vl">${views.map(v => `<button type="button" data-pmview="${v}" aria-current="${ui.view === v ? 'page' : 'false'}">${MNAV[v]?.[1] || ''}<b>${esc(MNAV[v]?.[0] || v)}</b>${pmSvg(PM_I.chev)}</button>`).join('')}</div></div>`;
+  pmSheet('', `${spacesFirst ? spacesHtml + viewsHtml : viewsHtml + spacesHtml}<div class="pm-foot">${sideFoot()}</div>`, 'pm-more');
+}
+function pmFilter(){
+  const row = (label, key, opts) => `<div class="pm-sgrp"><small>${label}</small><div class="pm-chips wrap">${opts.map(([v, l]) => `<button type="button" class="pm-chip${(ui[key] || '') === v ? ' on' : ''}" data-pmf="${key}|${v}">${l}</button>`).join('')}</div></div>`;
+  pmSheet('Фильтры', (pmBoards().every(isLifeP) ? '' : row('Тип задачи', 'kbType', [['', 'Все'], ['strat', 'Стратегические'], ['oper', 'Операционные']]))
+    + row('Сроки', 'kbDue', [['', 'Все сроки'], ['late', 'Просрочено'], ['today', 'На сегодня'], ['week', 'На неделю'], ['none', 'Без срока']])
+    + `<div class="pm-acts"><button type="button" class="ghost" data-pmfreset>Сбросить</button><button type="button" class="primary" data-close>Показать</button></div>`);
+}
+function pmAdd(){
+  const boards = pmBoards().filter(p => canEditProject(p)); if (!boards.length) return;
+  const p0 = boards.find(p => p.id === ui.pmAddB) || boards[0];
+  const ds = kbDeptStages(p0); const def = ds.find(s => norm(s.name) === ui.kbDept)?.id || ui.kbAddDept || ds[0]?.id;
+  pmSheet('Новая задача', `<form class="pm-form" id="pmAddF">
+    <input id="pmAName" placeholder="Что нужно сделать?" maxlength="200" aria-label="Задача" autocomplete="off" required>
+    ${boards.length > 1 ? `<label>Направление<select id="pmAB">${boards.map(b => `<option value="${b.id}" ${b === p0 ? 'selected' : ''}>${esc(b.name)}</option>`).join('')}</select></label>` : ''}
+    <label>Отдел<select id="pmAD">${ds.map(s => `<option value="${s.id}" ${s.id === def ? 'selected' : ''}>${esc(s.name)}</option>`).join('')}</select></label>
+    <div class="pm-two">${isLifeP(p0) ? '' : `<label>Тип<select id="pmAT">${Object.entries(KB_TYPES).map(([k, l]) => `<option value="${k}" ${(ui.kbType || 'oper') === k ? 'selected' : ''}>${l}</option>`).join('')}</select></label>`}
+      <label>Срок<input type="date" id="pmADue"></label></div>
+    <button class="primary pm-big">Добавить задачу</button></form>`, 'pm-addsheet');
+  setTimeout(() => $('#pmAName')?.focus(), 60);
+}
+document.addEventListener('click', e => {
+  if (!proM()) return; const t = e.target;
+  const v = t.closest?.('[data-pmview]'); if (v){ closeLayer(); ui.view = v.dataset.pmview; ui.draft = null; render(); scrollTo(0, 0); return; }
+  if (t.closest?.('[data-pmmore]')){ pmMore(false); return; }
+  if (t.closest?.('[data-pmspaces]')){ pmMore(true); return; }
+  if (t.closest?.('[data-pmbell]')){ openBell(); return; }
+  const s = t.closest?.('[data-pmst]'); if (s){ ui.pmSt = s.dataset.pmst; ui.pmAllDone = false; render(); scrollTo(0, 0); return; }
+  if (t.closest?.('[data-pmfilter]')){ pmFilter(); return; }
+  const f = t.closest?.('[data-pmf]'); if (f){ const [k, val] = f.dataset.pmf.split('|'); ui[k] = val; render(); pmFilter(); return; }
+  if (t.closest?.('[data-pmfreset]')){ ui.kbType = ''; ui.kbDue = ''; closeLayer(); render(); return; }
+  if (t.closest?.('[data-pmadd]')){ pmAdd(); return; }
+  if (t.closest?.('[data-pmalldone]')){ ui.pmAllDone = true; render(); return; }
+  const u = t.closest?.('[data-pmundo]'); if (u){ e.stopPropagation(); kbMove(u.dataset.pmundo, 'todo'); return; }
+  if (t.closest?.('[data-pmdir]')){ askText('Новое направление', '', val => { const nm = val.trim(); if (nm) createInfoBoard(nm.slice(0, 60), today()); }); return; }
+}, true);
+document.addEventListener('change', e => {
+  if (e.target.id === 'pmAB'){ ui.pmAddB = e.target.value; const name = $('#pmAName')?.value || ''; pmAdd(); const i = $('#pmAName'); if (i) i.value = name; }
+});
+document.addEventListener('submit', e => {
+  if (e.target.id !== 'pmAddF') return; e.preventDefault();
+  const name = $('#pmAName').value.trim(); if (!name) return;
+  const p = projById($('#pmAB')?.value || ui.pmAddB) || pmBoards().find(b => canEditProject(b)); if (!p || !canEditProject(p)) return;
+  const sg = p.stages.find(y => y.id === $('#pmAD').value); if (!sg) return;
+  const nx = { id:uid(), name:name.slice(0, 200), done:false, at:new Date().toISOString() };
+  if ($('#pmAT')?.value === 'strat') nx.ttype = 'strat';
+  const due = $('#pmADue').value; if (due) nx.due_date = due;
+  if (isInfo() && sg === contentStage(p)) (sg.subs = sg.subs || []).unshift(nx); else (sg.subs = sg.subs || []).push(nx);
+  ui.kbAddDept = sg.id; ui.pmSt = 'todo';
+  addLog(p, `Добавлена задача «${nx.name}» в отдел «${sg.name}»`); closeLayer(); commit(); toast('Задача добавлена');
+});
+// «Дорожная карта» на телефоне: тот же расчёт, одна колонка; недели — аккордеоном (открыта текущая)
+function pmW12(){
+  renderW12();
+  (app.querySelector('.w12') || app.firstElementChild)?.classList.add('pm-w12');
+  const secs = [...app.querySelectorAll('.w12-wk')]; if (!secs.length) return;
+  const curN = +((secs.find(x => x.classList.contains('cur')) || secs[0]).id.replace('w12w', '')) || 1;
+  const openN = ui.pmWk || curN;
+  secs.forEach(sec => { const n = +sec.id.replace('w12w', ''); const open = n === openN;
+    sec.classList.toggle('pm-shut', !open);
+    sec.querySelector('header')?.insertAdjacentHTML('beforeend', `<button type="button" class="pm-wtog" data-pmwk="${n}" aria-expanded="${open}" aria-label="${open ? 'Свернуть' : 'Открыть'} неделю ${n}">${pmSvg(PM_I.down)}</button>`); });
+}
+document.addEventListener('click', e => {
+  if (!proM() || ui.view !== 'w12') return;
+  const b = e.target.closest?.('[data-pmwk]'); if (b){ e.preventDefault(); e.stopPropagation(); const n = +b.dataset.pmwk; ui.pmWk = (ui.pmWk || 0) === n && !app.querySelector(`#w12w${n}.pm-shut`) ? -1 : n; render(); return; }
+  const seg = e.target.closest?.('.w12-seg'); if (seg){ e.preventDefault(); const n = +(seg.getAttribute('href') || '').replace('#w12w', ''); if (n){ ui.pmWk = n; render(); setTimeout(() => document.getElementById('w12w' + n)?.scrollIntoView({ behavior:'smooth', block:'start' }), 30); } return; }
+  const sh = e.target.closest?.('.w12-wk.pm-shut'); if (sh && !e.target.closest('button, a, select, textarea, input')){ e.preventDefault(); e.stopPropagation(); ui.pmWk = +sh.id.replace('w12w', ''); render(); }
+}, true);
 function renderProduction(){
   if (isInfo()) ui.pfEdit = false;   // отделы площадки правятся в «Настройках → Площадки»
   if (isInfo() && !GUEST && infoBoard()) ui.prodProject = infoBoard().id;
