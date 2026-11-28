@@ -61,7 +61,7 @@ let n = 0; const ok = m => { n++; console.log('PASS ' + m); };
   E(`addContent('Пачка', 3, today(), false, addDays(today(), 6))`);
   assert.deepEqual(JSON.parse(E(`JSON.stringify(contentStage().subs.filter(x => /^Пачка/.test(x.name)).map(x => x.due_date))`)), [E('today()'), E('addDays(today(), 3)'), E('addDays(today(), 6)')]); ok('новые видео: старт и конец — даты поровну между ними');
   E(`ui.view = 'production'; ui.kbView = 'status'; render()`);
-  assert.ok(!D.querySelector('.kb-card .ct-ico') && ![...D.querySelectorAll('.kb-dept')].some(b => /Контент/.test(b.textContent))); ok('на канбане нет отдела «Контент» и рилсов');
+  assert.ok(D.querySelector('.kb-card .ct-ico') && [...D.querySelectorAll('.kb-dept')].some(b => /Контент/.test(b.textContent))); ok('на канбане — отдел «Контент» со всеми рилсами из раздела «Контент»');
   E(`ui.kbView = 'dept'; render()`);
   assert.ok(![...D.querySelectorAll('.pf-col header b')].some(b => /Контент/.test(b.textContent)) && !D.querySelector('.pf-card .ct-ico')); ok('в «По отделам» нет отдела «Контент» — он в своём разделе');
   // сторис — отдельный тип контента, в KPI рилсов не входит

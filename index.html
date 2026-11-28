@@ -2862,7 +2862,9 @@ function ensureInfoTemplate(d){ d.templates = d.templates || []; if (!d.template
 // Инфоповоды: каждый — своя доска (проект по шаблону инфобизнеса), «Контент» и воронка — у выбранного (ui.prodProject)
 const infoBoards = () => db.projects.filter(p => p.state !== 'archived' && (p.template_id === INFO_TPL_ID || p.id === INFO_BOARD_ID))
   .sort((a, b) => String(a.start_date || '').localeCompare(String(b.start_date || '')));
-const infoBoard = () => { const all = infoBoards(); const cur = all.find(p => p.id === ui.prodProject);
+const infoBoard = () => { const all = infoBoards(); let cur = all.find(p => p.id === ui.prodProject);
+  if (!infoBoard.once && db?.prefs){ infoBoard.once = true;   // при открытии приложения — актуальная неделя направления, а не прошлая
+    const hit = cur ? w12OfBoard(cur.id) : null; const now = hit && w12DirBoard(hit.w); if (now && now !== cur){ ui.prodProject = now.id; cur = now; } }
   if (cur) return cur;   // по умолчанию — основная площадка (первая), а не последняя запущенная
   const live = all.filter(p => p.state !== 'completed'); return live.find(p => p.id === INFO_BOARD_ID) || live[0] || all[0]; };
 // «Все» в строке инфоповодов: просроченные и ближайшие задачи всех инфоповодов и общий таймлайн (ui.infoAll)
@@ -2874,7 +2876,7 @@ const ipState = p => { const t0 = today(); return p.state === 'completed' ? 'з�
 function w12DirBoard(w){ const c = w12Calc(w); for (let n = Math.min(c.open, 12); n >= 1; n--){ const b = c.brd(n); if (b) return b; } return null; }
 function ipDirChips(all, cur){
   return w12Dirs().filter(w => w.start).map(w => { const b = w12DirBoard(w); if (!b || !all.includes(b)) return '';
-    const on = !infoAllOn() && w12OfBoard(cur?.id)?.w === w; const n = w12OfBoard(b.id)?.n;
+    const on = !infoAllOn() && cur === b; const n = w12OfBoard(b.id)?.n;
     return `<button class="ip-chip ip-dir${on ? ' on' : ''}" role="tab" aria-selected="${on}" data-ipsel="${b.id}" title="${esc(w12Name(w))} · актуальная доска — неделя ${n}">${boardIco(b)}<b>${esc(w12Name(w))}</b><small class="ip-wk">нед. ${n}</small></button>`; }).join('');
 }
 // «Работа» и «Жизнь» — раздельно: переключатель над площадками, «Все» и список — только своей категории
@@ -5647,7 +5649,7 @@ const inboxAll = () => (db.prefs?.inbox || []);
 // Вставили выжимку созвона/планёрки → «Найти задачи»: Claude выделяет реальные задачи (отдел, тип, срок, кто) → карточки входящих.
 // отделы доски, которые реально есть в этом пространстве: с задачами или созданные здесь вручную (s.custom).
 // Отделы из шаблона без единой задачи («Американский рынок», «Эфиры»…) не показываем — они пришли не из этого пространства
-const kbDeptStages = p => { const all = p.stages.filter(s => !isMaint(s)); const live = all.filter(s => s.custom || (s.subs || []).some(x => !x.cycle)); return live.length ? live : all; };
+const kbDeptStages = p => { const all = p.stages.filter(s => !isMaint(s)); const live = all.filter(s => s.custom || (s.subs || []).length); return live.length ? live : all; };
 const inboxDepts = boards => [...new Map(boards.flatMap(p => kbDeptStages(p).map(s => [norm(s.name), s.name]))).values()];
 // ответственный по словам из голосового: имя («Аня», «Анне») или роль/отдел («ассистентам», «монтажёру»)
 const whoStem = v => norm(v).replace(/[^a-zа-яё ]/g, '').split(' ').filter(Boolean).map(w => w.slice(0, Math.max(3, w.length - 2)));
@@ -6074,7 +6076,7 @@ document.addEventListener('wheel', e => { if (!(e.ctrlKey || e.metaKey)) return;
 function timelineHtml(p){
   // рилсы и отдел «Контент» в таймлайн не попадают — они в разделе «Контент»
   const st = flowState(p); // строки — только отделы, у которых есть задачи со сроком; пустые и «Ведение» не показываем
-  const list = [...st.values()].filter(v => !isMaint(v.s)).map(v => ({ ...v, items:v.items.filter(i => !i.x.cycle) })).filter(v => v.items.some(i => i.due)); const t0 = today();
+  const list = [...st.values()].filter(v => !isMaint(v.s)).filter(v => v.items.some(i => i.due)); const t0 = today();
   if (!list.length) return `<p class="hint tl-empty">На таймлайне пока пусто — у задач нет сроков. Поставьте срок в карточке задачи, и отдел появится здесь.</p>`;
   const dated = list.flatMap(v => v.items.filter(i => i.due).map(i => i.due));
   const starts = list.flatMap(v => v.items.filter(i => i.start).map(i => i.start));
@@ -6131,7 +6133,7 @@ const w12Dirs = () => [w12Main(), ...((db.prefs?.w12dirs) || []).map(w12Fill)];
 const w12Name = w => w === db.prefs?.w12 ? (w.name || 'Основное') : (w.name || 'Направление');
 const w12 = () => { const d = ui.w12d && (db.prefs?.w12dirs || []).find(x => x.id === ui.w12d); if (ui.w12d && !d) ui.w12d = ''; return d ? w12Fill(d) : w12Main(); };
 const w12Week = (w, d = today()) => w.start ? Math.floor(diffDays(d, w.start) / 7) + 1 : 0;   // 1..12; <1 — ещё не начали; >12 — закончили
-const w12Items = () => kbItems(infoBoards());
+const w12Items = () => kbItems(infoBoards(), false);
 // задачи недели: все задачи доски, привязанной к неделе, и отдельные задачи, привязанные вручную
 function w12Calc(w = w12()){
   const items = w12Items();
@@ -6165,7 +6167,7 @@ function w12GoalBanner(p){
   // цель — той недели, к которой привязана доска; если календарь ушёл вперёд — подсказка
   const cal = Math.min(12, Math.max(1, w12Week(hit.w))); const n = hit.n;
   const g = hit.w.weeks[n - 1]?.goal || '';
-  return `<button type="button" class="w12-banner" data-view-go="w12" title="Открыть «Дорожную карту»"><span class="w12-bn">${esc(w12Name(hit.w))} · Неделя ${n} из 12${cal > n ? ` <small class="hint">· по календарю идёт неделя ${cal}</small>` : ''}</span><div><small>Цель недели</small><b>${g ? esc(g) : '<span class="hint">не задана — впишите в «Дорожной карте»</span>'}</b></div></button>`;
+  return `<button type="button" class="w12-banner" data-view-go="w12" title="Открыть «Дорожную карту»"><span class="w12-bn">${esc(w12Name(hit.w))} · Неделя ${n} из 12${(() => { const now = w12DirBoard(hit.w); return now && now !== p ? ` <small class="hint">· прошлая неделя — актуальная: «${esc(now.name)}»</small>` : cal > n ? ` <small class="hint">· по календарю идёт неделя ${cal}</small>` : ''; })()}</span><div><small>Цель недели</small><b>${g ? esc(g) : '<span class="hint">не задана — впишите в «Дорожной карте»</span>'}</b></div></button>`;
 }
 // показатели 12 недель: w.metrics = [{ id, name, target }], по неделям w.weeks[n].vals[id] = { plan, fact }; итог — сумма фактов
 const w12Num = v => { const n = parseFloat(String(v ?? '').replace(',', '.').replace(/\s/g, '')); return isFinite(n) ? n : null; };
@@ -6378,7 +6380,7 @@ function togetherHtml(everything){
   if (!everything) ui.tgSel = sel;
   const boards = sel.map(id => all.find(p => p.id === id)).filter(Boolean);
   // строки — отделы (одинаковые у площадок объединены, как на канбане «Все»); у задачи — точка цвета площадки. Без рилсов и «Контента»
-  const per = [...boards.flatMap(p => [...flowState(p).values()].filter(v => !isMaint(v.s)).flatMap(v => v.items.filter(i => !i.x.cycle).map(i => ({ ...i, s:v.s, p })))).reduce((m, i) => { const k = norm(i.s.name); if (!m.has(k)) m.set(k, { name:i.s.name, items:[] }); m.get(k).items.push(i); return m; }, new Map()).values()];
+  const per = [...boards.flatMap(p => [...flowState(p).values()].filter(v => !isMaint(v.s)).flatMap(v => v.items.map(i => ({ ...i, s:v.s, p })))).reduce((m, i) => { const k = norm(i.s.name); if (!m.has(k)) m.set(k, { name:i.s.name, items:[] }); m.get(k).items.push(i); return m; }, new Map()).values()];
   const dated = per.flatMap(b => b.items.filter(i => i.due).map(i => i.due)), starts = per.flatMap(b => b.items.filter(i => i.start).map(i => i.start));
   const kds = boards.flatMap(p => kdList(p).map(k => ({ ...k, p })));
   const fins = boards.filter(p => p.deadline && (p.goalName || p.goalSet)).map(p => p.deadline);
@@ -6551,8 +6553,8 @@ const KB_TYPE_HINT = { oper:'Операционная — рутина, кото
 const kbTT = x => x?.ttype === 'strat' ? 'strat' : 'oper';   // тип по умолчанию — операционная
 const kbStatus = (p, s, x) => subDone(p, s, x) ? 'done' : x.kst === 'doing' || (x.cycle && x.vst && vidCols()[0]?.id !== x.vst) ? 'doing' : 'todo';
 const kbHue = name => { let h = 0; for (const ch of norm(name)) h = (h * 31 + ch.charCodeAt(0)) % 360; return h; };
-function kbItems(boards){
-  return boards.flatMap(p => p.stages.filter(s => !isMaint(s)).flatMap(s => sortCards(p, s, boardSubs(p, s)).filter(x => !x.cycle).map(x => ({ p, s, x, st:kbStatus(p, s, x) }))));   // рилсы-циклы на канбан не попадают; отдел «Контент» — обычный отдел
+function kbItems(boards, vids = true){
+  return boards.flatMap(p => p.stages.filter(s => !isMaint(s)).flatMap(s => sortCards(p, s, boardSubs(p, s)).filter(x => vids || !x.cycle).map(x => ({ p, s, x, st:kbStatus(p, s, x) }))));   // рилсы из «Контента» тоже на канбане (в отделе «Контент»); в счёт 12 недель — без них
 }
 function kanbanHtml(boards, all = false){
   const t0 = today(); const items = kbItems(boards);
