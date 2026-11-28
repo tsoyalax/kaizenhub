@@ -374,8 +374,9 @@ let n = 0; const ok = m => { n++; console.log('PASS ' + m); };
       E(`db.prefs.w12.weeks[2].goal = 'Цель второй'; ui.view = 'production'; ui.infoAll = false; ui.prodProject = '${pid}'; render()`); await wait(30);
       assert.ok(/Неделя \d+ из 12/.test(D.querySelector('.w12-banner')?.textContent || '')); ok('дорожная карта: на доске недели — плашка с целью недели');
       E(`ui.view = 'w12'; render()`); assert.ok(/Цель второй/.test(D.querySelector('.w12-now').textContent)); ok('дорожная карта: цель текущей недели — крупно наверху'); }
-    const g = D.querySelector('[data-w12goal="2"]'); g.value = 'Запустить рекламу'; g.dispatchEvent(new w.Event('change', { bubbles:true }));
-    assert.equal(E('db.prefs.w12.weeks[1].goal'), 'Запустить рекламу'); ok('дорожная карта: цель недели сохраняется');
+    const g = D.querySelector('[data-w12goal]'); const gn = +g.dataset.w12goal; g.value = 'Запустить рекламу'; g.dispatchEvent(new w.Event('change', { bubbles:true }));
+    assert.equal(E(`db.prefs.w12.weeks[${gn - 1}].goal`), 'Запустить рекламу'); ok('дорожная карта: цель недели сохраняется');
+    { const ro = D.querySelector('.w12-wk.ro'); if (ro){ assert.ok(!ro.querySelector('textarea, [data-tgsub]')); ro.click(); assert.ok(E(`ui.view === 'production' && w12Locked(projById(ui.prodProject)) && !canEditProject(projById(ui.prodProject)) && !canMoveKb(projById(ui.prodProject))`) && D.querySelector('.w12-robar') && !D.querySelector('.kb-add, [data-kbdrag]')); ok('закрытая неделя: открывается её доска — только просмотр, без правок и перетаскивания'); E(`ui.view = 'w12'; render()`); } }
     E(`db.prefs.kind = window.__kw; ui.view = 'production'; render()`); }
   { // регулярные задачи на доске: колонка «Регулярные», включается кнопкой
     E(`window.__kr = db.prefs.kind; db.prefs.kind = 'info'; ui.view = 'production'; ui.infoAll = false; ui.prodProject = infoBoards()[0].id; ui.infoMode = 'board'; ui.pfEdit = false; infoBoards()[0].is_maintenance = false; render()`); await wait(30);

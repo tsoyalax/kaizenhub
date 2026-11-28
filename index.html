@@ -2766,6 +2766,25 @@ button:active:not(:disabled),.ip-chip:active,.kb-dbtn:active{transform:scale(.97
 .w12-wk footer .w12-close:hover{filter:brightness(1.08);background:var(--arc-t,var(--brand))}
 .w12-wk footer .w12-sel{margin-left:auto;height:30px;border:0;border-radius:999px;background:transparent;color:var(--muted);font-size:12px;padding:0 8px;cursor:pointer;max-width:150px}
 .w12-wk footer .w12-sel:hover{background:var(--arc-on,rgba(127,127,127,.1));color:var(--ink)}
+/* просмотр закрытой недели */
+.w12-wk.ro{cursor:pointer}.w12-wk.ro:hover{transform:translateY(-1px);box-shadow:0 1px 0 var(--arc-hl,transparent) inset,0 14px 34px -18px rgba(0,0,0,.5)}
+.w12-goal.ro{margin:0;padding:0;width:auto;background:none!important}
+.w12-vm{max-width:620px;max-height:86vh;overflow:auto;padding:26px 28px}
+.wv-x{position:absolute;top:14px;right:14px}
+.wv-kick{font-size:11.5px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+.w12-vm h2{margin:4px 0 6px;font-size:24px;letter-spacing:-.02em}
+.wv-goal{margin:0 0 16px;font-size:16px;font-weight:600;line-height:1.4;letter-spacing:-.01em}
+.wv-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(88px,1fr));gap:8px;margin-bottom:14px}
+.wv-stats div{display:flex;flex-direction:column;gap:2px;padding:10px 12px;border-radius:12px;background:var(--arc-on,rgba(127,127,127,.08))}
+.wv-stats b{font-size:20px;letter-spacing:-.02em;font-variant-numeric:tabular-nums}.wv-stats small{font-size:11.5px;color:var(--muted)}
+.wv-h{display:flex;align-items:baseline;gap:8px;margin:18px 0 8px;font-size:13px;font-weight:600}.wv-h small{color:var(--muted);font-weight:500}
+.wv-l{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:2px}
+.wv-l li{display:flex;align-items:center;gap:10px;padding:7px 8px;border-radius:9px;font-size:13.5px}
+.wv-l li:hover{background:var(--arc-on,rgba(127,127,127,.06))}
+.wv-l li .wv-t{flex:1;min-width:0}.wv-l li.done .wv-t{color:var(--muted)}
+.wv-ro{margin-top:18px;font-size:12px;text-align:center}
+.w12-robar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 12px;padding:10px 14px;border-radius:12px;background:var(--arc-on,rgba(127,127,127,.08));font-size:13px;color:var(--muted)}
+.w12-robar b{color:var(--ink);font-weight:600}.w12-robar button{border:0;border-radius:999px;padding:6px 12px;background:var(--arc-elev,var(--surface));color:var(--ink);font:inherit;font-size:12.5px;font-weight:600;cursor:pointer;white-space:nowrap}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="/config.js"></script>
@@ -6292,7 +6311,8 @@ function w12GoalBanner(p){
   // цель — той недели, к которой привязана доска; если календарь ушёл вперёд — подсказка
   const cal = Math.min(12, Math.max(1, w12Week(hit.w))); const n = hit.n;
   const g = hit.w.weeks[n - 1]?.goal || '';
-  const now = w12DirBoard(hit.w); const past = now && now !== p; if (past) return '';   // на прошлой неделе плашки нет
+  const now = w12DirBoard(hit.w); const past = now && now !== p;
+  if (past) return w12Locked(p) ? `<div class="w12-robar"><span><b>${esc(w12Name(hit.w))} · Неделя ${hit.n} закрыта</b> — только просмотр, править нельзя</span><button type="button" data-ipsel="${now.id}">К актуальной неделе →</button></div>` : '';
   return `<button type="button" class="w12-banner" ${past ? `data-ipsel="${now.id}" title="Открыть актуальную неделю"` : 'data-view-go="w12" title="Открыть «Дорожную карту»"'}><span class="w12-bn">${esc(w12Name(hit.w))} · Неделя ${n} из 12${past ? ` <small class="hint">· прошлая неделя — нажмите, чтобы открыть «${esc(now.name)}»</small>` : cal > n ? ` <small class="hint">· по календарю идёт неделя ${cal}</small>` : ''}</span><div><small>Цель недели</small><b>${g ? esc(g) : '<span class="hint">не задана — впишите в «Дорожной карте»</span>'}</b></div></button>`;
 }
 // показатели 12 недель: w.metrics = [{ id, name, target }], по неделям w.weeks[n].vals[id] = { plan, fact }; итог — сумма фактов
@@ -6356,17 +6376,18 @@ function renderW12(){
     return `<a href="#w12w${n}" class="w12-seg ${st}${n === wk ? ' cal' : ''}" title="Неделя ${n}${w.weeks[i].goal ? ': ' + esc(w.weeks[i].goal) : ''}${scores[i] != null ? ` · выполнение ${scores[i]}%` : ''}"><b>${closed(n) ? '✓' : n}</b>${scores[i] != null ? `<small class="w12-sx ${exCls(scores[i])}">${scores[i]}%</small>` : ''}</a>`; }).join('');
   const card = n => { const a = of(n), r = rate(n); const ws = addDays(w.start, (n - 1) * 7), we = addDays(ws, 6); const b = brd(n); const lock = n > open; const cur = n === open;
     const lst = a.slice(0, 5);
-    return `<section class="w12-wk${cur ? ' cur' : ''}${closed(n) ? ' closed' : ''}${lock ? ' lock' : ''}" id="w12w${n}">
+    const ro = !!w.weeks[n - 1].review;   // закрыта ревью — только просмотр
+    return `<section class="w12-wk${cur ? ' cur' : ''}${closed(n) ? ' closed' : ''}${lock ? ' lock' : ''}${ro ? ' ro' : ''}" id="w12w${n}"${ro ? ` data-w12view="${n}" role="button" tabindex="0" title="Открыть доску недели — только просмотр"` : ''}>
       <header><span class="w12-num">${closed(n) ? '✓' : n}</span><div><b>Неделя ${n}</b><small>${fmt(ws)} – ${fmt(we)}</small></div>
         <span class="w12-tag">${closed(n) ? 'закрыта' : cur ? 'сейчас' : lock ? 'впереди' : ''}</span>${scores[n - 1] != null ? `<span class="w12-sc ${exCls(scores[n - 1])}" title="Execution Score недели">${scores[n - 1]}%</span>` : ''}</header>
-      <textarea class="w12-goal" data-w12goal="${n}" rows="2" maxlength="200" placeholder="Цель недели…" aria-label="Цель недели ${n}">${esc(w.weeks[n - 1].goal || '')}</textarea>
+      ${ro ? `<p class="w12-goal ro">${w.weeks[n - 1].goal ? esc(w.weeks[n - 1].goal) : '<span class="hint">Цель не задана</span>'}</p>` : `<textarea class="w12-goal" data-w12goal="${n}" rows="2" maxlength="200" placeholder="Цель недели…" aria-label="Цель недели ${n}">${esc(w.weeks[n - 1].goal || '')}</textarea>`}
       ${(w.metrics || []).length ? `<div class="w12-ms">${w12MetricRows(w, n)}</div>` : ''}
       <div class="w12-prog"><i><b style="width:${r || 0}%"></b></i><span>${a.length ? `${doneOf(n)}/${a.length} · ${r}%` : 'нет задач'}</span></div>
       ${w12Load(a.length) && !closed(n) ? `<p class="w12-wip ${w12Load(a.length)}">⚠ Перегруз недели: ${a.length} ${plural(a.length, 'задача', 'задачи', 'задач')} (норма до ${W12_WIP[0]}). Часть лучше перекинуть в бэклог.</p>` : ''}
-      ${lst.length ? `<ul>${lst.map(i => `<li class="${i.st === 'done' ? 'done' : ''}"><span class="w12-chk ${i.st}">${i.st === 'done' ? '✓' : ''}</span><button class="link" data-tgsub="${i.p.id}|${i.s.id}|${i.x.id}">${esc(i.x.name)}</button>${+i.x.w12 === n ? `<button class="icon-btn w12-un" data-w12un="${i.p.id}|${i.s.id}|${i.x.id}" title="Отвязать от недели" aria-label="Отвязать">${ICON_X}</button>` : ''}</li>`).join('')}${a.length > lst.length ? `<li class="hint">и ещё ${a.length - lst.length}</li>` : ''}</ul>` : ''}
+      ${lst.length ? `<ul>${lst.map(i => `<li class="${i.st === 'done' ? 'done' : ''}"><span class="w12-chk ${i.st}">${i.st === 'done' ? '✓' : ''}</span>${ro ? `<span class="link">${esc(i.x.name)}</span>` : `<button class="link" data-tgsub="${i.p.id}|${i.s.id}|${i.x.id}">${esc(i.x.name)}</button>`}${+i.x.w12 === n && !ro ? `<button class="icon-btn w12-un" data-w12un="${i.p.id}|${i.s.id}|${i.x.id}" title="Отвязать от недели" aria-label="Отвязать">${ICON_X}</button>` : ''}</li>`).join('')}${a.length > lst.length ? `<li class="hint">и ещё ${a.length - lst.length}</li>` : ''}</ul>` : ''}
       ${w.weeks[n - 1].review ? `<div class="w12-sum"><small>Итог недели · ${fmt(w.weeks[n - 1].review.at.slice(0, 10))}</small>${w.weeks[n - 1].note ? `<p>${esc(w.weeks[n - 1].note)}</p>` : '<p class="hint">Итог не записан</p>'}<span class="w12-sum-n">сделано ${w.weeks[n - 1].review.done}${w.weeks[n - 1].review.moved ? ` · перенесено ${w.weeks[n - 1].review.moved}` : ''}${w.weeks[n - 1].review.backlog ? ` · в «Когда-нибудь» ${w.weeks[n - 1].review.backlog}` : ''}</span></div>` : ''}
-      <footer>${b ? `<button class="w12-open" data-w12open="${b.id}">Доска «${esc(b.name)}» →</button>` : ''}${cur ? w12CloseBtn(n, 'w12-open w12-close', 'Закрыть неделю') : ''}
-        <select class="w12-sel" data-w12board="${n}" aria-label="Доска недели ${n}"><option value="">${b ? 'Другая доска…' : 'Привязать доску…'}</option>${infoBoards().filter(p => p !== b).map(p => `<option value="${p.id}">${esc(p.name)}</option>`).join('')}<option value="new">+ Новая доска «Неделя ${n}»</option></select></footer></section>`; };
+      <footer>${ro ? `<button class="w12-open" data-w12view="${n}">Открыть доску недели →</button></footer></section>` : `${b ? `<button class="w12-open" data-w12open="${b.id}">Доска «${esc(b.name)}» →</button>` : ''}${cur ? w12CloseBtn(n, 'w12-open w12-close', 'Закрыть неделю') : ''}
+        <select class="w12-sel" data-w12board="${n}" aria-label="Доска недели ${n}"><option value="">${b ? 'Другая доска…' : 'Привязать доску…'}</option>${infoBoards().filter(p => p !== b).map(p => `<option value="${p.id}">${esc(p.name)}</option>`).join('')}<option value="new">+ Новая доска «Неделя ${n}»</option></select></footer></section>`}`; };
   app.innerHTML = `<div class="w12">${w12DirBar()}
     <div class="w12-hero"><div class="w12-hl"><small class="w12-kick">${esc(w12Name(w))} · 12 недель · ${fmt(w.start)} – ${fmt(end)}</small>
         <input class="w12-big" id="w12GoalEd" maxlength="200" placeholder="Главная цель на 12 недель" value="${esc(w.goal)}" aria-label="Главная цель на 12 недель">
@@ -6430,6 +6451,25 @@ function moveTaskTo(key, target){
 const w12BoardName = (n, w = w12()) => w === db.prefs.w12 ? `Неделя ${n}` : `${w12Name(w)} · Неделя ${n}`;
 const w12NextBoard = n => { const w = w12(); const k = w.weeks[n - 1]; let b = k?.board && infoBoards().find(p => p.id === k.board);
   if (!b && k){ b = createInfoBoard(w12BoardName(n, w), addDays(w.start || today(), (n - 1) * 7)); b.w12board = true; k.board = b.id; } return b; };
+// просмотр закрытой недели целиком: цель, оценка, все задачи по отделам, итог — без правки
+function openW12View(n){
+  const c = w12Calc(); const wk = c.w.weeks[n - 1]; const a = c.of(n); const sp = w12Split(a); const rv = wk.review || {};
+  const ws = addDays(c.w.start, (n - 1) * 7), we = addDays(ws, 6);
+  const groups = [...a.reduce((m, i) => { const k = i.s.name; if (!m.has(k)) m.set(k, []); m.get(k).push(i); return m; }, new Map())];
+  const row = i => `<li class="${i.st === 'done' ? 'done' : ''}"><span class="w12-chk ${i.st}">${i.st === 'done' ? '✓' : ''}</span><span class="wv-t">${esc(i.x.name)}</span>${kbTT(i.x) === 'strat' ? '<span class="kb-type t-strat">Стратегическая</span>' : ''}</li>`;
+  layer.innerHTML = `<div class="backdrop" data-close></div><div class="modal w12-vm" role="dialog" aria-modal="true" aria-labelledby="wvT">
+    <button class="icon-btn wv-x" data-close aria-label="Закрыть">${ICON_X}</button>
+    <small class="wv-kick">${esc(w12Name(c.w))} · ${fmt(ws)} – ${fmt(we)} · закрыта ${rv.at ? fmt(rv.at.slice(0, 10)) : ''}</small>
+    <h2 id="wvT">Неделя ${n}</h2>
+    <p class="wv-goal">${wk.goal ? esc(wk.goal) : '<span class="hint">Цель не задана</span>'}</p>
+    <div class="wv-stats"><div><b>${c.wRate(n) ?? 0}%</b><small>Execution Score</small></div><div><b>${sp.s.d}/${sp.s.n}</b><small>стратегические</small></div><div><b>${sp.o.d}/${sp.o.n}</b><small>операционные</small></div>${rv.moved ? `<div><b>${rv.moved}</b><small>перенесено</small></div>` : ''}</div>
+    ${wk.note ? `<div class="w12-sum"><small>Итог недели</small><p>${esc(wk.note)}</p></div>` : ''}
+    ${groups.length ? groups.map(([k, l]) => `<h3 class="wv-h">${esc(k)} <small>${l.filter(i => i.st === 'done').length}/${l.length}</small></h3><ul class="wv-l">${l.map(row).join('')}</ul>`).join('') : '<p class="hint">Задач на этой неделе не было.</p>'}
+    <p class="hint wv-ro">Неделя закрыта — только просмотр.</p></div>`;
+}
+const w12ViewGo = n => { const b = w12Calc().brd(n); if (!b){ openW12View(n); return; } ui.view = 'production'; ui.infoAll = false; ui.prodProject = ui.pastOk = b.id; ui.infoMode = 'board'; ui.kbDept = ''; render(); };
+document.addEventListener('click', e => { const v = e.target.closest?.('[data-w12view]'); if (!v || e.target.closest('select,textarea,input')) return; w12ViewGo(+v.dataset.w12view); });
+document.addEventListener('keydown', e => { if (e.key !== 'Enter') return; const v = e.target.closest?.('section[data-w12view]'); if (v && e.target === v) w12ViewGo(+v.dataset.w12view); });
 function openW12Review(n){
   const c = w12Calc(); const open = c.of(n).filter(i => i.st !== 'done'); const done = c.of(n).length - open.length; const nx = n < 12 ? n + 1 : 0;
   const key = i => `${i.p.id}|${i.s.id}|${i.x.id}`;
@@ -10202,9 +10242,11 @@ const taskLayer = () => document.getElementById('taskLayer');
 const ROLE_RU = { owner:'Владелец', lead:'Руководитель', worker:'Исполнитель' };
 // Роль в проекте: свои проекты — владелец; проекты, которыми поделились, — из списка участников
 const roleOf = p => p?._ext ? p._ext.role : 'owner';
-const canEditProject = p => ['owner', 'lead'].includes(roleOf(p));
+// доска закрытой недели «Дорожной карты» — только просмотр: ни правок, ни перетаскивания
+const w12Locked = p => { if (!p?.id || !db?.prefs) return false; const hit = w12OfBoard(p.id); return !!hit && !!hit.w.weeks[hit.n - 1]?.review; };
+const canEditProject = p => !w12Locked(p) && ['owner', 'lead'].includes(roleOf(p));
 // канбан доски инфобизнеса: исполнитель по ссылке не создаёт и не правит задачи, но перетаскивает их по колонкам
-const canMoveKb = p => (canEditProject(p) && !GUEST) || (!!p?._ext && isInfoBoardP(p));
+const canMoveKb = p => !w12Locked(p) && ((canEditProject(p) && !GUEST) || (!!p?._ext && isInfoBoardP(p)));
 function openTask(id){ ui.taskId = id; ui.taskDraft = null; ui.vplay = null; renderTaskModal(); }
 // закрыть окно подэтапа в режиме правки: без изменений — сразу, с изменениями — после подтверждения
 function askCloseTaskEdit(){
