@@ -2863,8 +2863,8 @@ function ensureInfoTemplate(d){ d.templates = d.templates || []; if (!d.template
 const infoBoards = () => db.projects.filter(p => p.state !== 'archived' && (p.template_id === INFO_TPL_ID || p.id === INFO_BOARD_ID))
   .sort((a, b) => String(a.start_date || '').localeCompare(String(b.start_date || '')));
 const infoBoard = () => { const all = infoBoards(); let cur = all.find(p => p.id === ui.prodProject);
-  if (!infoBoard.once && db?.prefs){ infoBoard.once = true;   // при открытии приложения — актуальная неделя направления, а не прошлая
-    const hit = cur ? w12OfBoard(cur.id) : null; const now = hit && w12DirBoard(hit.w); if (now && now !== cur){ ui.prodProject = now.id; cur = now; } }
+  if (cur && ui.pastOk !== cur.id && db?.prefs){   // прошлая неделя направления → актуальная (прошлую открывают только из «Дорожной карты»)
+    const hit = w12OfBoard(cur.id); const now = hit && w12DirBoard(hit.w); if (now && now !== cur){ ui.prodProject = now.id; cur = now; } }
   if (cur) return cur;   // по умолчанию — основная площадка (первая), а не последняя запущенная
   const live = all.filter(p => p.state !== 'completed'); return live.find(p => p.id === INFO_BOARD_ID) || live[0] || all[0]; };
 // «Все» в строке инфоповодов: просроченные и ближайшие задачи всех инфоповодов и общий таймлайн (ui.infoAll)
@@ -6170,7 +6170,8 @@ function w12GoalBanner(p){
   // цель — той недели, к которой привязана доска; если календарь ушёл вперёд — подсказка
   const cal = Math.min(12, Math.max(1, w12Week(hit.w))); const n = hit.n;
   const g = hit.w.weeks[n - 1]?.goal || '';
-  return `<button type="button" class="w12-banner" data-view-go="w12" title="Открыть «Дорожную карту»"><span class="w12-bn">${esc(w12Name(hit.w))} · Неделя ${n} из 12${(() => { const now = w12DirBoard(hit.w); return now && now !== p ? ` <small class="hint">· прошлая неделя — актуальная: «${esc(now.name)}»</small>` : cal > n ? ` <small class="hint">· по календарю идёт неделя ${cal}</small>` : ''; })()}</span><div><small>Цель недели</small><b>${g ? esc(g) : '<span class="hint">не задана — впишите в «Дорожной карте»</span>'}</b></div></button>`;
+  const now = w12DirBoard(hit.w); const past = now && now !== p;
+  return `<button type="button" class="w12-banner" ${past ? `data-ipsel="${now.id}" title="Открыть актуальную неделю"` : 'data-view-go="w12" title="Открыть «Дорожную карту»"'}><span class="w12-bn">${esc(w12Name(hit.w))} · Неделя ${n} из 12${past ? ` <small class="hint">· прошлая неделя — нажмите, чтобы открыть «${esc(now.name)}»</small>` : cal > n ? ` <small class="hint">· по календарю идёт неделя ${cal}</small>` : ''}</span><div><small>Цель недели</small><b>${g ? esc(g) : '<span class="hint">не задана — впишите в «Дорожной карте»</span>'}</b></div></button>`;
 }
 // показатели 12 недель: w.metrics = [{ id, name, target }], по неделям w.weeks[n].vals[id] = { plan, fact }; итог — сумма фактов
 const w12Num = v => { const n = parseFloat(String(v ?? '').replace(',', '.').replace(/\s/g, '')); return isFinite(n) ? n : null; };
@@ -6360,7 +6361,7 @@ document.addEventListener('change', e => {
   const a = e.target.dataset?.w12add; if (a && e.target.value){ const { p, x } = w12Find(e.target.value); if (x){ x.w12 = +a; addLog(p, `«${x.name}» → неделя ${a} дорожной карты`); commit(); render(); } }
 });
 document.addEventListener('click', e => {
-  const op = e.target.closest?.('[data-w12open]'); if (op){ ui.view = 'production'; ui.infoAll = false; ui.prodProject = op.dataset.w12open; ui.infoMode = 'board'; render(); return; }
+  const op = e.target.closest?.('[data-w12open]'); if (op){ ui.view = 'production'; ui.infoAll = false; ui.prodProject = ui.pastOk = op.dataset.w12open; ui.infoMode = 'board'; render(); return; }
   const ma = e.target.closest?.('[data-w12madd]'); if (ma){ ui.w12MAdd = ma.dataset.w12madd === '1'; render(); if (ui.w12MAdd) setTimeout(() => $('#w12MName')?.focus(), 0); return; }
   const md = e.target.closest?.('[data-w12mdel]'); if (md){ const w = w12(); const m = (w.metrics || []).find(x => x.id === md.dataset.w12mdel); if (!m) return;
     askConfirm({ title:`Убрать показатель «${m.name}»?`, text:'План и факт по неделям для него удалятся.', ok:'Убрать' }).then(y => { if (!y) return; w.metrics = w.metrics.filter(x => x !== m); w.weeks.forEach(k => { if (k.vals) delete k.vals[m.id]; }); commit(); render(); }); return; }
