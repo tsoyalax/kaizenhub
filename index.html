@@ -2610,6 +2610,7 @@ svg.clip{width:14px;height:14px;flex:none}
 .w12-note{width:100%;resize:vertical;border:1px dashed var(--line-strong);border-radius:9px;background:transparent;padding:7px 9px;color:inherit;font:inherit;font-size:12.5px;line-height:1.4}.w12-note:focus{outline:0;border-style:solid;border-color:var(--accent)}
 .w12-wait{opacity:.55;cursor:not-allowed}
 .w12-dirs{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 14px}.w12-dir{height:36px;padding:0 14px;border-radius:10px;border:1px solid var(--line-strong);background:transparent;color:var(--ink);font:inherit;font-size:14px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:8px}.w12-dir small{font-weight:500;font-size:11.5px;opacity:.6}.w12-dir.on{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}.w12-dir.on small{opacity:.75}.w12-dnew{border-style:dashed;font-weight:500;opacity:.8}.w12-dact{margin-left:auto;display:flex;gap:12px;font-size:12.5px}
+.pro-brand{font-weight:700;letter-spacing:.01em;cursor:default}body.pro .sp-kind{display:none}
 /* полировка канбана: воздух в карточках, лёгкие «Входящие», ровные края и селекторы */
 .kb-board .kb-card{padding:13px 14px 12px;gap:8px;border-radius:12px}
 .kb-board .kb-card>b{font-size:14px;line-height:1.35;font-weight:600}
@@ -2724,7 +2725,10 @@ svg.clip{width:14px;height:14px;flex:none}
 // =====================================================================
 // Пространства: отдельные наборы проектов в одном аккаунте. Основное — data/users/<id>,
 // остальные — data/users/<id>/spaces/list/<пространство>/items. Текущее помнит браузер.
-const SPACE_KEY = 'kz-space';
+// KaizenHub Pro (/pro): та же база и аккаунт, но видно только пространства инфобизнеса; новичку сразу создаётся своё.
+// Открытое пространство помнится отдельно от основного сайта.
+const PRO = (() => { try { return /^\/pro\/?$/.test(location.pathname) || new URLSearchParams(location.search).has('pro'); } catch(e) { return false; } })();
+const SPACE_KEY = PRO ? 'kz-space-pro' : 'kz-space';
 // Руководитель в чужой команде работает в основном пространстве владельца (data/users/<владелец>).
 // Какое открыто — помнит браузер (kz-org); «свои проекты» выбраны явно — kz-org-own.
 const ORG_KEY = 'kz-org', ORG_OWN_KEY = 'kz-org-own';
@@ -4372,7 +4376,7 @@ function render(){
   try { const vn = $('#viewName'); if (vn) vn.textContent = ({ production:'Производство', templates:'Настройки', internal:'Внутренние задачи' })[ui.view] || MNAV[ui.view]?.[0] || ''; } catch(e) {}
   paintSpace(); rememberView();
   document.body.dataset.view = ui.view;
-  document.body.classList.toggle('focus-area', focusOn()); if (focusOn()) document.title = `${areaById(focusId()).name} — KaizenHub`;
+  document.body.classList.toggle('focus-area', focusOn()); if (focusOn()) document.title = `${areaById(focusId()).name} — KaizenHub`; document.body.classList.toggle('pro', PRO); if (PRO) document.title = 'KaizenHub Pro';
   document.querySelectorAll('.tabs button').forEach(b => b.setAttribute('aria-current', b.dataset.view === ui.view ? 'page' : 'false'));
   $('#mineTab').hidden = !GUEST && !ext.projects.length && ui.view !== 'mine';
   $('#myTasksTab').hidden = false;
@@ -7764,7 +7768,7 @@ function watchSpaces(){
   }, () => {})]);
   shared.subs.set('__spmain', [cloud.store.doc(`data/users/${cloud.uid}/spaces/main`).onSnapshot(x => {
     spaces.mainColor = x.exists ? (x.data().color || '') : ''; spaces.mainIcon = x.exists ? (x.data().icon || '') : '';
-    spaces.mainName = x.exists ? (x.data().name || '') : ''; spaces.mainKind = x.exists ? (x.data().kind || '') : ''; paintSpace(); paintPick(); applySpaceColor(); renderSide(); if (ui.view === 'templates' && ui.setTab === 'spaces') renderSpaces();
+    spaces.mainName = x.exists ? (x.data().name || '') : ''; spaces.mainKind = x.exists ? (x.data().kind || '') : ''; spaces.mainSeen = true; if (PRO) maybePick(); paintSpace(); paintPick(); applySpaceColor(); renderSide(); if (ui.view === 'templates' && ui.setTab === 'spaces') renderSpaces();
   }, () => {})]);
 }
 // =====================================================================
@@ -7792,6 +7796,7 @@ function sideViews(){
 // кружки в панели: пространства текущего раздела (у руководителя чужой команды — раздел его владельца) и команды руководителей
 // область в панели: название со стрелкой ▾ — выпадающий список областей (и команд, где вы руководитель) + «Новая область»
 function areaBar(){
+  if (PRO && !ORG) return '<div class="side-ws"><span class="side-ws-n pro-brand">KaizenHub Pro</span></div>';
   const name = ORG ? (spaces.orgs.find(x => x.id === ORGK)?.label || (ORGSP ? 'Пространство' : 'Проекты руководителя')) : areaById(focusOn() ? focusId() : curArea()).name;
   const open = !!ui.areaMenu;
   const items = [...areaList().map(a => `<div class="am-row"><button role="menuitem" class="am-i${!ORG && a.id === curArea() ? ' cur' : ''}" data-areaopen="${a.id}">${esc(a.name)}<small>${esc(spacesOfArea(a.id).map(x => x.name).join(' · ') || 'пусто')}</small></button></div>`),
@@ -7800,7 +7805,9 @@ function areaBar(){
   return `<div class="side-ws"><button class="side-ws-n" data-areamenu aria-haspopup="menu" aria-expanded="${open}">${esc(name)}<span class="am-car" aria-hidden="true">▾</span></button>
     ${open ? `<div class="area-menu" role="menu">${items}${cloud.store && cloud.uid && !focusOn() ? '<button role="menuitem" class="am-i am-new" data-areamnew>+ Новая область</button>' : ''}</div>` : ''}</div>`;
 }
+const proSpaces = () => [...(normKind(spaces.mainKind) === 'info' ? [{ id:'', name:mainName() }] : []), ...spaces.list.filter(x => normKind(x.kind) === 'info')];
 function sideSpaces(){
+  if (PRO && !ORG) return proSpaces().map(x => ({ id:x.id, name:x.name, color:spColor(x.id), icon:spIcon(x.id), cur:(x.id || '') === SPACE }));
   // все пространства текущей области (всех её разделов — агентство, SMM…)
   const all = ORG ? spacesOfArea(AREA0) : spacesOfArea(focusOn() ? focusId() : curArea());
   return [...all.map(x => ({ id:x.id, name:x.name, color:spColor(x.id), icon:spIcon(x.id), cur:!ORG && (x.id || '') === SPACE })),
@@ -7881,6 +7888,12 @@ const PICK_KEY = 'kz-picked', PICK_SEEN = 'kz-pick-seen';
 const markPicked = () => { try { sessionStorage.setItem(PICK_KEY, '1'); localStorage.setItem(PICK_SEEN, '1'); } catch(e) {} };
 const picked = () => { try { return sessionStorage.getItem(PICK_KEY) === '1'; } catch(e) { return true; } };
 function maybePick(){
+  // Pro: сразу в пространство инфобизнеса; нет ни одного — создаём «Инфобизнес»
+  if (PRO && !ORG && !GUEST){ markPicked(); if (!spaces.ready || !spaces.mainSeen || !cloud.uid || window.__proGo || typeof ownerBooted === 'undefined' || !ownerBooted || !db?.onboarded) return;
+    if (proSpaces().some(x => (x.id || '') === SPACE)) return;
+    window.__proGo = true; const first = proSpaces()[0];
+    if (first){ switchSpace(first.id); return; }
+    createSpace({ name:'Инфобизнес', kind:'info', area:AREA0 }).then(id => { if (id) switchSpace(id); else window.__proGo = false; }); return; }
   if (spaces.ready && !ORG) try { localStorage.setItem(AREA_LAST(curArea()), SPACE); } catch(e) {}
   if (spaces.ready && focusOn()){   // отдельная страница области: без выбора, сразу её пространство
     markPicked(); if (curArea() !== focusId() && spacesOfArea(focusId()).length){ openArea(focusId()); } return; }
@@ -8048,6 +8061,7 @@ document.addEventListener('submit', async e => {
 });
 // новое пространство в разделе ws: пустое (или с шаблонами, категориями и командой текущего), тип agency | smm
 async function createSpace({ name, kind, area, copy }){
+  if (PRO) kind = 'info';   // в Pro — только инфобизнес
   const id = 's' + uid().toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 12);
   const fresh = emptySpace();
   if (copy){ Object.assign(fresh, clone({ templates:db.templates, categories:db.categories || [], cardTpls:db.cardTpls || {}, prefs:db.prefs || {} }));

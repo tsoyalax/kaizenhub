@@ -17,6 +17,14 @@
       "destination": "https://analitika-five.vercel.app/funnel/:path*"
     },
     {
+      "source": "/pro",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/pro/",
+      "destination": "/index.html"
+    },
+    {
       "source": "/igor",
       "destination": "/index.html"
     },
