@@ -201,6 +201,7 @@ function openApp(backend, userId, url = 'https://kz.test/', extra, keepStorage) 
   { // площадка «Жизнь»: свои отделы, без типа задачи; задачи добавляются
     E(`window.__life = createInfoBoard('Здоровье и семья', today(), true); ui.view = 'production'; ui.infoAll = false; ui.prodProject = __life.id; ui.infoMode = 'board'; ui.kbDept = ''; render()`); await wait(40);
     assert.ok(E('__life.life') && E(`__life.stages.filter(s => !isMaint(s)).map(s => s.name).join()`) === E('LIFE_DEPTS.join()')); ok('жизнь: свои отделы — здоровье, семья, дом, финансы, отдых, развитие');
+    assert.ok(E(`(() => { __life.stages.push({ id:'wp1', name:'Продукт', subs:[] }); const r = !kbDeptStages(__life).some(s => s.name === 'Продукт'); __life.stages = __life.stages.filter(s => s.id !== 'wp1'); return r; })()`)); ok('жизнь: рабочие отделы шаблона («Продукт») в выборе отдела не показываются');
     assert.ok(!D.querySelector('[data-kbaddtype]')); const f = D.querySelector(`[data-kbadd="${E('__life.id')}"]`); f.querySelector('input').value = 'Сходить к врачу';
     f.dispatchEvent(new w.Event('submit', { bubbles:true, cancelable:true })); await wait(40);
     assert.ok(E(`kbItems([__life]).some(i => i.x.name === 'Сходить к врачу')`) && !D.querySelector('.kb-board .kb-type')); ok('жизнь: задача создаётся, без «стратегическая/операционная»');

@@ -5665,7 +5665,9 @@ const inboxAll = () => (db.prefs?.inbox || []);
 // Вставили выжимку созвона/планёрки → «Найти задачи»: Claude выделяет реальные задачи (отдел, тип, срок, кто) → карточки входящих.
 // отделы доски, которые реально есть в этом пространстве: с задачами или созданные здесь вручную (s.custom).
 // Отделы из шаблона без единой задачи («Американский рынок», «Эфиры»…) не показываем — они пришли не из этого пространства
-const kbDeptStages = p => { const all = p.stages.filter(s => !isMaint(s)); const live = all.filter(s => s.custom || (s.subs || []).length); return live.length ? live : all; };
+// «Жизнь»: только жизненные отделы (и свои / с задачами) — рабочие отделы шаблона там не показываем
+const lifeDeptOk = (p, s) => !isLifeP(p) || LIFE_DEPTS.includes(s.name) || s.custom || !!(s.subs || []).length;
+const kbDeptStages = p => { const all = p.stages.filter(s => !isMaint(s) && lifeDeptOk(p, s)); const live = all.filter(s => s.custom || (s.subs || []).length); return live.length ? live : all; };
 const inboxDepts = boards => [...new Map(boards.flatMap(p => kbDeptStages(p).map(s => [norm(s.name), s.name]))).values()];
 // ответственный по словам из голосового: имя («Аня», «Анне») или роль/отдел («ассистентам», «монтажёру»)
 const whoStem = v => norm(v).replace(/[^a-zа-яё ]/g, '').split(' ').filter(Boolean).map(w => w.slice(0, Math.max(3, w.length - 2)));
@@ -10374,7 +10376,7 @@ function infoPropsHtml(p, s, x, t, can, pr){
   const st = kbStatus(p, s, x); const key = `${p.id}|${s.id}|${x.id}`; const t0 = today();
   const late = t.due_date && t.due_date < t0 && !subDone(p, s, x);
   const seg = (attr, cur, opts, title = {}) => `<span class="kind-seg tkp-seg" role="group">${opts.map(([k, l]) => `<button type="button" ${can ? `${attr}="${key}|${k}"` : 'disabled'} aria-pressed="${cur === k}" ${title[k] ? `title="${title[k]}"` : ''}>${l}</button>`).join('')}</span>`;
-  const depts = p.stages.filter(y => !isMaint(y));
+  const depts = p.stages.filter(y => !isMaint(y) && (lifeDeptOk(p, y) || y === s));
   const dueQuick = can ? [['Сегодня', t0], ['Завтра', addDays(t0, 1)], ['Через неделю', addDays(t0, 7)]].map(([l, d]) => `<button type="button" class="tkp-q${t.due_date === d && !t.start_date ? ' on' : ''}" data-tkdue="${t.id}|${d}">${l}</button>`).join('') + (t.due_date ? `<button type="button" class="tkp-q x" data-tkdue="${t.id}|" title="Снять срок">✕</button>` : '') : '';
   const remQuick = can && t.due_date ? [['В день срока, 10:00', `${t.due_date}T10:00`], ['За день, 10:00', `${addDays(t.due_date, -1)}T10:00`]].map(([l, at]) => `<button type="button" class="tkp-q${t.remind?.at === at ? ' on' : ''}" data-tkrem="${t.id}|${at}">${l}</button>`).join('') + (t.remind?.at ? `<button type="button" class="tkp-q x" data-tkrem="${t.id}|" title="Убрать напоминание">✕</button>` : '') : '';
   const row = (ico, label, body) => `<div class="tkp"><span class="tkp-l">${ico}${label}</span><div class="tkp-v">${body}</div></div>`;
