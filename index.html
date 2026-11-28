@@ -6163,9 +6163,10 @@ const w12WeekOfBoard = pid => w12OfBoard(pid)?.n || 0;
 function w12GoalBanner(p){
   const hit = w12OfBoard(p?.id); if (!hit) return '';
   // проект, привязанный к направлению (не отдельная доска «Неделя N»), показывает текущую неделю направления по календарю
-  const cal = Math.min(12, Math.max(1, w12Week(hit.w))); const n = w12Hidden(p) ? hit.n : cal;
+  // цель — той недели, к которой привязана доска; если календарь ушёл вперёд — подсказка
+  const cal = Math.min(12, Math.max(1, w12Week(hit.w))); const n = hit.n;
   const g = hit.w.weeks[n - 1]?.goal || '';
-  return `<button type="button" class="w12-banner" data-view-go="w12" title="Открыть «Дорожную карту»"><span class="w12-bn">${esc(w12Name(hit.w))} · Неделя ${n} из 12</span><div><small>Цель недели</small><b>${g ? esc(g) : '<span class="hint">не задана — впишите в «Дорожной карте»</span>'}</b></div></button>`;
+  return `<button type="button" class="w12-banner" data-view-go="w12" title="Открыть «Дорожную карту»"><span class="w12-bn">${esc(w12Name(hit.w))} · Неделя ${n} из 12${cal > n ? ` <small class="hint">· по календарю идёт неделя ${cal}</small>` : ''}</span><div><small>Цель недели</small><b>${g ? esc(g) : '<span class="hint">не задана — впишите в «Дорожной карте»</span>'}</b></div></button>`;
 }
 // показатели 12 недель: w.metrics = [{ id, name, target }], по неделям w.weeks[n].vals[id] = { plan, fact }; итог — сумма фактов
 const w12Num = v => { const n = parseFloat(String(v ?? '').replace(',', '.').replace(/\s/g, '')); return isFinite(n) ? n : null; };
@@ -6514,9 +6515,10 @@ const DEPT_SVG = p => `<svg class="dept-ico" viewBox="0 0 24 24" fill="none" str
 // площадки «Работа» и «Жизнь»: у «Жизни» свои отделы и иконки, без деления на стратегические и операционные
 const LIFE_DEPTS = ['Здоровье', 'Семья', 'Дом', 'Финансы', 'Отдых', 'Развитие'];
 const isLifeP = p => !!p?.life || !!(typeof db !== 'undefined' && db?.prefs?.life);   // пространство «Жизнь» — все его площадки «жизненные»
-const IP_KIND_ICO = { work:'<path d="M4 8h16v11a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1z"/><path d="M9 8V6a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2M4 13h16"/>', life:'<path d="M12 21c-5-3.5-8-6.6-8-10.5A4.5 4.5 0 0 1 12 7a4.5 4.5 0 0 1 8 3.5c0 3.9-3 7-8 10.5z"/>' };
+const IP_KIND_ICO = { work:'<path d="M4 8h16v11a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1z"/><path d="M9 8V6a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2M4 13h16"/>', life:'<path d="M12 21c-5-3.5-8-6.6-8-10.5A4.5 4.5 0 0 1 12 7a4.5 4.5 0 0 1 8 3.5c0 3.9-3 7-8 10.5z"/>',
+  later:'<path d="M6 3h12M6 21h12"/><path d="M7 3v3.5a5 5 0 0 0 2.2 4.1L12 12l2.8-1.4A5 5 0 0 0 17 6.5V3M7 21v-3.5a5 5 0 0 1 2.2-4.1L12 12l2.8 1.4A5 5 0 0 1 17 17.5V21"/>' };
 const IP_KIND_SVG = k => `<svg class="ip-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IP_KIND_ICO[k]}</svg>`;
-const boardIco = p => `<svg class="ip-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IP_KIND_ICO[isLifeP(p) ? "life" : "work"]}</svg>`;
+const boardIco = p => `<svg class="ip-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p?.w12backlog ? IP_KIND_ICO.later : IP_KIND_ICO[isLifeP(p) ? "life" : "work"]}</svg>`;
 const DEPT_ICONS = [
   [/здоров|спорт|трениров|питани/, '<path d="M3 12h4l2-5 4 10 2-5h6"/>'],
   [/семь|дети|родител|отношен/, '<circle cx="8" cy="7" r="3"/><circle cx="17" cy="9" r="2.4"/><path d="M2.5 20a5.5 5.5 0 0 1 11 0M14 20a4 4 0 0 1 7.5-1.6"/>'],
