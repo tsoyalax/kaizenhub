@@ -166,10 +166,8 @@ function openApp(backend, userId, url = 'https://kz.test/', extra, keepStorage) 
   assert.ok(E(`inboxAll().filter(x => x.text === 'Подписать договор с подрядчиком').length`) === 0 && E(`inboxAll().some(x => x.text === 'Позвонить юристу')`)); ok('повтор уже существующей задачи во «Входящие» не попал');
   E(`db.prefs.inbox = []; render()`);
   // «Тестовое · бета»: воронка +10к Telegram — как в таблице «Декомпозиция»
-  assert.ok(!D.querySelector('.tabs [data-view="beta"]').hidden); E(`ui.view = 'beta'; render()`);
+  assert.ok(D.querySelector('.tabs [data-view="beta"]').hidden); ok('«Тестовое · бета» убрано из меню');
   { const p = E('JSON.stringify(bfPlan(bfCfg()))'); const q = JSON.parse(p); assert.ok(Math.round(q.code) === 21984 && Math.round(q.pub * 10) === 366 && Math.round(q.client) === 45); ok('бета-воронка: план как в таблице (21 984 кодовых слова, 36,6 рилс, 45 клиентов)'); }
-  { const i = D.querySelector('[data-bffact$="|subs"]'); i.value = '500'; i.dispatchEvent(new w.Event('change', { bubbles:true })); await wait(20); assert.ok(/500/.test($('.bf-t').textContent)); ok('факт по дню — в итог «Факт»'); }
-  assert.ok($('.bfv') && !/Рилс/.test($('.bfv').textContent) && ![...D.querySelectorAll('.bf-t:not(.bf-d) td b')].some(b => /Рилс/.test(b.textContent)) && /Рилс снято/.test($('.bf-dash').textContent)); ok('рилсы — сверху в дашборде, не в воронке');
   { // галочки во «Входящих»: стоят у всех, сняли одну — «Утвердить выбранные» оставляет её во входящих
     E(`ui.view = 'production'; ui.infoAll = false; ui.prodProject = ig.id; ui.infoMode = 'board'; ui.kbDept = ''; db.prefs.inbox = [{ id:'a1', text:'Задача А', at:'2026-11-20' }, { id:'a2', text:'Задача Б', at:'2026-11-20' }, { id:'a3', text:'Задача В', at:'2026-11-20' }]; render()`); await wait(50);
     assert.equal(D.querySelectorAll('.kb-in [data-inpick]:checked').length, 3); ok('входящие: галочки по умолчанию стоят у всех');

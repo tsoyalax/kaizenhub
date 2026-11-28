@@ -1495,6 +1495,11 @@ body[data-kind="info"] [data-pmpick]{pointer-events:none}
 .pf-card .tk-bar{margin-top:2px}
 .pf-card.done{background:var(--g-bg);border-color:var(--g)}
 .pf-card.done .tk-bar i{background:var(--g)}
+/* выполненная карточка — мягко светится зелёным, с галочкой в углу */
+.pf-card.kb-card.done{position:relative;border-color:color-mix(in srgb,#22c55e 55%,transparent);background:radial-gradient(130% 90% at 100% 0%,color-mix(in srgb,#22c55e 24%,transparent),transparent 62%),linear-gradient(180deg,color-mix(in srgb,#22c55e 8%,var(--surface)),var(--surface));box-shadow:0 0 0 1px color-mix(in srgb,#22c55e 22%,transparent),0 8px 28px -10px color-mix(in srgb,#22c55e 60%,transparent);transition:box-shadow .25s,transform .25s}
+.pf-card.kb-card.done:hover{box-shadow:0 0 0 1px color-mix(in srgb,#22c55e 40%,transparent),0 10px 34px -8px color-mix(in srgb,#22c55e 75%,transparent)}
+.pf-card.kb-card.done::after{content:'';position:absolute;top:10px;right:10px;width:22px;height:22px;border-radius:50%;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E") center/13px no-repeat,linear-gradient(135deg,#4ade80,#16a34a);box-shadow:0 0 0 3px color-mix(in srgb,#22c55e 18%,transparent),0 0 14px color-mix(in srgb,#22c55e 70%,transparent);pointer-events:none}
+.pf-card.kb-card.done > b,.pf-card.kb-card.done .kb-t{color:color-mix(in srgb,var(--ink) 78%,transparent)}
 .pf-card.here{border:2px solid var(--b);padding:9px 10px;box-shadow:0 0 0 4px var(--b-bg)}
 .pf-tick{cursor:pointer}
 .pf-tick-row{display:flex;gap:8px;align-items:flex-start}
@@ -2847,7 +2852,7 @@ function ensureKindTemplate(d, k){ if (k === 'smm') ensureSmmTemplate(d); else i
 // В пространстве нет списка проектов и «Нового проекта»: сразу открывается доска «Производства» — один проект-доска
 // (постоянный id INFO_BOARD_ID, чтобы два устройства не создали по своей доске). Колонки — этапы шаблона «Инфобизнес: запуск».
 const INFO_TPL_ID = 'tinfo', INFO_BOARD_ID = 'infoboard';
-const INFO_HIDDEN = ['matrix', 'kanban', 'archive', 'today', 'load', 'priority', 'assign', 'reports'];   // в инфобизнесе нет и «Приоритетов», «Поручений», «AI-отчётов»   // «Сегодня» в инфобизнесе убран из меню (по просьбе) — открывается «Производство»
+const INFO_HIDDEN = ['matrix', 'kanban', 'archive', 'today', 'load', 'priority', 'assign', 'reports', 'beta'];   // в инфобизнесе нет и «Приоритетов», «Поручений», «AI-отчётов»   // «Сегодня» в инфобизнесе убран из меню (по просьбе) — открывается «Производство»
 // раздел «AI-воронка» пока скрыт из меню (по просьбе); код остался — вернуть: SHOW_AI_FUNNEL = true
 let SHOW_AI_FUNNEL = false;
 function infoTemplate(){
@@ -7351,7 +7356,7 @@ document.addEventListener('click', async e => {
     catch(err) { m.textContent = sampleErr(err); } }
 });
 // в инфобизнесе «Дедлайны», «Шаблоны» и «Категории» не нужны (по просьбе) — в настройках только «Пространства» и «AI»
-const SET_INFO_HIDE = ['deadlines', 'categories'];   // «Шаблоны» в инфобизнесе вернули (по просьбе)
+const SET_INFO_HIDE = ['deadlines', 'categories', 'templates'];   // шаблон инфобизнеса — встроенный, отдельного пункта нет   // «Шаблоны» в инфобизнесе вернули (по просьбе)
 const setTabs = () => [...(isInfo() && !GUEST ? [['boards', 'Доски и отделы']] : []), ['look', 'Оформление'], ['deadlines', 'Дедлайны'], ['templates', 'Шаблоны'], ['categories', 'Категории'], ['spaces', 'Пространства'], ['ai', 'AI']].filter(([k]) => !(isInfo() && SET_INFO_HIDE.includes(k)));
 const setTabNow = () => { const t = ui.setTab || 'deadlines'; return setTabs().some(([k]) => k === t) ? t : setTabs()[0][0]; };
 const setNav = () => `<div class="set-nav seg-toggle" role="tablist" aria-label="Разделы настроек">${setTabs().map(([k, l]) => `<button data-settab="${k}" aria-pressed="${setTabNow() === k}">${l}</button>`).join('')}</div>`;
