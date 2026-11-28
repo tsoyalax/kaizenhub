@@ -2874,6 +2874,22 @@ body.pro-m #taskLayer .modal,body.pro-m #taskLayer [role="dialog"]{position:fixe
   padding:calc(12px + env(safe-area-inset-top,0px)) 16px calc(24px + env(safe-area-inset-bottom,0px))!important;transform:none!important;overflow:auto!important;box-sizing:border-box}
 body.pro-m #taskLayer input,body.pro-m #taskLayer select,body.pro-m #taskLayer textarea,body.pro-m #layer input,body.pro-m #layer select,body.pro-m #layer textarea{font-size:16px!important}
 body.pro-m #taskLayer button,body.pro-m #layer .actions button{min-height:44px}
+
+/* канбан «Задач» на телефоне: колонки на ширину экрана, листаются вбок с привязкой, следующая чуть видна */
+.pm-kb{display:flex;gap:12px;overflow-x:auto;overflow-y:visible;scroll-snap-type:x mandatory;scrollbar-width:none;margin:0 calc(-1 * var(--pm-gap));padding:2px var(--pm-gap) 8px;scroll-padding:0 var(--pm-gap);align-items:flex-start;overscroll-behavior-x:contain}
+.pm-kb::-webkit-scrollbar{display:none}
+.pm-kcol{flex:0 0 calc(100% - 20px);scroll-snap-align:start;min-width:0;min-height:52vh;border-radius:22px;padding:10px;box-sizing:border-box;background:color-mix(in srgb,var(--kc,var(--muted)) 7%,var(--surface-2));border:1px solid color-mix(in srgb,var(--kc,var(--muted)) 18%,transparent);box-shadow:inset 0 3px 0 color-mix(in srgb,var(--kc,var(--muted)) 65%,transparent)}
+.pm-kcol.k-in{--kc:var(--b)}.pm-kcol.k-todo{--kc:var(--muted)}.pm-kcol.k-doing{--kc:var(--brand)}.pm-kcol.k-done{--kc:var(--g)}
+.pm-kcol .pm-list{gap:8px}.pm-kcol .pm-gh{margin:6px 4px 0}.pm-kcol .pm-gh:first-child{margin-top:2px}
+.pm-kcol .pm-card{border-radius:16px;padding:12px 12px 12px 10px}
+.pm-kcol .pm-empty{padding:40px 14px}
+.pm-kh{display:flex;align-items:center;gap:8px;padding:4px 6px 10px}.pm-kh b{font-size:16px;font-weight:700}.pm-kh i{font-style:normal;font-size:13px;font-weight:700;color:var(--muted);margin-left:auto;min-width:24px;height:24px;border-radius:12px;background:color-mix(in srgb,var(--kc) 16%,transparent);display:grid;place-items:center;padding:0 7px;box-sizing:border-box}
+.pm-kd{width:10px;height:10px;border-radius:50%;background:var(--kc)}
+.pm-kadd{display:flex;align-items:center;justify-content:center;gap:8px;height:48px;border:1.5px dashed color-mix(in srgb,var(--muted) 45%,transparent);border-radius:16px;background:none;color:var(--muted);font:inherit;font-size:15px;font-weight:600}
+.pm-kadd svg{width:18px;height:18px}
+.pm-seg [data-pmst="in"][aria-selected="true"] i{background:var(--b)}.pm-seg [data-pmst="doing"][aria-selected="true"] i{background:var(--brand)}.pm-seg [data-pmst="done"][aria-selected="true"] i{background:var(--g)}.pm-seg [data-pmst="todo"][aria-selected="true"] i{background:var(--ink);color:var(--bg)}
+.pm-kcol .pm-inbox{margin:0}.pm-kcol .pm-inbox .pf-col{border:0!important;background:none!important;padding:0!important;box-shadow:none!important}.pm-kcol .pm-inbox .pf-col>header{display:none}
+.pm-fab[hidden]{display:none}
 body.pro-m #taskLayer [data-close],body.pro-m #taskLayer .x,body.pro-m #taskLayer .close{min-width:44px;min-height:44px;font-size:22px}
 body.pro-m #taskLayer select,body.pro-m #taskLayer input[type=date],body.pro-m #taskLayer input[type=text]{max-width:100%}
 body.pro-m #taskLayer .tk-props select{width:100%}
@@ -5915,9 +5931,10 @@ function paintProM(){
   const tab = (v, ico, label) => `<button type="button" data-pmview="${v}" aria-current="${ui.view === v ? 'page' : 'false'}">${pmSvg(ico)}<span>${label}</span></button>`;
   nav.innerHTML = tab('production', PM_I.tasks, 'Задачи') + (db.prefs?.life ? '' : tab('w12', PM_I.map, 'Карта'))
     + `<button type="button" data-pmmore aria-current="${inMore ? 'page' : 'false'}">${pmSvg(PM_I.more)}<span>${inMore ? esc(MNAV[ui.view]?.[0] || 'Ещё') : 'Ещё'}</span></button>`;
-  const showFab = ui.view === 'production' && (ui.pmSt || 'todo') !== 'in' && pmBoards().some(p => canEditProject(p));
+  const showFab = ui.view === 'production' && pmBoards().some(p => canEditProject(p));
   if (showFab && !fab){ document.body.insertAdjacentHTML('beforeend', `<button type="button" class="pm-fab" id="pmFab" data-pmadd aria-label="Новая задача">${pmSvg(PM_I.plus)}</button>`); }
   if (!showFab) fab?.remove();
+  else { const f = document.getElementById('pmFab'); if (f) f.hidden = (ui.pmSt || 'todo') === 'in'; }
 }
 // доски экрана: «Все» направления или одно
 const pmBoards = () => { if (typeof infoBoard !== 'function') return []; const cur = infoBoard(); return infoAllOn() ? catBoards().filter(p => p.state !== 'completed') : (cur ? [cur] : []); };
@@ -5943,23 +5960,48 @@ function pmProduction(){
     ${canIn ? `<button type="button" role="tab" data-pmst="in" aria-selected="${st === 'in'}">Входящие${inN ? `<i>${inN}</i>` : ''}</button>` : ''}
     ${KB_COLS.map(([k, l]) => `<button type="button" role="tab" data-pmst="${k}" aria-selected="${st === k}">${l === 'К выполнению' ? 'Сделать' : l}<i>${cnt(k)}</i></button>`).join('')}</div>`;
   const nF = (ui.kbType ? 1 : 0) + (ui.kbDue ? 1 : 0);
-  const deptChips = st === 'in' ? '' : `<div class="pm-chips pm-depts" aria-label="Отдел">
+  const deptChips = `<div class="pm-chips pm-depts" aria-label="Отдел">
     <button type="button" class="pm-chip pm-fchip${nF ? ' on' : ''}" data-pmfilter aria-label="Фильтры">${pmSvg(PM_I.filter)}${nF ? `<i>${nF}</i>` : ''}</button>
     <button type="button" class="pm-chip${!ui.kbDept ? ' on' : ''}" data-kbdept="">Все отделы</button>
     ${depts.map(d => `<button type="button" class="pm-chip pm-dchip${ui.kbDept === norm(d) ? ' on' : ''}" data-kbdept="${esc(norm(d))}" style="--kh:${kbHue(d)}"><span class="pm-dot"></span>${esc(d)}<i>${items.filter(i => norm(i.s.name) === norm(d) && i.st !== 'done').length}</i></button>`).join('')}</div>`;
-  let body;
-  if (st === 'in') body = `<div class="pm-inbox">${inboxColHtml(boards.filter(p => canEditProject(p)))}</div>`;
-  else {
-    const list = base.filter(i => i.st === st).sort((a, b) => { const da = pmDue(a), dbb = pmDue(b); return (da ? 0 : 1) - (dbb ? 0 : 1) || da.localeCompare(dbb) || (PRI_W[taskFor(a.p.id, a.s.id, a.x.id)?.priority] ?? 2) - (PRI_W[taskFor(b.p.id, b.s.id, b.x.id)?.priority] ?? 2); });
-    const LIM = 60; const vis = st === 'done' && !ui.pmAllDone ? list.slice(0, LIM) : list;
-    // группы по срокам: просрочено / сегодня / на неделе / позже / без срока
-    const grp = i => { if (st === 'done') return ''; const d = pmDue(i); return !d ? 'Без срока' : d < t0 ? 'Просрочено' : d === t0 ? 'Сегодня' : d <= wk ? 'На этой неделе' : 'Позже'; };
+  // канбан: колонки листаются пальцем вбок, вкладки сверху — где вы сейчас
+  const sortDue = (a, b) => { const da = pmDue(a), dbb = pmDue(b); return (da ? 0 : 1) - (dbb ? 0 : 1) || da.localeCompare(dbb) || (PRI_W[taskFor(a.p.id, a.s.id, a.x.id)?.priority] ?? 2) - (PRI_W[taskFor(b.p.id, b.s.id, b.x.id)?.priority] ?? 2); };
+  const grpOf = i => { const d = pmDue(i); return !d ? 'Без срока' : d < t0 ? 'Просрочено' : d === t0 ? 'Сегодня' : d <= wk ? 'На этой неделе' : 'Позже'; };
+  const canAdd = boards.some(p => canEditProject(p));
+  const colHtml = k => {
+    const list = base.filter(i => i.st === k).sort(sortDue);
+    const LIM = 60; const vis = k === 'done' && !ui.pmAllDone ? list.slice(0, LIM) : list;
     let last = null;
-    body = vis.length ? `<div class="pm-list">${vis.map(i => { const g = grp(i); const h = g && g !== last ? `<h3 class="pm-gh${g === 'Просрочено' ? ' late' : ''}">${g}</h3>` : ''; last = g; return h + pmCard(i, allOn); }).join('')}
-      ${vis.length < list.length ? `<button type="button" class="pm-showall" data-pmalldone>Показать все (${list.length})</button>` : ''}</div>`
-      : `<div class="pm-empty"><b>${st === 'done' ? 'Пока ничего не сделано' : st === 'doing' ? 'Сейчас ничего не в работе' : 'Задач нет'}</b><p>${st === 'todo' ? 'Нажмите «+», чтобы добавить задачу.' : 'Задачи появятся здесь.'}</p></div>`;
-  }
+    const cards = vis.map(i => { const g = k === 'done' ? '' : grpOf(i); const h = g && g !== last ? `<h3 class="pm-gh${g === 'Просрочено' ? ' late' : ''}">${g}</h3>` : ''; last = g; return h + pmCard(i, allOn); }).join('');
+    const empty = `<div class="pm-empty"><b>${k === 'done' ? 'Пока ничего не сделано' : k === 'doing' ? 'Сейчас ничего не в работе' : 'Задач нет'}</b><p>${k === 'todo' ? 'Добавьте задачу кнопкой ниже.' : k === 'doing' ? 'Нажмите кружок у задачи в «Сделать» — она переедет сюда.' : 'Нажмите кружок у задачи в работе — она станет готовой.'}</p></div>`;
+    const lbl = KB_COLS.find(c => c[0] === k)[1];
+    return `<section class="pm-kcol k-${k}" data-pmcol="${k}" aria-label="${esc(lbl)}">
+      <header class="pm-kh"><span class="pm-kd"></span><b>${esc(lbl)}</b><i>${list.length}</i></header>
+      <div class="pm-list">${vis.length ? cards : empty}
+      ${vis.length < list.length ? `<button type="button" class="pm-showall" data-pmalldone>Показать все (${list.length})</button>` : ''}
+      ${k === 'todo' && canAdd ? `<button type="button" class="pm-kadd" data-pmadd>${pmSvg(PM_I.plus)}Добавить задачу</button>` : ''}</div></section>`;
+  };
+  const body = `<div class="pm-kb" id="pmKb">${canIn ? `<section class="pm-kcol k-in" data-pmcol="in" aria-label="Входящие"><header class="pm-kh"><span class="pm-kd"></span><b>Входящие</b>${inN ? `<i>${inN}</i>` : ''}</header><div class="pm-inbox">${inboxColHtml(boards.filter(p => canEditProject(p)))}</div></section>` : ''}${KB_COLS.map(([k]) => colHtml(k)).join('')}</div>`;
   app.innerHTML = `<div class="pm">${dirChips}${seg}${deptChips}${body}</div>`;
+  pmKbWire(st);
+}
+// канбан на телефоне: вернуть колонку на место после перерисовки, при листании — подсветить вкладку и «+»
+function pmKbWire(st){
+  const kb = document.getElementById('pmKb'); if (!kb) return;
+  const col = kb.querySelector(`[data-pmcol="${st}"]`) || kb.firstElementChild;
+  kb.scrollLeft = col ? col.offsetLeft - kb.offsetLeft - (parseFloat(getComputedStyle(kb).paddingLeft) || 0) : 0;
+  let tm = 0;
+  kb.addEventListener('scroll', () => { clearTimeout(tm); tm = setTimeout(() => {
+    const cols = [...kb.querySelectorAll('[data-pmcol]')]; if (!cols.length) return;
+    const mid = kb.scrollLeft + kb.clientWidth / 2;
+    const c = cols.reduce((a, b) => Math.abs(b.offsetLeft - kb.offsetLeft + b.offsetWidth / 2 - mid) < Math.abs(a.offsetLeft - kb.offsetLeft + a.offsetWidth / 2 - mid) ? b : a);
+    pmKbMark(c.dataset.pmcol);
+  }, 90); }, { passive:true });
+}
+function pmKbMark(k){
+  if (k === ui.pmSt && document.querySelector(`.pm-seg [data-pmst="${k}"][aria-selected="true"]`)) return; ui.pmSt = k;
+  document.querySelectorAll('.pm-seg [data-pmst]').forEach(b => b.setAttribute('aria-selected', b.dataset.pmst === k));
+  const fab = document.getElementById('pmFab'); if (fab) fab.hidden = k === 'in';
 }
 function pmCard({ p, s, x, st }, showBoard){
   const t = taskFor(p.id, s.id, x.id); const pr = t ? taskProgress(t) : null; const due = t?.due_date || x.due_date || ''; const t0 = today();
@@ -6011,7 +6053,7 @@ document.addEventListener('click', e => {
   if (t.closest?.('[data-pmmore]')){ pmMore(false); return; }
   if (t.closest?.('[data-pmspaces]')){ pmMore(true); return; }
   if (t.closest?.('[data-pmbell]')){ openBell(); return; }
-  const s = t.closest?.('[data-pmst]'); if (s){ ui.pmSt = s.dataset.pmst; ui.pmAllDone = false; render(); scrollTo(0, 0); return; }
+  const s = t.closest?.('[data-pmst]'); if (s){ const k = s.dataset.pmst; const kb = document.getElementById('pmKb'); const c = kb?.querySelector(`[data-pmcol="${k}"]`); if (!c){ ui.pmSt = k; render(); return; } pmKbMark(k); kb.scrollTo?.({ left:c.offsetLeft - kb.offsetLeft - (parseFloat(getComputedStyle(kb).paddingLeft) || 0), behavior:'smooth' }); return; }
   if (t.closest?.('[data-pmfilter]')){ pmFilter(); return; }
   const f = t.closest?.('[data-pmf]'); if (f){ const [k, val] = f.dataset.pmf.split('|'); ui[k] = val; render(); pmFilter(); return; }
   if (t.closest?.('[data-pmfreset]')){ ui.kbType = ''; ui.kbDue = ''; closeLayer(); render(); return; }
