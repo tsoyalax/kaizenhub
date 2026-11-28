@@ -7030,7 +7030,7 @@ async function openProfile(first){
         <div class="field"><label for="mContact">Telegram или телефон</label><input id="mContact" value="${esc(v.contact)}" placeholder="@username" maxlength="200"></div>
       </div>
       <p class="hint" style="margin:0">Имя, фото, должность и контакт видят коллеги по проектам и команде.</p>
-      ${first ? `<label class="check"><input type="checkbox" id="mDemo" checked> Показать демо-проекты, чтобы посмотреть, как всё работает. Их можно удалить в любой момент.</label>` : ''}
+      ${first && !PRO ? `<label class="check"><input type="checkbox" id="mDemo" checked> Показать демо-проекты, чтобы посмотреть, как всё работает. Их можно удалить в любой момент.</label>` : ''}
       <div class="err" id="mErr"></div>
       <div class="actions">${!first && window.kzSignOut ? '<button type="button" class="ghost danger m-out" id="mOut">Выйти из аккаунта</button>' : ''}${first ? '' : '<button type="button" class="ghost" data-close>Отмена</button>'}<button class="primary" id="mSave">${first ? 'Начать работу' : 'Сохранить'}</button></div>
     </form></div>`;
@@ -7047,7 +7047,7 @@ async function openProfile(first){
     if (!GUEST){
       Object.assign(me, { name:f.name, title:f.title, contact:f.contact, email:acc ? acc.email : $('#mEmail').value.trim() });
       if (acc?.avatar) me.avatar = acc.avatar;
-      if (first){ if (!$('#mDemo').checked) db.projects = db.projects.filter(p => !p.demo); db.onboarded = true; setTimeout(maybePick, 300); }
+      if (first){ if (!$('#mDemo')?.checked) db.projects = db.projects.filter(p => !p.demo); db.onboarded = true; setTimeout(maybePick, 300); }
     }
     layer.innerHTML = ''; commit(); if (!first) toast('Профиль сохранён');
   };
@@ -8068,7 +8068,7 @@ function renderSpaces(){
   const online = !!(cloud.store && cloud.uid);
   const row = (id, name, cur, extra) => `<li class="sp-row${cur ? ' cur' : ''}">
       <span class="sp-name"><i class="sp-dot" style="--c:${spColor(id)}">${spIco(spIcon(id))}</i>${online ? `<input data-spname="${id || 'main'}" value="${esc(name)}" maxlength="60" aria-label="Название пространства">` : `<b>${esc(name)}</b>`}</span>
-      ${cur && !ORG ? `<span class="kind-seg" role="group" aria-label="Тип пространства «${esc(name)}»">${Object.entries(KINDS).map(([k, [a]]) => `<button type="button" data-spkind="${k}" aria-pressed="${spKindOf(id) === k}">${KIND_ICO(k)}${a}</button>`).join('')}</span>` : `<span class="sp-kbadge">${KIND_ICO(spKindOf(id))}${KINDS[spKindOf(id)][0]}</span>`}
+      ${cur && !ORG && !PRO ? `<span class="kind-seg" role="group" aria-label="Тип пространства «${esc(name)}»">${Object.entries(KINDS).map(([k, [a]]) => `<button type="button" data-spkind="${k}" aria-pressed="${spKindOf(id) === k}">${KIND_ICO(k)}${a}</button>`).join('')}</span>` : `<span class="sp-kbadge">${KIND_ICO(spKindOf(id))}${KINDS[spKindOf(id)][0]}</span>`}
       ${online ? `<span class="sp-icons" role="group" aria-label="Иконка пространства «${esc(name)}»" style="--c:${spColor(id)}">${SP_ICON_KEYS.map(k => `<button type="button" class="sp-i${k === spIcon(id) ? ' on' : ''}" data-spicon="${id}|${k}" title="${k}" aria-pressed="${k === spIcon(id)}">${spIco(k)}</button>`).join('')}</span>` : ''}
       ${online ? `<span class="sp-colors" role="group" aria-label="Цвет пространства «${esc(name)}»">${SP_COLORS.map(c => `<button type="button" class="sp-c${c === spColor(id) ? ' on' : ''}" data-spcolor="${id}|${c}" style="background:${c}" aria-label="Цвет ${c}" aria-pressed="${c === spColor(id)}"></button>`).join('')}</span>` : ''}
       ${cur ? '<span class="pill s-green"><i class="sw green"></i>Открыто</span>' : `<button class="ghost" data-spopen="${id}">Открыть</button>`}
@@ -8080,7 +8080,7 @@ function renderSpaces(){
     ${spaces.orgs.length ? `<h3 class="sh-h">Проекты руководителей</h3><p class="hint">Команды и области, где вы руководитель: открываются их проекты, шаблоны и команда.</p>
       <ol class="sp-list">${spaces.orgs.map(o => `<li class="sp-row${ORGK === o.id ? ' cur' : ''}"><b>${esc(o.label)}<small class="hint"> · ${esc(o.sub)}</small></b>${ORGK === o.id ? '<span class="pill s-green"><i class="sw green"></i>Открыто</span>' : `<button class="ghost" data-orgopen="${o.id}">Открыть</button>`}<span></span></li>`).join('')}</ol>
       <h3 class="sh-h">Мои пространства</h3>` : ''}
-    ${online && !ORG ? `<h3 class="sh-h">Области</h3><p class="hint">Область объединяет пространства (например, «Агентство» и «Игорь»). Название меняется прямо в поле.</p>
+    ${online && !ORG && !PRO ? `<h3 class="sh-h">Области</h3><p class="hint">Область объединяет пространства (например, «Агентство» и «Игорь»). Название меняется прямо в поле.</p>
       <ol class="ar-list">${areaListAll().map(x => `<li class="ar-row${x.id === curArea() ? ' cur' : ''}"><input data-areaname="${x.id}" value="${esc(x.name)}" maxlength="60" aria-label="Название области"><small>${spacesOfArea(x.id).length} ${plural(spacesOfArea(x.id).length, 'пространство', 'пространства', 'пространств')}</small>${x.id === curArea() ? '<span class="pill s-green"><i class="sw green"></i>Открыта</span>' : `<button class="ghost" data-areaopen="${x.id}">Открыть</button>`}${x.id !== AREA0 ? `<button type="button" class="icon-btn" data-areadel="${x.id}" title="Удалить область" aria-label="Удалить область «${esc(x.name)}»">${TRASH_ICO}</button>` : ''}</li>`).join('')}</ol>
       <form class="ar-new" id="arNew"><input id="arNewName" placeholder="Название новой области" maxlength="60" aria-label="Название новой области"><button class="ghost">+ Область</button></form>
       <h3 class="sh-h">Пространства области «${esc(areaById(curArea()).name)}»</h3>` : ''}
@@ -8394,10 +8394,10 @@ function renderTemplates(){
   const used = d.id ? db.projects.filter(p => p.template_id === d.id && p.state !== 'archived').length : 0;
   app.innerHTML = `${setNav()}<div class="tpl-wrap">
     <div class="tpl-list">
-      ${db.templates.map(t => `<button class="tpl-item" data-tpl="${t.id}" aria-current="${t.id===ui.tplSel}"><b>${esc(t.name)}</b>
+      ${db.templates.filter(t => !PRO || [INFO_TPL_ID, SMM_TPL_ID].includes(t.id)).map(t => `<button class="tpl-item" data-tpl="${t.id}" aria-current="${t.id===ui.tplSel}"><b>${esc(t.name)}</b>
         <small>${t.stages.length} ${plural(t.stages.length,'этап','этапа','этапов')}, ${t.stages.reduce((n,s)=>n+(s.subs||[]).length,0)} подэт.</small></button>`).join('')}
       <button class="ghost" data-tpl="new">Новый шаблон</button>
-      <button class="ghost tpl-imp-btn" data-tplimport>${COPY_ICO}Из другого пространства</button>
+      ${PRO ? '' : `<button class="ghost tpl-imp-btn" data-tplimport>${COPY_ICO}Из другого пространства</button>`}
     </div>
     <div class="tpl-ed">
       <input class="name" id="tName" value="${esc(d.name)}" placeholder="Название шаблона" aria-label="Название шаблона">
