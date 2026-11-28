@@ -98,6 +98,12 @@ const boardByName = (c, name) => { const n = String(name || '').toLowerCase().tr
   if (dir && dir.board && boardsOf(c).some(b => b.id === dir.board)) return boardsOf(c).find(b => b.id === dir.board);
   const wk = n.match(/(\d{1,2})/); const bs = boardsOf(c);
   return bs.find(b => String(b.label || b.name).toLowerCase() === n) || bs.find(b => String(b.name).toLowerCase() === n) || (wk && /нед/.test(n) ? bs.find(b => +b.week === +wk[1]) : null) || bs.find(b => String(b.label || b.name).toLowerCase().includes(n)) || null; };
+// доска задачи: id из списка — как есть; название доски или направления — его id; не нашли — пусто
+const boardIdOf = (c, v) => { if (!v) return null; if (boardsOf(c).some(b => b.id === v)) return v; const b = boardByName(c, v); return b ? b.id : null; };
+// у каждой задачи своя доска: названная для неё → общая названная → прежняя (по sid) → общая по умолчанию
+const placeTasks = (tasks, c, named, prevTasks, fallback) => tasks.forEach(t => { const own = boardIdOf(c, t.board); const old = (prevTasks || []).find(o => o.sid && o.sid === t.sid);
+  const id = (named && named.id) || own || (old && old.board) || fallback || null; if (id) t.board = id; else delete t.board; });
+const boardsUsed = tasks => [...new Set(tasks.map(t => t.board).filter(Boolean))];
 const ctxText = c => {
   const depts = (c.depts || []).slice(0, 60), people = (c.people || []).slice(0, 80), have = (c.existing || []).slice(0, 200);
   return `Сегодня ${todayKz()}. Отделы: ${depts.join(', ') || 'нет данных'}.
@@ -116,8 +122,9 @@ const extractPrompt = (text, c) => `Ты помогаешь руководите
 ${ctxText(c)}
 Выдели только РЕАЛЬНЫЕ задачи — конкретные действия. Не включай обсуждения, мнения, факты, уже сделанное. Одна задача, сказанная несколько раз разными словами, — одна.
 ${TASK_RULES}
-Если сказано, на какую доску или неделю отправить («на неделю 4», «в бэклог») — верни "board": точное название доски из списка, иначе null.
-Ответь JSON: {"tasks":[{"title":"…","dept":"…","type":"oper","due":null,"time":null,"who":null,"dup":false}],"board":null}
+Задачи из одного сообщения могут относиться к РАЗНЫМ доскам и направлениям. Если для задачи назван проект, площадка, направление или неделя («для VPN …», «в AntiSyllabus …», «по Блогу Игоря …», «на неделю 4 …») — у ЭТОЙ задачи "board": точное название доски или направления из списка; к соседним задачам это не относится, пока не сказано «и это туда же». Если направление сказано один раз для группы задач подряд — ставь его всем задачам этой группы. Не названо — "board": null.
+Если сказано, что ВСЕ задачи — в одну доску («всё на неделю 4», «всё в бэклог») — верни общий "board": точное название доски из списка, иначе общий "board": null.
+Ответь JSON: {"tasks":[{"title":"…","dept":"…","type":"oper","due":null,"time":null,"who":null,"board":null,"dup":false}],"board":null}
 
 Текст:
 ${String(text).slice(0, 12000)}`;
@@ -131,7 +138,9 @@ ${JSON.stringify(tasks)}
 Применяя правку (у каждой задачи сохраняй её поле sid как есть): убери, добавь, переименуй, поменяй срок, ответственного, отдел или тип — как сказано. Остальное оставь как было.
 Если в правке новые задачи — добавь их по тем же правилам.
 ${TASK_RULES}
-Если правка про доску или неделю («отправь на неделю 5», «в бэклог») — верни "board": точное название доски из списка, задачи не меняй; иначе "board": null.
+У задач в списке поле board — id доски; сохраняй его как есть, если правка не про доску.
+Задачи в списке могут относиться к РАЗНЫМ доскам и направлениям. Если для задачи назван проект, площадка, направление или неделя («для VPN …», «в AntiSyllabus …», «по Блогу Игоря …», «на неделю 4 …») — у ЭТОЙ задачи "board": точное название доски или направления из списка; к соседним задачам это не относится, пока не сказано «и это туда же». Если направление сказано один раз для группы задач подряд — ставь его всем задачам этой группы. Не названо — "board": null. Если правка переносит отдельные задачи («вторую — в VPN», «звонки — в AntiSyllabus») — поменяй board только у них (название доски или направления).
+Если правка переносит ВСЕ задачи («всё на неделю 5», «всё в бэклог») — верни общий "board": точное название доски из списка, задачи не меняй; иначе общий "board": null.
 Ответь JSON: {"answer":"…","changed":true,"tasks":[…],"board":null}`;
 const cleanTasks = res => (Array.isArray(res && res.tasks) ? res.tasks : []).filter(t => t && String(t.title || '').trim()).slice(0, 40).map(t => ({
   title: String(t.title).trim().slice(0, 200), dept: t.dept ? String(t.dept).slice(0, 40) : '', type: t.type === 'strat' ? 'strat' : 'oper',
@@ -162,13 +171,13 @@ ${JSON.stringify(sent.map(pub))}
 — "question": вопрос про эти задачи — ответь в "answer", список не меняй.
 — "new": это НОВЫЕ задачи, не связанные с правкой отправленных, — верни "intent":"new" и пустой список.
 ${TASK_RULES}
-Если правка про доску или направление — верни "board": точное название доски из списка, иначе null.
+Если правка переносит отдельные задачи в другое направление или доску — поменяй board только у них (название доски или направления из списка). Если ВСЕ — верни общий "board": точное название доски из списка, иначе null.
 Ответь JSON: {"intent":"edit","answer":"…","tasks":[…],"board":null}`;
 // напоминание: назвали время — за 10 минут, только день — в 10:00 (так же считает приложение, tgRemind)
 const remTxt = t => { if (!t.due) return ''; if (!t.time) return '⏰ ' + fmtDate(t.due) + ' в 10:00'; const [h, m] = t.time.split(':').map(Number); const x = h * 60 + m - 10; return `⏰ ${fmtDate(t.due)} в ${String(Math.floor((x + 1440) % 1440 / 60)).padStart(2, '0')}:${String((x + 1440) % 60).padStart(2, '0')}`; };
 const inTeam = (who, c) => !who || (c.people || []).some(p => String(p.name || '').toLowerCase() === String(who).toLowerCase());
 const fmtDate = d => d ? `${d.slice(8, 10)}.${d.slice(5, 7)}` : '';
-const listText = (tasks, head, c = {}) => `${head}\n${boardLine(tasks, c)}\n${tasks.map((t, i) => `${i + 1}. ${t.title}${updMark(t)}${t.dup ? '  ♻️ уже есть на доске' : ''}\n    ${[t.who ? '👤 ' + t.who + (inTeam(t.who, c) ? '' : ' (нет в «Команде»)') : '👤 не назначен', t.dept ? '🏷 ' + t.dept : '', t.due ? '📅 до ' + fmtDate(t.due) + (t.time ? ' ' + t.time : '') : '', remTxt(t), t.type === 'strat' ? '⭐ стратегическая' : ''].filter(Boolean).join(' · ')}`).join('\n')}
+const listText = (tasks, head, c = {}) => `${head}\n${boardLine(tasks, c)}\n${tasks.map((t, i) => `${i + 1}. ${t.title}${updMark(t)}${t.dup ? '  ♻️ уже есть на доске' : ''}\n    ${[boardsUsed(tasks).length > 1 || (boardsOf(c).length > 1 && !t.board && tasks.some(x => x.board)) ? '📋 ' + (t.board ? boardName(c, t.board) : 'доска не выбрана') : '', t.who ? '👤 ' + t.who + (inTeam(t.who, c) ? '' : ' (нет в «Команде»)') : '👤 не назначен', t.dept ? '🏷 ' + t.dept : '', t.due ? '📅 до ' + fmtDate(t.due) + (t.time ? ' ' + t.time : '') : '', remTxt(t), t.type === 'strat' ? '⭐ стратегическая' : ''].filter(Boolean).join(' · ')}`).join('\n')}
 
 Всё верно? Нажмите ✅ или напишите «ок» — задачи уйдут в «К выполнению».
 Поправить — напишите или наговорите, что изменить.`;
@@ -184,8 +193,9 @@ const QROWS = [[QUICK.st, 'st', QUICK.wh, 'wh'], [QUICK.oa, 'oa', QUICK.sm, 'sm'
 const kbFor = (c, cur) => { const bs = boardsOf(c); const rows = [KB0, ...QROWS];
   for (let i = 0; i < bs.length; i += 2) rows.push(bs.slice(i, i + 2).map(b => ({ text: (b.id === cur ? '● ' : '') + String(b.label || b.name).slice(0, 28), callback_data: ('tg_b:' + b.id).slice(0, 64) })));
   return { inline_keyboard: rows }; };
-const curBoard = (tasks, c) => (tasks.find(t => t.board) || {}).board || (boardsOf(c).length <= 1 ? c.defBoard || (boardsOf(c)[0] || {}).id || null : null);
-const boardLine = (tasks, c) => { const id = curBoard(tasks, c); const n = id ? boardName(c, id) : ''; if (n) return `📋 Доска: ${n}${boardsOf(c).length > 1 ? ' (сменить — кнопками ниже или словами «на неделю 4»)' : ''}\n`;
+const curBoard = (tasks, c) => (boardsUsed(tasks).length > 1 ? null : (tasks.find(t => t.board) || {}).board) || (boardsOf(c).length <= 1 ? c.defBoard || (boardsOf(c)[0] || {}).id || null : null);
+const boardLine = (tasks, c) => { const used = boardsUsed(tasks); if (used.length > 1 || (used.length && tasks.some(t => !t.board))) return `📋 Задачи разложены по доскам: ${used.map(id => `${boardName(c, id)} (${tasks.filter(t => t.board === id).length})`).join(', ')}${tasks.some(t => !t.board) ? `, без доски (${tasks.filter(t => !t.board).length})` : ''}. Сменить у задачи — скажите «вторую в …»; все сразу — кнопками ниже.\n`;
+  const id = curBoard(tasks, c); const n = id ? boardName(c, id) : ''; if (n) return `📋 Доска: ${n}${boardsOf(c).length > 1 ? ' (сменить — кнопками ниже или словами «на неделю 4»)' : ''}\n`;
   if (!boardsOf(c).length) return '📋 Доска: та, что открыта в KaizenHub. Чтобы выбирать доску здесь — откройте KaizenHub и обновите страницу.\n';
   return boardsOf(c).length > 1 ? '📋 В какую доску отправить? Выберите кнопкой ниже или скажите «на неделю 4».\n' : ''; };
 const say = (chat, text, extra) => tg('sendMessage', { chat_id: chat, text: text.slice(0, 4000), ...(extra || {}) });
@@ -202,8 +212,8 @@ const unkb = (chat, msg) => msg ? tg('editMessageReplyMarkup', { chat_id: chat, 
 async function approve(chat) {
   const d = await db('tg_draft_get', { p_chat: chat }).catch(() => null);
   if (!d || !Array.isArray(d.tasks) || !d.tasks.length || isMemory(d)) { await say(chat, 'Нечего отправлять — пришлите голосовое или текст с задачами.'); return; }
-  if (!isUpdate(d) && !d.tasks.some(t => t.board)) { const info0 = await db('tg_ctx', { p_chat: chat }).catch(() => null); const c0 = (info0 && info0.ctx) || {};
-    if (boardsOf(c0).length > 1){ await say(chat, '👇 Сначала выберите доску — кнопкой под списком или словами «на неделю 4».'); return; } }
+  if (!isUpdate(d) && d.tasks.some(t => !t.board)) { const info0 = await db('tg_ctx', { p_chat: chat }).catch(() => null); const c0 = (info0 && info0.ctx) || {};
+    if (boardsOf(c0).length > 1){ await say(chat, d.tasks.some(t => t.board) ? '👇 У части задач не выбрана доска — скажите, куда их («третью в …»), или выберите одну доску для всех кнопкой под списком.' : '👇 Сначала выберите доску — кнопкой под списком или словами «на неделю 4».'); return; } }
   const upd = isUpdate(d);
   // правка отправленных: в KaizenHub уходят только изменения (op: upd / rm / add); обычный список — целиком
   const ops = upd ? d.tasks.map(t => t.rm ? { op:'rm', sid:t.sid, title:t.title } : !t.sent ? { op:'add', ...pub(t) } : !sameTask(t, t.orig || {}) ? { op:'upd', ...pub(t) } : null).filter(Boolean)
@@ -211,11 +221,12 @@ async function approve(chat) {
   if (!ops.length) { await say(chat, 'Изменений нет — в KaizenHub всё как было.'); return; }
   const ok = await db('tg_drop_tasks', { p_chat: chat, p_tasks: ops }).catch(() => false);
   await unkb(chat, d.msg_id);
-  const info = await db('tg_ctx', { p_chat: chat }).catch(() => null); const bn = boardName((info && info.ctx) || {}, curBoard(d.tasks, {}));
+  const info = await db('tg_ctx', { p_chat: chat }).catch(() => null); const cx = (info && info.ctx) || {}; const used = boardsUsed(d.tasks); const bn = used.length > 1 ? '' : boardName(cx, curBoard(d.tasks, {}));
+  const spread = used.length > 1 ? used.map(id => `«${boardName(cx, id)}» — ${d.tasks.filter(t => t.board === id && !t.rm).length}`).join(', ') : '';
   if (ok){   // запоминаем отправленное: следующую правку бот применит к этим задачам
     const now = Date.now(); const keep = upd ? d.tasks.filter(t => !t.rm).map(t => ({ ...pub(t), sent:true, sentAt:now })) : ops.map(t => ({ ...t, sent:true, sentAt:now }));
     if (keep.length) await db('tg_draft_set', { p_chat: chat, p_tasks: keep, p_msg: null }).catch(() => false); }
-  await say(chat, !ok ? 'Не получилось отправить. Попробуйте ещё раз.' : upd ? `Обновил в KaizenHub: ${ops.length} ${ops.length === 1 ? 'изменение' : 'изменений'}.` : `Отправлено: ${ops.length} — задачи в «К выполнению»${bn ? ` доски «${bn}»` : ''} KaizenHub.\nЕсли нужно что-то поправить в них — просто напишите или скажите.`);
+  await say(chat, !ok ? 'Не получилось отправить. Попробуйте ещё раз.' : upd ? `Обновил в KaizenHub: ${ops.length} ${ops.length === 1 ? 'изменение' : 'изменений'}.` : `Отправлено: ${ops.length} — задачи в «К выполнению»${spread ? ` по доскам: ${spread}` : bn ? ` доски «${bn}»` : ''} KaizenHub.\nЕсли нужно что-то поправить в них — просто напишите или скажите.`);
 }
 // кнопка доски под списком: все задачи черновика — на эту доску, список перерисовывается
 async function pickBoard(chat, id) {
@@ -254,7 +265,7 @@ async function dialog(chat, text) {
     const r0 = await claude(afterSendPrompt(d.tasks, text, c)); if (!r0) return false;
     if (r0.intent === 'question' && r0.answer){ await say(chat, String(r0.answer).slice(0, 3500)); return true; }
     if (r0.intent === 'edit'){
-      const next = cleanTasks(r0); const named = r0.board ? boardByName(c, r0.board) : null; if (named) next.forEach(t => { t.board = named.id; });
+      const next = cleanTasks(r0); const named = r0.board ? boardByName(c, r0.board) : null; next.forEach(t => { const id = (named && named.id) || boardIdOf(c, t.board); if (id) t.board = id; else delete t.board; });
       next.forEach(t => { const o = d.tasks.find(s => s.sid === t.sid); if (!t.board && o && o.board) t.board = o.board; if (!t.board && !o) t.board = d.tasks[0].board; });
       const list = diffUpdate(d.tasks, next);
       if (!list.some(t => updMark(t))){ await say(chat, 'Не понял, что поменять в отправленных задачах. Скажите конкретнее: «вторую — на меня», «срок у первой — суббота».'); return true; }
@@ -270,7 +281,7 @@ async function dialog(chat, text) {
     const r1 = await claude(editPrompt(live.map(pub), text, c)); if (!r1) return false;
     if (r1.changed === false && r1.answer && !r1.board){ await say(chat, String(r1.answer).slice(0, 3500)); return true; }
     const sentList = d.tasks.filter(t => t.sent).map(t => ({ ...t.orig, sid:t.sid, sent:true }));
-    const next = cleanTasks(r1); next.forEach(t => { const o = d.tasks.find(s => s.sid === t.sid); if (!t.board && o) t.board = o.board; });
+    const next = cleanTasks(r1); next.forEach(t => { const id = boardIdOf(c, t.board); if (id) t.board = id; else delete t.board; const o = d.tasks.find(s => s.sid === t.sid); if (!t.board && o) t.board = o.board; });
     const list = diffUpdate(sentList, next); await unkb(chat, d.msg_id);
     const m = await say(chat, listText(list, 'Правка уже отправленных задач:', c) + '\n\nПодтвердите — и изменения уйдут в KaizenHub.', { reply_markup: { inline_keyboard: [[{ text: '✅ Обновить в KaizenHub', callback_data: 'tg_ok' }, { text: '✖ Отмена', callback_data: 'tg_no' }]] } });
     await db('tg_draft_set', { p_chat: chat, p_tasks: list, p_msg: (m.result && m.result.message_id) || null }).catch(() => false);
@@ -283,7 +294,7 @@ async function dialog(chat, text) {
   const tasks = cleanTasks(res); tasks.forEach(t => { if (!t.sid) t.sid = newSid(); });
   // доска: названа в голосовом/правке → её id; иначе — прежняя из черновика или доска текущей недели
   const named = res.board ? boardByName(c, res.board) : null; const prev = d && d.tasks ? curBoard(d.tasks, {}) : null;
-  const bid = (named && named.id) || prev || curBoard([], c); tasks.forEach(t => { if (bid) t.board = bid; else delete t.board; });
+  placeTasks(tasks, c, named, d && d.tasks, prev || curBoard([], c)); const bid = curBoard(tasks, c);
   if (!tasks.length) { await say(chat, d ? 'После правки задач не осталось. Напишите «отмена» или пришлите новое голосовое.' : 'Задач в сообщении не нашёл 🤔 Попробуйте сказать конкретнее: что сделать, кому и к какому сроку.'); if (d) await db('tg_draft_set', { p_chat: chat, p_tasks: [], p_msg: null }).catch(() => false); return true; }
   if (d) await unkb(chat, d.msg_id);
   const m = await say(chat, (d && res.answer ? '💬 ' + String(res.answer).slice(0, 600) + '\n\n' : '') + listText(tasks, d ? `✏️ Поправил. Задачи (${tasks.length}):` : `📝 Нашёл задачи (${tasks.length}):`, c) + (tasks.some(t => t.who && !inTeam(t.who, c)) ? '\n\n💡 «нет в «Команде»» — в KaizenHub → «Команда» впишите людям должность (например, «Ассистент»), тогда бот найдёт ответственного сам.' : ''), { reply_markup: kbFor(c, bid) });

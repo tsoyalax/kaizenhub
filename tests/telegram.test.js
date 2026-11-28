@@ -27,6 +27,20 @@ const post = async upd => { const res = { code: 0, status(c){ this.code = c; ret
 const msg = text => ({ channel_post: { chat: { id: 5, title: 'Kaizen Voice' }, text } });
 
 (async () => {
+  // задачи из одного сообщения — по разным направлениям, у каждой своя доска
+  claudeOut = { tasks: [{ title: 'Настроить сервер', board: 'VPN' }, { title: 'Записать урок', board: 'AntiSyllabus' }, { title: 'Купить домен', board: 'VPN' }], board: null };
+  await post(msg('Для VPN настроить сервер и купить домен, а в AntiSyllabus записать урок'));
+  assert.deepEqual(db.draft.tasks.map(t => t.board), ['b3', 'b4', 'b3']); ok('бот: задачи раскладываются по направлениям — у каждой своя доска');
+  assert.ok(/свой «board»|РАЗНЫМ доскам/.test(claudeIn)); ok('бот: Claude знает, что у задач могут быть разные доски');
+  { const l = sent.filter(s => s.m === 'sendMessage' && s.body.reply_markup).pop(); assert.ok(/разложены по доскам: Неделя 3 \(2\), Неделя 4 \(1\)/.test(l.body.text) && /📋 Неделя 4/.test(l.body.text)); } ok('бот: в списке видно, какая задача в какую доску');
+  sent.length = 0; await post(msg('ок'));
+  assert.deepEqual(db.dropped[0].map(t => t.board), ['b3', 'b4', 'b3']); assert.ok(sent.some(s => /по доскам: «Неделя 3» — 2, «Неделя 4» — 1/.test(s.body.text || ''))); ok('бот: «ок» — каждая задача уходит в свою доску');
+  db.draft = null; db.dropped.length = 0;
+  claudeOut = { tasks: [{ title: 'Настроить сервер', board: 'VPN' }, { title: 'Позвонить юристу', board: null }], board: null };
+  sent.length = 0; await post(msg('Для VPN настроить сервер. И позвонить юристу'));
+  assert.deepEqual(db.draft.tasks.map(t => t.board || null), ['b3', null]);
+  sent.length = 0; await post(msg('ок')); assert.ok(sent.some(s => /У части задач не выбрана доска/.test(s.body.text || '')) && !db.dropped.length); ok('бот: если у части задач доска не названа — спрашивает, а не кладёт куда попало');
+  db.draft = null; sent.length = 0;
   claudeOut = { tasks: [{ title: 'Снять 3 ролика', dept: 'Трафик', type: 'oper', due: '2099-01-09', time: '15:00', who: 'Аня' }, { title: 'Позвонить амбассадору', type: 'strat', who: 'Ассистенты' }] };
   await post(msg('Надо снять три ролика до пятницы, это ассистентам. И позвонить амбассадору.'));
   const list = sent.find(s => s.m === 'sendMessage' && s.body.reply_markup);
