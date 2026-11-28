@@ -2728,6 +2728,44 @@ button:active:not(:disabled),.ip-chip:active,.kb-dbtn:active{transform:scale(.97
 .pf-card.dragging,.kb-card.dragging{opacity:.55;transform:rotate(1.5deg) scale(1.02);box-shadow:0 18px 40px -12px rgba(0,0,0,.5)}
 .side-nav button svg{transition:transform .2s}.side-nav button:hover svg{transform:translateX(1px) scale(1.06)}
 @media (prefers-reduced-motion:reduce){#app.arc-enter *,#app.arc-enter > *{animation:none!important}button:active{transform:none!important}}
+/* ================= недели «Дорожной карты» в общем стиле ================= */
+.w12-grid{gap:14px}
+.w12-wk{gap:12px;padding:16px;border-radius:16px;border:1px solid var(--arc-hair,var(--line));background:var(--arc-elev,var(--surface));box-shadow:0 1px 0 var(--arc-hl,transparent) inset;transition:border-color .2s,box-shadow .2s,transform .2s}
+.w12-wk:hover{border-color:color-mix(in srgb,var(--ink) 12%,transparent)}
+.w12-wk.cur{border-color:color-mix(in srgb,var(--arc-t,var(--brand)) 45%,transparent);box-shadow:0 1px 0 var(--arc-hl,transparent) inset,0 0 0 3px color-mix(in srgb,var(--arc-t,var(--brand)) 12%,transparent),0 16px 40px -20px color-mix(in srgb,var(--arc-t,var(--brand)) 70%,transparent)}
+.w12-wk.closed{border-color:var(--arc-hair,var(--line))}
+.w12-wk.lock{background:transparent;box-shadow:none;border-style:dashed}
+.w12-wk.lock > *:not(header):not(footer){opacity:.7}
+.w12-num{width:28px;height:28px;border-radius:9px;font-size:13px;background:var(--arc-on,rgba(127,127,127,.12));color:var(--muted)}
+.w12-wk.cur .w12-num{background:var(--arc-t,var(--brand));color:#fff}
+.w12-wk.closed .w12-num{background:color-mix(in srgb,#5fae8b 18%,transparent);color:#5fae8b}
+.w12-wk header b{font-size:14px;letter-spacing:-.01em}.w12-wk header small{font-size:11.5px}
+.w12-tag{font-size:11px;font-weight:600;padding:2px 8px;border-radius:999px;background:var(--arc-on,rgba(127,127,127,.1));color:var(--muted);opacity:1}
+.w12-wk.cur .w12-tag{background:color-mix(in srgb,var(--arc-t,var(--brand)) 16%,transparent);color:color-mix(in srgb,var(--arc-t,var(--brand)) 70%,var(--ink))}
+.w12-wk.closed .w12-tag{background:color-mix(in srgb,#5fae8b 14%,transparent);color:#5fae8b}
+.w12-sc{font-size:11.5px;padding:2px 8px;border-radius:999px;background:var(--arc-on,rgba(127,127,127,.1));font-variant-numeric:tabular-nums}
+.w12-goal{border:0;border-radius:10px;background:transparent;padding:6px 8px;margin:0 -8px;width:calc(100% + 16px);font-size:14.5px;font-weight:600;line-height:1.4;letter-spacing:-.01em;transition:background .15s}
+.w12-goal:hover{background:var(--arc-on,rgba(127,127,127,.08))}.w12-goal:focus{outline:0;background:var(--arc-on,rgba(127,127,127,.1))}
+.w12-goal::placeholder{color:var(--muted);font-weight:500}
+.w12-prog{font-size:11.5px;color:var(--muted);font-variant-numeric:tabular-nums}
+.w12-prog i{height:4px;border-radius:999px;background:var(--arc-on,rgba(127,127,127,.15))}
+.w12-prog i b{border-radius:999px;background:var(--arc-t,var(--brand))}
+.w12-wk.closed .w12-prog i b{background:#5fae8b}
+.w12-wk ul{gap:6px}.w12-wk li{font-size:13px}
+.w12-wk li.done .link{color:var(--muted);text-decoration:none}
+.w12-chk{width:14px;height:14px;border-width:1.5px}
+.w12-chk.done{background:#5fae8b}
+.w12-sum{display:flex;flex-direction:column;gap:4px;padding:10px 12px;border-radius:12px;background:var(--arc-on,rgba(127,127,127,.08))}
+.w12-sum small{font-size:11px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+.w12-sum p{margin:0;font-size:13px;line-height:1.45;white-space:pre-wrap}
+.w12-sum-n{font-size:11.5px;color:var(--muted)}
+.w12-wk footer{gap:8px;align-items:center;padding-top:4px;border-top:1px solid var(--arc-hair,var(--line));margin-top:auto}
+.w12-wk footer .w12-open{flex:0 1 auto;height:30px;padding:0 12px;border:0;border-radius:999px;background:var(--arc-on,rgba(127,127,127,.1));color:var(--ink);font-size:12.5px;font-weight:600;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.w12-wk footer .w12-open:hover{background:color-mix(in srgb,var(--ink) 14%,transparent)}
+.w12-wk footer .w12-close{background:var(--arc-t,var(--brand));color:#fff}
+.w12-wk footer .w12-close:hover{filter:brightness(1.08);background:var(--arc-t,var(--brand))}
+.w12-wk footer .w12-sel{margin-left:auto;height:30px;border:0;border-radius:999px;background:transparent;color:var(--muted);font-size:12px;padding:0 8px;cursor:pointer;max-width:150px}
+.w12-wk footer .w12-sel:hover{background:var(--arc-on,rgba(127,127,127,.1));color:var(--ink)}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="/config.js"></script>
@@ -6320,16 +6358,15 @@ function renderW12(){
     const lst = a.slice(0, 5);
     return `<section class="w12-wk${cur ? ' cur' : ''}${closed(n) ? ' closed' : ''}${lock ? ' lock' : ''}" id="w12w${n}">
       <header><span class="w12-num">${closed(n) ? '✓' : n}</span><div><b>Неделя ${n}</b><small>${fmt(ws)} – ${fmt(we)}</small></div>
-        <span class="w12-tag">${closed(n) ? 'закрыта' : cur ? 'сейчас' : lock ? '🔒' : ''}</span>${scores[n - 1] != null ? `<span class="w12-sc ${exCls(scores[n - 1])}" title="Execution Score недели">${scores[n - 1]}%</span>` : ''}</header>
+        <span class="w12-tag">${closed(n) ? 'закрыта' : cur ? 'сейчас' : lock ? 'впереди' : ''}</span>${scores[n - 1] != null ? `<span class="w12-sc ${exCls(scores[n - 1])}" title="Execution Score недели">${scores[n - 1]}%</span>` : ''}</header>
       <textarea class="w12-goal" data-w12goal="${n}" rows="2" maxlength="200" placeholder="Цель недели…" aria-label="Цель недели ${n}">${esc(w.weeks[n - 1].goal || '')}</textarea>
       ${(w.metrics || []).length ? `<div class="w12-ms">${w12MetricRows(w, n)}</div>` : ''}
       <div class="w12-prog"><i><b style="width:${r || 0}%"></b></i><span>${a.length ? `${doneOf(n)}/${a.length} · ${r}%` : 'нет задач'}</span></div>
       ${w12Load(a.length) && !closed(n) ? `<p class="w12-wip ${w12Load(a.length)}">⚠ Перегруз недели: ${a.length} ${plural(a.length, 'задача', 'задачи', 'задач')} (норма до ${W12_WIP[0]}). Часть лучше перекинуть в бэклог.</p>` : ''}
       ${lst.length ? `<ul>${lst.map(i => `<li class="${i.st === 'done' ? 'done' : ''}"><span class="w12-chk ${i.st}">${i.st === 'done' ? '✓' : ''}</span><button class="link" data-tgsub="${i.p.id}|${i.s.id}|${i.x.id}">${esc(i.x.name)}</button>${+i.x.w12 === n ? `<button class="icon-btn w12-un" data-w12un="${i.p.id}|${i.s.id}|${i.x.id}" title="Отвязать от недели" aria-label="Отвязать">${ICON_X}</button>` : ''}</li>`).join('')}${a.length > lst.length ? `<li class="hint">и ещё ${a.length - lst.length}</li>` : ''}</ul>` : ''}
-      ${w.weeks[n - 1].review ? `<p class="w12-rv">Ревью ${fmt(w.weeks[n - 1].review.at.slice(0, 10))}: сделано ${w.weeks[n - 1].review.done}, перенесено ${w.weeks[n - 1].review.moved}, в бэклог ${w.weeks[n - 1].review.backlog}</p>` : ''}
-      ${n <= open || w.weeks[n - 1].note ? `<textarea class="w12-note" data-w12note="${n}" rows="2" maxlength="1000" placeholder="Итог недели / причина отклонения" aria-label="Итог недели ${n}">${esc(w.weeks[n - 1].note || '')}</textarea>` : ''}
+      ${w.weeks[n - 1].review ? `<div class="w12-sum"><small>Итог недели · ${fmt(w.weeks[n - 1].review.at.slice(0, 10))}</small>${w.weeks[n - 1].note ? `<p>${esc(w.weeks[n - 1].note)}</p>` : '<p class="hint">Итог не записан</p>'}<span class="w12-sum-n">сделано ${w.weeks[n - 1].review.done}${w.weeks[n - 1].review.moved ? ` · перенесено ${w.weeks[n - 1].review.moved}` : ''}${w.weeks[n - 1].review.backlog ? ` · в «Когда-нибудь» ${w.weeks[n - 1].review.backlog}` : ''}</span></div>` : ''}
       <footer>${b ? `<button class="w12-open" data-w12open="${b.id}">Доска «${esc(b.name)}» →</button>` : ''}${cur ? w12CloseBtn(n, 'w12-open w12-close', 'Закрыть неделю') : ''}
-        <select class="w12-sel" data-w12board="${n}" aria-label="Доска недели ${n}"><option value="">${b ? 'Сменить доску…' : 'Привязать доску…'}</option>${infoBoards().filter(p => p !== b).map(p => `<option value="${p.id}">${esc(p.name)}</option>`).join('')}<option value="new">+ Новая доска «Неделя ${n}»</option></select></footer></section>`; };
+        <select class="w12-sel" data-w12board="${n}" aria-label="Доска недели ${n}"><option value="">${b ? 'Другая доска…' : 'Привязать доску…'}</option>${infoBoards().filter(p => p !== b).map(p => `<option value="${p.id}">${esc(p.name)}</option>`).join('')}<option value="new">+ Новая доска «Неделя ${n}»</option></select></footer></section>`; };
   app.innerHTML = `<div class="w12">${w12DirBar()}
     <div class="w12-hero"><div class="w12-hl"><small class="w12-kick">${esc(w12Name(w))} · 12 недель · ${fmt(w.start)} – ${fmt(end)}</small>
         <input class="w12-big" id="w12GoalEd" maxlength="200" placeholder="Главная цель на 12 недель" value="${esc(w.goal)}" aria-label="Главная цель на 12 недель">
@@ -6404,7 +6441,7 @@ function openW12Review(n){
       <ul class="w12-rvl">${open.map(i => `<li><span class="w12-chk ${i.st}"></span><div><b>${esc(i.x.name)}</b><small>${esc(i.s.name)}${i.st === 'doing' ? ' · в работе' : ''}</small></div>
         <select data-rvact="${key(i)}" aria-label="Что сделать с «${esc(i.x.name)}»">${nx ? `<option value="next">→ На неделю ${nx}</option>` : ''}<option value="back">→ В «Когда-нибудь»</option><option value="keep">Оставить на этой доске</option></select></li>`).join('')}</ul>`
       : '<p class="hint">Все задачи недели выполнены 🎉</p>'}
-    <div class="field"><label for="rvNote">Итог недели / причина отклонения</label><textarea id="rvNote" rows="3" maxlength="1000" placeholder="Например: просели по трафику, потому что поздно наняли ассистентов">${esc(c.w.weeks[n - 1].note || '')}</textarea></div>
+    <div class="field"><label for="rvNote">Итог недели / причина отклонения <small class="hint">— пишется один раз, после закрытия не меняется</small></label><textarea id="rvNote" rows="3" maxlength="1000" placeholder="Например: просели по трафику, потому что поздно наняли ассистентов">${esc(c.w.weeks[n - 1].note || '')}</textarea></div>
     <div class="actions"><button class="ghost" data-close>Отмена</button><button class="primary" data-rvdo="${n}">Закрыть неделю${open.length ? ' и разнести задачи' : ''}</button></div></div>`;
 }
 document.addEventListener('click', e => {
