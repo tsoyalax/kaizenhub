@@ -126,7 +126,7 @@ function openApp(backend, userId, url = 'https://kz.test/', extra, keepStorage) 
   // «Входящие»: колонка слева на канбане «Производства»; выжимка созвона → Claude находит задачи → разнести по отделам
   assert.ok(!D.querySelector('.tabs [data-view="inbox"]')); E(`ui.view = 'production'; ui.infoAll = false; ui.prodProject = ig.id; ui.infoMode = 'board'; ui.kbView = 'status'; ui.pfEdit = false; render()`);
   assert.ok($('.kb-board > .kb-side:first-child > .kb-in')); ok('«Входящие» — первой колонкой в «Производстве», не отдельным пунктом меню');
-  assert.ok(!D.getElementById('inSrc') && D.getElementById('inText') && D.querySelector('.kb-in .tg-feed')); ok('во «Входящих» — поле для текста и лента голосовых и текстов из Telegram');
+  assert.ok(!D.getElementById('inSrc') && D.getElementById('inText') && !D.querySelector('.kb-in .tg-feed, .kb-in .tg-btn')); ok('во «Входящих» — только поле и «Найти задачи», без Telegram');
   E(`_sample = { json: async p => { window.__inP = p; return { tasks:[{ title:'Запустить рекламу VSL', dept:'${E('ig.stages.find(s => !isCtStage(ig, s) && !isMaint(s)).name')}', type:'strat', due:'2026-12-01', who:'Эм' }, { title:'', dept:'x' }] }; } }`);
   w.eval('inboxAi(' + JSON.stringify('Обсудили запуск. Решили: запустить рекламу VSL до 1 декабря, отвечает Эм.') + ')'); await wait(80);
   assert.ok(/реальные|РЕАЛЬНЫЕ/.test(E('window.__inP')) && E('db.prefs.inbox.length') === 1 && E(`db.prefs.inbox.find(x => x.text === 'Запустить рекламу VSL').due`) === '2026-12-01'); ok('«Найти задачи»: Claude выделяет задачи из выжимки — отдел, тип, срок');
