@@ -45,25 +45,25 @@ const dump = w => { const o = {}; for (let i = 0; i < w.localStorage.length; i++
   assert.ok($('#pmTop') && $('#pmNav') && $('[data-pmbell]')); ok('своя шапка с колокольчиком и нижнее меню');
   const tabs = [...d.querySelectorAll('#pmNav button')].map(b => b.textContent.trim());
   assert.deepEqual(tabs, ['Задачи', 'Карта', 'Ещё']); ok('нижнее меню: «Задачи», «Карта», «Ещё»');
-  assert.ok($('.pm-seg') && $('#pmFab')); ok('«Задачи»: вкладки статусов и большая кнопка «+»');
+  assert.ok($('.pm-seg.kind-seg') && $('#pmTop [data-pmadd]') && !$('#pmFab')); ok('«Задачи»: переключатель колонок, «+» в шапке (как в KaizenHub)');
   const cols = [...d.querySelectorAll('#pmKb [data-pmcol]')].map(c => c.dataset.pmcol);
   assert.deepEqual(cols, ['in', 'todo', 'doing', 'done']); ok('«Задачи» — канбан: Входящие, К выполнению, В работе, Готово');
-  assert.ok($('[data-pmcol="todo"] .pm-kh') && $('[data-pmcol="todo"] [data-pmadd]')); ok('у колонки заголовок со счётчиком, в «К выполнению» — «Добавить задачу»');
+  assert.ok($('.pf-col.kb-col[data-pmcol="todo"] .kb-n') && $('[data-pmcol="todo"] [data-pmadd]') && $('.ip-row') && $('.kb-dbtn')); ok('элементы KaizenHub: колонки канбана, площадки, плитки отделов; «Добавить задачу» в «К выполнению»');
   // новая задача из листа снизу
-  $('[data-pmadd]').click(); await wait(100);
+  $('#pmTop [data-pmadd]').click(); await wait(100);
   assert.ok($('#layer .pm-sheet #pmAddF')); ok('«+» открывает лист «Новая задача»');
   $('#pmAName').value = 'Позвонить подрядчику';
   $('#pmAddF').dispatchEvent(new w.Event('submit', { bubbles: true, cancelable: true })); await wait(400);
-  const card = [...d.querySelectorAll('.pm-card')].find(c => /Позвонить подрядчику/.test(c.textContent));
+  const card = [...d.querySelectorAll('.kb-card')].find(c => /Позвонить подрядчику/.test(c.textContent));
   assert.ok(card && !$('#layer .pm-sheet')); ok('задача добавлена и видна в списке, лист закрылся');
   // кружок слева — следующий статус
-  card.querySelector('.pm-ck').click(); await wait(300);
-  assert.equal(E(`kbItems(pmBoards()).find(i => i.x.name === 'Позвонить подрядчику').st`), 'doing'); ok('нажатие на кружок переводит задачу «В работу»');
-  assert.ok([...d.querySelectorAll('[data-pmcol="doing"] .pm-card')].some(c => /Позвонить подрядчику/.test(c.textContent))); ok('она переехала в колонку «В работе»');
+  card.querySelector('[data-kbnext]').click(); await wait(300);
+  assert.equal(E(`kbItems(pmBoards()).find(i => i.x.name === 'Позвонить подрядчику').st`), 'doing'); ok('кнопка «В работу →» переводит задачу');
+  assert.ok([...d.querySelectorAll('[data-pmcol="doing"] .kb-card')].some(c => /Позвонить подрядчику/.test(c.textContent))); ok('она переехала в колонку «В работе»');
   $('[data-pmst="doing"]').click(); await wait(50);
-  assert.equal(E('ui.pmSt'), 'doing'); assert.equal($('.pm-seg [aria-selected="true"]').dataset.pmst, 'doing'); ok('вкладка сверху перелистывает к колонке');
+  assert.equal(E('ui.pmSt'), 'doing'); assert.equal($('.pm-seg [aria-pressed="true"]').dataset.pmst, 'doing'); ok('вкладка сверху перелистывает к колонке');
   // карточка задачи открывается нажатием
-  [...d.querySelectorAll('.pm-card')].find(c => /Позвонить подрядчику/.test(c.textContent)).querySelector('[data-tgsub]').click(); await wait(300);
+  [...d.querySelectorAll('.kb-card')].find(c => /Позвонить подрядчику/.test(c.textContent)).click(); await wait(300);
   assert.ok($('#taskLayer .modal')); ok('нажатие на задачу открывает её карточку');
   E(`taskLayer.innerHTML = ''`);
   // «Ещё»

@@ -2786,27 +2786,19 @@ button:active:not(:disabled),.ip-chip:active,.kb-dbtn:active{transform:scale(.97
 .w12-robar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 12px;padding:10px 14px;border-radius:12px;background:var(--arc-on,rgba(127,127,127,.08));font-size:13px;color:var(--muted)}
 .w12-robar b{color:var(--ink);font-weight:600}.w12-robar button{border:0;border-radius:999px;padding:6px 12px;background:var(--arc-elev,var(--surface));color:var(--ink);font:inherit;font-size:12.5px;font-weight:600;cursor:pointer;white-space:nowrap}
 
-/* ===================== KaizenHub Pro — мобильная версия (body.pro-m: Pro на экране до 760px) ===================== */
-body.pro-m{--pm-gap:16px;--pm-top:calc(58px + env(safe-area-inset-top,0px));--pm-nav:calc(64px + env(safe-area-inset-bottom,0px));padding:0!important;overflow-x:hidden}
+/* ===================== KaizenHub Pro — мобильная версия (body.pro-m: Pro на экране до 760px). Вид — элементы KaizenHub ===================== */
+body.pro-m{--pm-gap:14px;--pm-top:calc(54px + env(safe-area-inset-top,0px));--pm-nav:calc(58px + env(safe-area-inset-bottom,0px));padding:0!important;overflow-x:hidden}
 body.pro-m .top,body.pro-m #mnav,body.pro-m .side,body.pro-m .side-edge,body.pro-m .side-back,body.pro-m #filters,body.pro-m #khDash,body.pro-m #newBtn,body.pro-m .m-list{display:none!important}
-body.pro-m #app{padding:calc(var(--pm-top) + 8px) var(--pm-gap) calc(var(--pm-nav) + 88px)!important;margin:0!important;max-width:none!important;min-height:100vh;box-sizing:border-box}
-/* шапка */
-.pm-top{position:fixed;top:0;left:0;right:0;z-index:40;height:var(--pm-top);padding:env(safe-area-inset-top,0px) 12px 0;display:flex;align-items:center;gap:10px;
-  background:color-mix(in srgb,var(--bg) 86%,transparent);backdrop-filter:saturate(1.4) blur(16px);-webkit-backdrop-filter:saturate(1.4) blur(16px);border-bottom:1px solid var(--line);box-sizing:border-box}
-.pm-sp{flex:none;width:40px;height:40px;border:0;border-radius:12px;background:color-mix(in srgb,var(--c) 18%,transparent);color:var(--c);display:grid;place-items:center;padding:0}
-.pm-sp svg{width:21px;height:21px}
-.pm-tt{flex:1;min-width:0;display:grid;line-height:1.15}.pm-tt small{font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.pm-tt b{font-size:19px;font-weight:700;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.pm-ib{position:relative;flex:none;width:44px;height:44px;border:0;border-radius:12px;background:var(--surface-2);color:var(--ink);display:grid;place-items:center;padding:0}
-.pm-ib svg{width:22px;height:22px}.pm-ib i{position:absolute;top:4px;right:4px;min-width:18px;height:18px;border-radius:9px;background:var(--r);color:#fff;font-style:normal;font-size:11px;font-weight:700;display:grid;place-items:center;padding:0 4px;box-sizing:border-box}
-/* нижнее меню */
-.pm-nav{position:fixed;left:0;right:0;bottom:0;z-index:40;height:var(--pm-nav);padding:6px 8px env(safe-area-inset-bottom,0px);display:flex;gap:4px;box-sizing:border-box;
-  background:color-mix(in srgb,var(--bg) 90%,transparent);backdrop-filter:saturate(1.4) blur(16px);-webkit-backdrop-filter:saturate(1.4) blur(16px);border-top:1px solid var(--line)}
-.pm-nav button{flex:1;min-width:0;border:0;background:none;color:var(--muted);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;border-radius:14px;font:inherit;font-size:11.5px;font-weight:600;padding:0}
-.pm-nav button svg{width:24px;height:24px}.pm-nav button[aria-current="page"]{color:var(--brand)}
-.pm-nav button[aria-current="page"] svg{background:color-mix(in srgb,var(--brand) 16%,transparent);border-radius:999px;padding:3px 16px;width:24px;box-sizing:content-box}
-.pm-nav button span{max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.pm-fab{position:fixed;right:16px;bottom:calc(var(--pm-nav) + 16px);z-index:41;width:58px;height:58px;border:0;border-radius:18px;background:var(--brand);color:#fff;display:grid;place-items:center;box-shadow:0 10px 26px color-mix(in srgb,var(--brand) 40%,transparent),0 2px 6px rgba(0,0,0,.2)}
-.pm-fab svg{width:28px;height:28px;stroke-width:2.4}.pm-fab:active{transform:scale(.94)}
+body.pro-m #app{padding:calc(var(--pm-top) + 10px) var(--pm-gap) calc(var(--pm-nav) + 24px)!important;margin:0!important;max-width:none!important;min-height:100vh;box-sizing:border-box}
+.pm-top{position:fixed;top:0;left:0;right:0;z-index:40;height:var(--pm-top);padding:env(safe-area-inset-top,0px) 12px 0 16px;display:flex;align-items:center;gap:8px;box-sizing:border-box;
+  background:var(--top-bg,var(--surface));backdrop-filter:saturate(1.4) blur(14px);-webkit-backdrop-filter:saturate(1.4) blur(14px);border-bottom:1px solid var(--line)}
+.pm-tt{flex:1;min-width:0}.pm-tt b{display:block;font-size:18px;font-weight:700;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pm-ib{position:relative;flex:none;width:40px;height:40px;display:grid;place-items:center;padding:0}.pm-ib svg{width:20px;height:20px}
+.pm-ib i{position:absolute;top:-4px;right:-4px;min-width:17px;height:17px;border-radius:9px;background:var(--r);color:#fff;font-style:normal;font-size:10.5px;font-weight:700;display:grid;place-items:center;padding:0 4px;box-sizing:border-box}
+.pm-nav.mnav{display:flex!important;position:fixed;z-index:40;left:0;right:0;bottom:0;height:var(--pm-nav);padding:4px 6px env(safe-area-inset-bottom,0px);box-sizing:border-box;background:var(--surface);border-top:1px solid var(--line)}
+.pm-nav.mnav button{flex:1;min-width:0;border:0;background:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;color:var(--muted);font:inherit;font-size:10.5px;font-weight:500;padding:0}
+.pm-nav.mnav button svg{width:22px;height:22px}.pm-nav.mnav button span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pm-nav.mnav button[aria-current="page"]{color:var(--ink)}.pm-nav.mnav button[aria-current="page"] svg{stroke-width:2.4}
 /* общие элементы */
 .pm{display:flex;flex-direction:column;gap:12px}
 .pm-chips{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:0 calc(-1 * var(--pm-gap));padding:2px var(--pm-gap);scroll-padding:var(--pm-gap)}
@@ -2890,6 +2882,25 @@ body.pro-m #taskLayer button,body.pro-m #layer .actions button{min-height:44px}
 .pm-seg [data-pmst="in"][aria-selected="true"] i{background:var(--b)}.pm-seg [data-pmst="doing"][aria-selected="true"] i{background:var(--brand)}.pm-seg [data-pmst="done"][aria-selected="true"] i{background:var(--g)}.pm-seg [data-pmst="todo"][aria-selected="true"] i{background:var(--ink);color:var(--bg)}
 .pm-kcol .pm-inbox{margin:0}.pm-kcol .pm-inbox .pf-col{border:0!important;background:none!important;padding:0!important;box-shadow:none!important}.pm-kcol .pm-inbox .pf-col>header{display:none}
 .pm-fab[hidden]{display:none}
+
+/* «Задачи»: родные элементы канбана, по ширине телефона */
+body.pro-m .ip-row{flex-wrap:nowrap!important;overflow-x:auto;scrollbar-width:none;margin:0 calc(-1 * var(--pm-gap));padding:0 var(--pm-gap)}
+body.pro-m .ip-row::-webkit-scrollbar{display:none}body.pro-m .ip-row .ip-l{display:none}body.pro-m .ip-row>*{flex:none}
+body.pro-m .ip-chip{min-height:40px}
+.pm-seg.kind-seg{display:flex;width:100%;box-sizing:border-box}.pm-seg.kind-seg button{flex:1 1 0;min-width:0;min-height:38px;display:inline-flex;align-items:center;justify-content:center;gap:5px;padding:0 4px;font-size:13px;white-space:nowrap}
+.pm-seg .kb-n{font-size:11px}
+body.pro-m .pm-depts{display:flex!important;flex-wrap:nowrap!important;overflow-x:auto;scrollbar-width:none;margin:0 calc(-1 * var(--pm-gap));padding:0 var(--pm-gap);gap:8px}
+body.pro-m .pm-depts::-webkit-scrollbar{display:none}body.pro-m .pm-depts>*{flex:none}body.pro-m .pm-depts .kb-dbtn{min-width:150px}
+body.pro-m .pm-depts .kb-fbtn{align-self:stretch;width:48px}
+.pm-kb .pm-kcol{flex:0 0 calc(100% - 20px)!important;width:auto!important;max-width:none!important;scroll-snap-align:start;min-width:0;min-height:52vh;box-sizing:border-box;padding:10px;background:none;border:0;box-shadow:none}
+.pm-kb .pf-col.kb-col{background:var(--surface-2);border:1px solid var(--line);border-radius:var(--radius,14px)}
+.pm-kb .pm-inbox>.pf-col{width:auto!important;max-width:none!important;flex:none!important;min-height:52vh;margin:0}
+.pm-kb .pm-inbox{padding:0}
+.pm-kb .pf-cards{display:flex;flex-direction:column;gap:8px}
+.pm-kb .kb-card .kb-next{position:static;opacity:1;transform:none;justify-self:start;margin-top:2px;padding:6px 12px;font-size:12.5px}
+.pm-kb .kb-card > b{font-size:15px}.pm-kb .pm-gh{margin:6px 2px 0;font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}.pm-kb .pm-gh.late{color:var(--r)}
+.pm-kadd{width:100%;min-height:44px}
+body.pro-m .pm-sheet .kb-frow{display:flex;flex-wrap:wrap;gap:8px}body.pro-m .pm-sheet .kb-chip{min-height:38px}
 body.pro-m #taskLayer [data-close],body.pro-m #taskLayer .x,body.pro-m #taskLayer .close{min-width:44px;min-height:44px;font-size:22px}
 body.pro-m #taskLayer select,body.pro-m #taskLayer input[type=date],body.pro-m #taskLayer input[type=text]{max-width:100%}
 body.pro-m #taskLayer .tk-props select{width:100%}
@@ -5924,17 +5935,15 @@ function paintProM(){
   if (!nav){ document.body.insertAdjacentHTML('beforeend', '<nav class="pm-nav" id="pmNav" aria-label="Разделы"></nav>'); nav = document.getElementById('pmNav'); }
   const n = ($('#bellCount')?.textContent || '').trim();
   const title = PM_TITLE[ui.view] || MNAV[ui.view]?.[0] || '';
-  top.innerHTML = `<button type="button" class="pm-sp" data-pmspaces style="--c:${spColor(SPACE)}" aria-label="Пространства и меню"><span>${spIco(spIcon(SPACE))}</span></button>
-    <div class="pm-tt"><small>${esc(spaceName())}</small><b>${esc(title)}</b></div>
-    <button type="button" class="pm-ib" data-pmbell aria-label="Уведомления${n ? ': ' + n : ''}">${pmSvg(PM_I.bell)}${n ? `<i>${esc(n)}</i>` : ''}</button>`;
+  const canAddT = ui.view === 'production' && pmBoards().some(p => canEditProject(p));
+  top.innerHTML = `<div class="pm-tt"><b>${esc(title)}</b></div>
+    <button type="button" class="icon-btn pm-ib" data-pmbell aria-label="Уведомления${n ? ': ' + n : ''}">${pmSvg(PM_I.bell)}${n ? `<i>${esc(n)}</i>` : ''}</button>
+    ${canAddT ? `<button type="button" class="icon-btn pm-ib" data-pmadd aria-label="Новая задача">${pmSvg(PM_I.plus)}</button>` : ''}`;
   const inMore = !['production', 'w12'].includes(ui.view);
   const tab = (v, ico, label) => `<button type="button" data-pmview="${v}" aria-current="${ui.view === v ? 'page' : 'false'}">${pmSvg(ico)}<span>${label}</span></button>`;
-  nav.innerHTML = tab('production', PM_I.tasks, 'Задачи') + (db.prefs?.life ? '' : tab('w12', PM_I.map, 'Карта'))
+  nav.className = "pm-nav mnav"; nav.innerHTML = tab('production', PM_I.tasks, 'Задачи') + (db.prefs?.life ? '' : tab('w12', PM_I.map, 'Карта'))
     + `<button type="button" data-pmmore aria-current="${inMore ? 'page' : 'false'}">${pmSvg(PM_I.more)}<span>${inMore ? esc(MNAV[ui.view]?.[0] || 'Ещё') : 'Ещё'}</span></button>`;
-  const showFab = ui.view === 'production' && pmBoards().some(p => canEditProject(p));
-  if (showFab && !fab){ document.body.insertAdjacentHTML('beforeend', `<button type="button" class="pm-fab" id="pmFab" data-pmadd aria-label="Новая задача">${pmSvg(PM_I.plus)}</button>`); }
-  if (!showFab) fab?.remove();
-  else { const f = document.getElementById('pmFab'); if (f) f.hidden = (ui.pmSt || 'todo') === 'in'; }
+  fab?.remove();
 }
 // доски экрана: «Все» направления или одно
 const pmBoards = () => { if (typeof infoBoard !== 'function') return []; const cur = infoBoard(); return infoAllOn() ? catBoards().filter(p => p.state !== 'completed') : (cur ? [cur] : []); };
@@ -5943,10 +5952,7 @@ function pmProduction(){
   if (infoBoard()) ui.prodProject = infoBoard().id;
   const dirs = catBoards().filter(p => !w12OfBoard(p.id)); const cur = infoBoard(); const allOn = infoAllOn();
   const boards = pmBoards(); const t0 = today(), wk = addDays(t0, 7);
-  const dirChips = `<div class="pm-chips pm-dirs" role="tablist" aria-label="Направления">
-    ${dirs.length > 1 ? `<button type="button" class="pm-chip${allOn ? ' on' : ''}" data-ipall aria-pressed="${allOn}">Все</button>` : ''}
-    ${dirs.map(p => `<button type="button" class="pm-chip${p === cur && !allOn ? ' on' : ''}" data-ipsel="${p.id}" aria-pressed="${p === cur && !allOn}">${esc(p.name)}</button>`).join('')}
-    <button type="button" class="pm-chip pm-chip-add" data-pmdir aria-label="Новое направление">${pmSvg(PM_I.plus)}</button></div>`;
+  const dirChips = infoTabsHtml();
   if (!boards.length){ app.innerHTML = `<div class="pm">${dirChips}<div class="pm-empty"><b>Пока нет направлений</b><p>Добавьте первое — кнопкой «+» выше.</p></div></div>`; return; }
   const items = kbItems(boards);
   const depts = [...new Map(items.map(i => [norm(i.s.name), i.s.name])).values()];
@@ -5956,14 +5962,12 @@ function pmProduction(){
   const canIn = boards.some(p => canEditProject(p)); const inN = canIn ? inboxAll().length : 0;
   let st = ui.pmSt || 'todo'; if (st === 'in' && !canIn) st = ui.pmSt = 'todo';
   const cnt = k => base.filter(i => i.st === k).length;
-  const seg = `<div class="pm-seg" role="tablist" aria-label="Статус">
-    ${canIn ? `<button type="button" role="tab" data-pmst="in" aria-selected="${st === 'in'}">Входящие${inN ? `<i>${inN}</i>` : ''}</button>` : ''}
-    ${KB_COLS.map(([k, l]) => `<button type="button" role="tab" data-pmst="${k}" aria-selected="${st === k}">${l === 'К выполнению' ? 'Сделать' : l}<i>${cnt(k)}</i></button>`).join('')}</div>`;
+  const seg = `<span class="kind-seg pm-seg" role="group" aria-label="Колонка">
+    ${canIn ? `<button type="button" data-pmst="in" aria-pressed="${st === 'in'}">Входящие${inN ? `<span class="kb-n">${inN}</span>` : ''}</button>` : ''}
+    ${KB_COLS.map(([k, l]) => `<button type="button" data-pmst="${k}" aria-pressed="${st === k}">${l === 'К выполнению' ? 'Сделать' : l}<span class="kb-n">${cnt(k)}</span></button>`).join('')}</span>`;
   const nF = (ui.kbType ? 1 : 0) + (ui.kbDue ? 1 : 0);
-  const deptChips = `<div class="pm-chips pm-depts" aria-label="Отдел">
-    <button type="button" class="pm-chip pm-fchip${nF ? ' on' : ''}" data-pmfilter aria-label="Фильтры">${pmSvg(PM_I.filter)}${nF ? `<i>${nF}</i>` : ''}</button>
-    <button type="button" class="pm-chip${!ui.kbDept ? ' on' : ''}" data-kbdept="">Все отделы</button>
-    ${depts.map(d => `<button type="button" class="pm-chip pm-dchip${ui.kbDept === norm(d) ? ' on' : ''}" data-kbdept="${esc(norm(d))}" style="--kh:${kbHue(d)}"><span class="pm-dot"></span>${esc(d)}<i>${items.filter(i => norm(i.s.name) === norm(d) && i.st !== 'done').length}</i></button>`).join('')}</div>`;
+  const deptChips = `<div class="kb-depts pm-depts" role="group" aria-label="Отдел"><button type="button" class="kb-dbtn${!ui.kbDept ? ' on' : ''}" data-kbdept="" aria-pressed="${!ui.kbDept}"><span class="dept-tile kb-all" aria-hidden="true">${DEPT_SVG('<rect x="4" y="4" width="6" height="6" rx="1.5"/><rect x="14" y="4" width="6" height="6" rx="1.5"/><rect x="4" y="14" width="6" height="6" rx="1.5"/><rect x="14" y="14" width="6" height="6" rx="1.5"/>')}</span><b>Все отделы</b><small>${items.filter(i => i.st !== 'done').length} в работе</small></button>${depts.map(d => `<button type="button" class="kb-dbtn${ui.kbDept === norm(d) ? ' on' : ''}" data-kbdept="${esc(norm(d))}" aria-pressed="${ui.kbDept === norm(d)}" style="--kh:${kbHue(d)}">${deptIco(d)}<b>${esc(d)}</b><small>${items.filter(i => norm(i.s.name) === norm(d) && i.st !== 'done').length} в работе</small></button>`).join('')}
+    <button type="button" class="kb-fbtn${nF ? ' act' : ''}" data-pmfilter aria-label="Фильтры"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16l-6 7.5V19l-4 1.5v-8z"/></svg>${nF ? `<span>${nF}</span>` : ''}</button></div>`;
   // канбан: колонки листаются пальцем вбок, вкладки сверху — где вы сейчас
   const sortDue = (a, b) => { const da = pmDue(a), dbb = pmDue(b); return (da ? 0 : 1) - (dbb ? 0 : 1) || da.localeCompare(dbb) || (PRI_W[taskFor(a.p.id, a.s.id, a.x.id)?.priority] ?? 2) - (PRI_W[taskFor(b.p.id, b.s.id, b.x.id)?.priority] ?? 2); };
   const grpOf = i => { const d = pmDue(i); return !d ? 'Без срока' : d < t0 ? 'Просрочено' : d === t0 ? 'Сегодня' : d <= wk ? 'На этой неделе' : 'Позже'; };
@@ -5973,15 +5977,12 @@ function pmProduction(){
     const LIM = 60; const vis = k === 'done' && !ui.pmAllDone ? list.slice(0, LIM) : list;
     let last = null;
     const cards = vis.map(i => { const g = k === 'done' ? '' : grpOf(i); const h = g && g !== last ? `<h3 class="pm-gh${g === 'Просрочено' ? ' late' : ''}">${g}</h3>` : ''; last = g; return h + pmCard(i, allOn); }).join('');
-    const empty = `<div class="pm-empty"><b>${k === 'done' ? 'Пока ничего не сделано' : k === 'doing' ? 'Сейчас ничего не в работе' : 'Задач нет'}</b><p>${k === 'todo' ? 'Добавьте задачу кнопкой ниже.' : k === 'doing' ? 'Нажмите кружок у задачи в «Сделать» — она переедет сюда.' : 'Нажмите кружок у задачи в работе — она станет готовой.'}</p></div>`;
     const lbl = KB_COLS.find(c => c[0] === k)[1];
-    return `<section class="pm-kcol k-${k}" data-pmcol="${k}" aria-label="${esc(lbl)}">
-      <header class="pm-kh"><span class="pm-kd"></span><b>${esc(lbl)}</b><i>${list.length}</i></header>
-      <div class="pm-list">${vis.length ? cards : empty}
-      ${vis.length < list.length ? `<button type="button" class="pm-showall" data-pmalldone>Показать все (${list.length})</button>` : ''}
-      ${k === 'todo' && canAdd ? `<button type="button" class="pm-kadd" data-pmadd>${pmSvg(PM_I.plus)}Добавить задачу</button>` : ''}</div></section>`;
+    return `<section class="pf-col kb-col kb-${k} pm-kcol" data-pmcol="${k}" aria-label="${esc(lbl)}"><header><div><b>${esc(lbl)}</b><span class="kb-n">${list.length}</span></div></header>
+      <div class="pf-cards">${k === 'todo' && canAdd ? `<button type="button" class="ghost pm-kadd" data-pmadd>+ Добавить задачу</button>` : ''}${cards || '<p class="hint kb-empty">Пока пусто</p>'}
+      ${vis.length < list.length ? `<button type="button" class="ghost ct-more" data-pmalldone>Показать все (${list.length})</button>` : ''}</div></section>`;
   };
-  const body = `<div class="pm-kb" id="pmKb">${canIn ? `<section class="pm-kcol k-in" data-pmcol="in" aria-label="Входящие"><header class="pm-kh"><span class="pm-kd"></span><b>Входящие</b>${inN ? `<i>${inN}</i>` : ''}</header><div class="pm-inbox">${inboxColHtml(boards.filter(p => canEditProject(p)))}</div></section>` : ''}${KB_COLS.map(([k]) => colHtml(k)).join('')}</div>`;
+  const body = `<div class="pm-kb" id="pmKb">${canIn ? `<div class="pm-kcol pm-inbox" data-pmcol="in">${inboxColHtml(boards.filter(p => canEditProject(p)))}</div>` : ''}${KB_COLS.map(([k]) => colHtml(k)).join('')}</div>`;
   app.innerHTML = `<div class="pm">${dirChips}${seg}${deptChips}${body}</div>`;
   pmKbWire(st);
 }
@@ -5999,23 +6000,18 @@ function pmKbWire(st){
   }, 90); }, { passive:true });
 }
 function pmKbMark(k){
-  if (k === ui.pmSt && document.querySelector(`.pm-seg [data-pmst="${k}"][aria-selected="true"]`)) return; ui.pmSt = k;
-  document.querySelectorAll('.pm-seg [data-pmst]').forEach(b => b.setAttribute('aria-selected', b.dataset.pmst === k));
+  if (k === ui.pmSt && document.querySelector(`.pm-seg [data-pmst="${k}"][aria-pressed="true"]`)) return; ui.pmSt = k;
+  document.querySelectorAll('.pm-seg [data-pmst]').forEach(b => b.setAttribute('aria-pressed', b.dataset.pmst === k));
   const fab = document.getElementById('pmFab'); if (fab) fab.hidden = k === 'in';
 }
-function pmCard({ p, s, x, st }, showBoard){
-  const t = taskFor(p.id, s.id, x.id); const pr = t ? taskProgress(t) : null; const due = t?.due_date || x.due_date || ''; const t0 = today();
-  const key = `${p.id}|${s.id}|${x.id}`; const mv = canMoveKb(p); const late = due && due < t0 && st !== 'done';
-  const next = st === 'todo' ? 'doing' : 'done';
-  return `<article class="pm-card st-${st}${late ? ' late' : ''}">
-    ${mv ? (st === 'done' ? `<button type="button" class="pm-ck done" data-pmundo="${key}" aria-label="Вернуть «${esc(x.name)}» в работу">${pmSvg(PM_I.check)}</button>`
-      : `<button type="button" class="pm-ck ${st}" data-kbnext="${key}|${next}" aria-label="${st === 'todo' ? 'Взять в работу' : 'Готово'}: ${esc(x.name)}">${st === 'doing' ? pmSvg(PM_I.check) : ''}</button>`) : '<span class="pm-ck ro"></span>'}
-    <button type="button" class="pm-cb" data-tgsub="${key}">
-      <span class="pm-tags"><span class="pm-dept" style="--kh:${kbHue(s.name)}">${esc(s.name)}</span>${isLifeP(p) ? '' : `<span class="pm-type t-${kbTT(x)}">${kbTT(x) === 'strat' ? 'Стратегическая' : 'Операционная'}</span>`}${showBoard ? `<span class="pm-board">${esc(p.name)}</span>` : ''}</span>
-      <b>${priIco(t?.priority)}${esc(x.name)}</b>
-      <small>${due ? `<span class="pm-due${late ? ' late' : due === t0 ? ' today' : ''}">${t?.start_date ? rangeTxt(t.start_date, due) : (late ? 'просрочено · ' : due === t0 ? 'сегодня · ' : '') + fmt(due)}</span>` : st !== 'done' ? '<span class="pm-due none">без срока</span>' : ''}<span class="pm-who">${whoChip(x.cycle ? contentWho(p, s, x, t) : whoId(p, s, t))}</span></small>
-      ${pr && pr.total && st !== 'done' ? `<span class="pm-prog"><i style="width:${pr.pct}%"></i></span><small class="pm-pn">${pr.n} из ${pr.total}</small>` : ''}
-    </button></article>`;
+function pmCard({ p, s, x, st }, all){
+  const t = taskFor(p.id, s.id, x.id); const pr = t ? taskProgress(t) : null; const due = t?.due_date || x.due_date || ''; const done = st === 'done'; const t0 = today();
+  const can = canEditProject(p) && !GUEST; const mv = canMoveKb(p); const key = `${p.id}|${s.id}|${x.id}`;
+  return `<button class="pf-card kb-card${done ? ' done' : ''}" data-tgsub="${key}" aria-label="${esc(s.name)}: ${esc(x.name)}">
+      <span class="kb-tags"><span class="kb-dept" style="--kh:${kbHue(s.name)}">${deptIco(s.name)}${esc(s.name)}</span>${isLifeP(p) ? '' : `<span class="kb-type t-${kbTT(x)}"${can ? ` data-kbtt="${key}" role="button" tabindex="0"` : ''}>${kbTT(x) === 'strat' ? 'Стратегическая' : 'Операционная'}</span>`}${all ? `<span class="ab-ip"><i style="--bc:${tgColor(p)}"></i>${esc(p.name)}</span>` : ''}</span>
+      <b>${priIco(t?.priority)}${x.cycle ? `<span class="ct-ico${x.extra ? ' x' : ''}${isStories(x) ? ' st' : ''}">${ctIco(x)}</span>` : ''}${esc(x.name)}</b>
+      <small>${whoChip(x.cycle ? contentWho(p, s, x, t) : whoId(p, s, t))}${due ? ` · <span class="pf-due${due < t0 && !done ? ' late' : ''}">${t?.start_date ? rangeTxt(t.start_date, due) : 'срок ' + fmt(due)}</span>` : !done ? ' · <span class="pf-due nodue">без срока</span>' : ''}</small>
+      ${pr && pr.total && !done ? `${progTiles(pr)}<small class="pg-n">${pr.n} из ${pr.total}</small>` : ''}${mv && !done ? `<span class="kb-next" role="button" tabindex="0" data-kbnext="${key}|${st === 'todo' ? 'doing' : 'done'}">${st === 'todo' ? 'В работу →' : 'Готово ✓'}</span>` : ''}</button>`;
 }
 // лист снизу (общий для «Ещё», фильтров, новой задачи)
 function pmSheet(title, inner, cls = ''){
@@ -6029,7 +6025,7 @@ function pmMore(spacesFirst){
   pmSheet('', `${spacesFirst ? spacesHtml + viewsHtml : viewsHtml + spacesHtml}<div class="pm-foot">${sideFoot()}</div>`, 'pm-more');
 }
 function pmFilter(){
-  const row = (label, key, opts) => `<div class="pm-sgrp"><small>${label}</small><div class="pm-chips wrap">${opts.map(([v, l]) => `<button type="button" class="pm-chip${(ui[key] || '') === v ? ' on' : ''}" data-pmf="${key}|${v}">${l}</button>`).join('')}</div></div>`;
+  const row = (label, key, opts) => `<div class="pm-sgrp"><small>${label}</small><div class="kb-frow">${opts.map(([v, l]) => `<button type="button" class="kb-chip${(ui[key] || '') === v ? ' on' : ''}" data-pmf="${key}|${v}" aria-pressed="${(ui[key] || '') === v}">${l}</button>`).join('')}</div></div>`;
   pmSheet('Фильтры', (pmBoards().every(isLifeP) ? '' : row('Тип задачи', 'kbType', [['', 'Все'], ['strat', 'Стратегические'], ['oper', 'Операционные']]))
     + row('Сроки', 'kbDue', [['', 'Все сроки'], ['late', 'Просрочено'], ['today', 'На сегодня'], ['week', 'На неделю'], ['none', 'Без срока']])
     + `<div class="pm-acts"><button type="button" class="ghost" data-pmfreset>Сбросить</button><button type="button" class="primary" data-close>Показать</button></div>`);
