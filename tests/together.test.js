@@ -68,7 +68,7 @@ function openApp(backend, userId, url = 'https://kz.test/', extra, keepStorage) 
   E(`SHOW_TODAY = false; INFO_HIDDEN.push('today'); ui.view = 'production'; render();`);
 
   assert.ok($('.tg-tl') && D.querySelectorAll('.tg-tl .tl-dlane').length >= 2 && D.querySelectorAll('.tg-tl .tgp-b').length === D.querySelectorAll('.tg-task').length && D.querySelectorAll('.tg-legend span').length === 2); ok('«Все» → таймлайн: строки — отделы обеих площадок, у задачи — метка площадки, сверху легенда');
-  assert.equal(D.querySelectorAll('.tg-task').length, 3); assert.ok(![...D.querySelectorAll('.tg-task')].some(b => /Рилс|Анонс/.test(b.textContent))); ok('задачи обоих инфоповодов на таймлайне, без «Контента»');
+  assert.equal(D.querySelectorAll('.tg-task').length, 5); assert.ok([...D.querySelectorAll('.tg-task')].some(b => /Анонс/.test(b.textContent))); ok('задачи обоих инфоповодов на таймлайне, вместе с отделом «Контент»');
   assert.ok(!$('.tg-cross') && !$('.tg-cnt') && !/Пересечени/.test($('.tg').textContent)); ok('без строки «Пересечения» — просто общий таймлайн');
   assert.ok($('[data-ipall]').classList.contains('on') && !$('[data-tgp]') && !$('.ab-board')); ok('«Все» → «Таймлайн»: общий таймлайн без лишнего выбора');
   // клик по задаче другого инфоповода — её карточка
@@ -193,6 +193,9 @@ function openApp(backend, userId, url = 'https://kz.test/', extra, keepStorage) 
     const sd = E(`moveTaskTo('${loc()[1]}', 'someday')?.name`); assert.equal(sd, 'Когда-нибудь'); ok('задача → «Когда-нибудь»');
     const tg = E(`moveTargets(projById(infoBoards().find(p => p.w12backlog).id)).find(m => /AntiSyllabus/.test(m.label))?.k`); assert.ok(tg);
     E(`moveTaskTo('${loc()[1]}', '${tg}')`); assert.ok(/AntiSyllabus/.test(loc()[0])); ok('из «Когда-нибудь» — в актуальную доску направления'); }
+  { // отдел «Контент» — обычный отдел: вписанная туда задача видна на канбане
+    E(`(() => { const p = infoBoards().find(p => /AntiSyllabus · Неделя 1/.test(p.name)); const s = p.stages.find(s => /Контент/.test(s.name)); (s.subs = s.subs || []).push({ id:'ct1', name:'Сценарий ролика', done:false }); window.__ctp = p; })()`);
+    assert.ok(E(`kbDeptStages(__ctp).some(s => /Контент/.test(s.name)) && kbItems([__ctp]).some(i => i.x.id === 'ct1')`)); ok('«Контент» на канбане: задача отдела «Контент» не пропадает'); }
   { // площадка «Жизнь»: свои отделы, без типа задачи; задачи добавляются
     E(`window.__life = createInfoBoard('Здоровье и семья', today(), true); ui.view = 'production'; ui.infoAll = false; ui.prodProject = __life.id; ui.infoMode = 'board'; ui.kbDept = ''; render()`); await wait(40);
     assert.ok(E('__life.life') && E(`__life.stages.filter(s => !isMaint(s)).map(s => s.name).join()`) === E('LIFE_DEPTS.join()')); ok('жизнь: свои отделы — здоровье, семья, дом, финансы, отдых, развитие');

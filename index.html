@@ -5647,7 +5647,7 @@ const inboxAll = () => (db.prefs?.inbox || []);
 // Вставили выжимку созвона/планёрки → «Найти задачи»: Claude выделяет реальные задачи (отдел, тип, срок, кто) → карточки входящих.
 // отделы доски, которые реально есть в этом пространстве: с задачами или созданные здесь вручную (s.custom).
 // Отделы из шаблона без единой задачи («Американский рынок», «Эфиры»…) не показываем — они пришли не из этого пространства
-const kbDeptStages = p => { const all = p.stages.filter(s => !isMaint(s) && !isCtStage(p, s)); const live = all.filter(s => s.custom || (s.subs || []).some(x => !x.cycle)); return live.length ? live : all; };
+const kbDeptStages = p => { const all = p.stages.filter(s => !isMaint(s)); const live = all.filter(s => s.custom || (s.subs || []).some(x => !x.cycle)); return live.length ? live : all; };
 const inboxDepts = boards => [...new Map(boards.flatMap(p => kbDeptStages(p).map(s => [norm(s.name), s.name]))).values()];
 // ответственный по словам из голосового: имя («Аня», «Анне») или роль/отдел («ассистентам», «монтажёру»)
 const whoStem = v => norm(v).replace(/[^a-zа-яё ]/g, '').split(' ').filter(Boolean).map(w => w.slice(0, Math.max(3, w.length - 2)));
@@ -5740,7 +5740,7 @@ document.addEventListener('click', e => {
   const d = e.target.closest?.('[data-indel]'); if (d){ db.prefs.inbox = inboxAll().filter(x => x.id !== d.dataset.indel); commit(); }
 });
 document.addEventListener('change', e => { const b = e.target.closest?.('[data-inb]'); if (!b) return; const p = projById(b.value); const sel = b.form.querySelector('[data-ind]');
-  if (p && sel) sel.innerHTML = p.stages.filter(s => !isMaint(s) && !isCtStage(p, s)).map(s => `<option value="${s.id}">${esc(s.name)}</option>`).join(''); ui.inBoard = b.value; });
+  if (p && sel) sel.innerHTML = p.stages.filter(s => !isMaint(s)).map(s => `<option value="${s.id}">${esc(s.name)}</option>`).join(''); ui.inBoard = b.value; });
 // «Утвердить все» — каждая входящая задача уходит в «К выполнению» с тем отделом, типом и сроком, что стоят в её карточке
 function inboxApproveAll(sel){ let n = 0; for (let k = 0; k < 60; k++){ const f = app.querySelector(sel); if (!f) break; f.dispatchEvent(new Event('submit', { bubbles:true, cancelable:true })); n++; } if (n) toast(`Утверждено задач: ${n} — они в «К выполнению»`); }
 // галочки на карточках «Входящих»: по умолчанию стоят у всех; сняли — задача не утверждается («Утвердить выбранные»)
@@ -5834,7 +5834,7 @@ function tgApply(x){
       f.s.subs = f.s.subs.filter(y => y !== f.x); db.tasks = (db.tasks || []).filter(k => !(k.project_id === f.p.id && k.stage_id === f.s.id && k.substage_id === f.x.id));
       addLog(f.p, `Из Telegram: задача «${f.x.name}» удалена`); n++; last = f.p; });
     tasks.filter(t => t.op === 'upd').forEach(t => { let f = loc(t.sid); if (!f) return; let { p, s, x } = f;
-      if (t.dept && norm(t.dept) !== norm(s.name) && !/контент/i.test(t.dept)){ let ts = kbDeptStages(p).find(z => norm(z.name) === norm(t.dept)) || p.stages.find(z => !isMaint(z) && !isCtStage(p, z) && norm(z.name) === norm(t.dept));
+      if (t.dept && norm(t.dept) !== norm(s.name)){ let ts = kbDeptStages(p).find(z => norm(z.name) === norm(t.dept)) || p.stages.find(z => !isMaint(z) && norm(z.name) === norm(t.dept));
         if (!ts){ ts = addStage(p); ts.name = String(t.dept).slice(0, 40); ts.custom = true; }
         s.subs = s.subs.filter(y => y !== x); (ts.subs = ts.subs || []).push(x); (db.tasks || []).filter(k => k.project_id === p.id && k.stage_id === s.id && k.substage_id === x.id).forEach(k => { k.stage_id = ts.id; }); s = ts; }
       const to = t.board && t.board !== p.id && infoBoards().find(b => b.id === t.board);
@@ -5846,8 +5846,7 @@ function tgApply(x){
       if (tk){ tk.title = x.name; tk.assignee_id = wid || null; tk.due_date = t.due || ''; if (rem) tk.remind = rem; else delete tk.remind; }
       addLog(p, `Из Telegram: задача «${x.name}» изменена`); n++; last = p; });
     tasks.filter(t => !t.op || t.op === 'add').forEach(t => { const tb = t.board && infoBoards().find(b => b.id === t.board); const p = tb || def; const have = hv(p); if (have.has(norm(t.title))) return; have.add(norm(t.title));
-      if (/контент/i.test(t.dept || '')) t = { ...t, dept:'SMM' };   // отдел «Контент» на канбане не виден (это раздел видео)
-      let s = kbDeptStages(p).find(z => norm(z.name) === norm(t.dept || '')) || p.stages.find(z => !isMaint(z) && !isCtStage(p, z) && norm(z.name) === norm(t.dept || ''));
+      let s = kbDeptStages(p).find(z => norm(z.name) === norm(t.dept || '')) || p.stages.find(z => !isMaint(z) && norm(z.name) === norm(t.dept || ''));
       if (!s && t.dept){ s = addStage(p); s.name = String(t.dept).slice(0, 40); s.custom = true; }
       if (!s) s = kbDeptStages(p)[0]; if (!s) return;
       const nx = { id:uid(), name:String(t.title).slice(0, 200), done:false, at:new Date().toISOString(), src:'tg', ...(t.sid ? { tgid:String(t.sid) } : {}) }; if (t.type === 'strat') nx.ttype = 'strat'; if (t.due) nx.due_date = t.due;
@@ -6075,7 +6074,7 @@ document.addEventListener('wheel', e => { if (!(e.ctrlKey || e.metaKey)) return;
 function timelineHtml(p){
   // рилсы и отдел «Контент» в таймлайн не попадают — они в разделе «Контент»
   const st = flowState(p); // строки — только отделы, у которых есть задачи со сроком; пустые и «Ведение» не показываем
-  const list = [...st.values()].filter(v => !isCtStage(p, v.s) && !isMaint(v.s)).map(v => ({ ...v, items:v.items.filter(i => !i.x.cycle) })).filter(v => v.items.some(i => i.due)); const t0 = today();
+  const list = [...st.values()].filter(v => !isMaint(v.s)).map(v => ({ ...v, items:v.items.filter(i => !i.x.cycle) })).filter(v => v.items.some(i => i.due)); const t0 = today();
   if (!list.length) return `<p class="hint tl-empty">На таймлайне пока пусто — у задач нет сроков. Поставьте срок в карточке задачи, и отдел появится здесь.</p>`;
   const dated = list.flatMap(v => v.items.filter(i => i.due).map(i => i.due));
   const starts = list.flatMap(v => v.items.filter(i => i.start).map(i => i.start));
@@ -6273,7 +6272,7 @@ document.addEventListener('click', e => { const g = e.target.closest?.('[data-vi
 // перенос задачи доски (подэтапа) на другую доску: в отдел с тем же названием (нет — создаётся), карточка задачи едет следом
 function w12MoveSub(p, s, x, to){
   if (!to || to === p) return;
-  let ts = to.stages.find(y => !isMaint(y) && !isCtStage(to, y) && norm(y.name) === norm(s.name));
+  let ts = to.stages.find(y => !isMaint(y) && norm(y.name) === norm(s.name));
   if (!ts){ ts = addStage(to); ts.name = s.name; }
   s.subs = (s.subs || []).filter(y => y !== x); delete x.w12; (ts.subs = ts.subs || []).push(x);
   if (to.subDel?.includes(x.id)) to.subDel = to.subDel.filter(id => id !== x.id);
@@ -6379,7 +6378,7 @@ function togetherHtml(everything){
   if (!everything) ui.tgSel = sel;
   const boards = sel.map(id => all.find(p => p.id === id)).filter(Boolean);
   // строки — отделы (одинаковые у площадок объединены, как на канбане «Все»); у задачи — точка цвета площадки. Без рилсов и «Контента»
-  const per = [...boards.flatMap(p => [...flowState(p).values()].filter(v => !isCtStage(p, v.s) && !isMaint(v.s)).flatMap(v => v.items.filter(i => !i.x.cycle).map(i => ({ ...i, s:v.s, p })))).reduce((m, i) => { const k = norm(i.s.name); if (!m.has(k)) m.set(k, { name:i.s.name, items:[] }); m.get(k).items.push(i); return m; }, new Map()).values()];
+  const per = [...boards.flatMap(p => [...flowState(p).values()].filter(v => !isMaint(v.s)).flatMap(v => v.items.filter(i => !i.x.cycle).map(i => ({ ...i, s:v.s, p })))).reduce((m, i) => { const k = norm(i.s.name); if (!m.has(k)) m.set(k, { name:i.s.name, items:[] }); m.get(k).items.push(i); return m; }, new Map()).values()];
   const dated = per.flatMap(b => b.items.filter(i => i.due).map(i => i.due)), starts = per.flatMap(b => b.items.filter(i => i.start).map(i => i.start));
   const kds = boards.flatMap(p => kdList(p).map(k => ({ ...k, p })));
   const fins = boards.filter(p => p.deadline && (p.goalName || p.goalSet)).map(p => p.deadline);
@@ -6489,7 +6488,7 @@ function flowNode(p, v){
 function allBoardsHtml(){
   const boards = infoBoards().filter(p => p.state !== 'completed'); const t0 = today();
   const cols = new Map();
-  boards.forEach(p => p.stages.filter(s => !isMaint(s) && !isCtStage(p, s)).forEach(s => { const k = norm(s.name);
+  boards.forEach(p => p.stages.filter(s => !isMaint(s)).forEach(s => { const k = norm(s.name);
     if (!cols.has(k)) cols.set(k, { name:s.name, items:[] });
     sortCards(p, s, boardSubs(p, s)).forEach(x => cols.get(k).items.push({ p, s, x })); }));
   const card = ({ p, s, x }) => { const t = taskFor(p.id, s.id, x.id); const pr = t ? taskProgress(t) : null; const done = subDone(p, s, x); const due = t?.due_date || x.due_date || '';
@@ -6553,7 +6552,7 @@ const kbTT = x => x?.ttype === 'strat' ? 'strat' : 'oper';   // тип по ум
 const kbStatus = (p, s, x) => subDone(p, s, x) ? 'done' : x.kst === 'doing' || (x.cycle && x.vst && vidCols()[0]?.id !== x.vst) ? 'doing' : 'todo';
 const kbHue = name => { let h = 0; for (const ch of norm(name)) h = (h * 31 + ch.charCodeAt(0)) % 360; return h; };
 function kbItems(boards){
-  return boards.flatMap(p => p.stages.filter(s => !isMaint(s) && !isCtStage(p, s)).flatMap(s => sortCards(p, s, boardSubs(p, s)).filter(x => !x.cycle).map(x => ({ p, s, x, st:kbStatus(p, s, x) }))));   // отдел «Контент» и рилсы на канбан не попадают (по просьбе) — они в виде «По отделам»
+  return boards.flatMap(p => p.stages.filter(s => !isMaint(s)).flatMap(s => sortCards(p, s, boardSubs(p, s)).filter(x => !x.cycle).map(x => ({ p, s, x, st:kbStatus(p, s, x) }))));   // рилсы-циклы на канбан не попадают; отдел «Контент» — обычный отдел
 }
 function kanbanHtml(boards, all = false){
   const t0 = today(); const items = kbItems(boards);
