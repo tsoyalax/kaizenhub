@@ -192,7 +192,7 @@ let n = 0; const ok = m => { n++; console.log('PASS ' + m); };
   }
   // инфоповоды: новый — своя доска с теми же колонками и связями, «Контент» — у выбранного
   E(`infoBoard().name = 'Контент Игоря'; ui.view = 'production'; ui.ipNew = true; render()`);
-  D.getElementById('ipName').value = 'Челлендж Эма'; D.getElementById('ipNew').dispatchEvent(new w.Event('submit', { bubbles:true, cancelable:true })); await wait(30);
+  E(`createInfoBoard('Челлендж Эма', today())`); await wait(30);
   assert.deepEqual(E('infoBoards().map(p => p.name)').sort(), ['Контент Игоря', 'Челлендж Эма']); ok('инфоповод добавлен второй доской');
   assert.equal(E('infoBoard().name'), 'Челлендж Эма'); ok('открыт новый инфоповод');
   assert.deepEqual(E(`infoBoard().stages.map(s => s.name)`), E(`infoBoards().find(p => p.name === 'Контент Игоря').stages.filter(s => !isMaint(s)).map(s => s.name)`)); ok('колонки — как у текущего инфоповода');

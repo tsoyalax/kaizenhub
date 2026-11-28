@@ -183,6 +183,10 @@ function openApp(backend, userId, url = 'https://kz.test/', extra, keepStorage) 
     assert.ok([...D.querySelectorAll('.kb-dbtn b')].some(b => b.textContent === 'Ассистенты')); ok('отделы: «+ Отдел» создаёт отдел, он сразу виден плиткой');
     assert.ok(!E(`kbDeptStages(ig).some(s => !s.custom && !(s.subs || []).some(x => !x.cycle))`)); ok('отделы: пустые отделы из шаблона в выбор не попадают');
     assert.ok(!E(`itHere({ id:'z', space:'sOther123' })`) && E(`itHere({ id:'z', space:itSpace() })`)); ok('внутренние задачи: из другого пространства не подтягиваются'); }
+  { // «+ Направление»: в рабочем пространстве создаёт направление 12 недель и сразу доску недели 1
+    E(`ui.view = 'production'; ui.ipNew = true; render()`); await wait(20);
+    D.getElementById('ipName').value = 'AntiSyllabus'; D.getElementById('ipNew').dispatchEvent(new w.Event('submit', { bubbles:true, cancelable:true })); await wait(40);
+    const dw = E(`w12Dirs().find(w => w12Name(w) === 'AntiSyllabus')?.weeks[0].board`); assert.ok(dw && E(`ui.prodProject`) === dw && [...D.querySelectorAll('.ip-dir b')].some(b => b.textContent === 'AntiSyllabus')); ok('«+ Направление» — направление с доской недели 1, кнопкой в ряду «Направления»'); }
   { // площадка «Жизнь»: свои отделы, без типа задачи; задачи добавляются
     E(`window.__life = createInfoBoard('Здоровье и семья', today(), true); ui.view = 'production'; ui.infoAll = false; ui.prodProject = __life.id; ui.infoMode = 'board'; ui.kbDept = ''; render()`); await wait(40);
     assert.ok(E('__life.life') && E(`__life.stages.filter(s => !isMaint(s)).map(s => s.name).join()`) === E('LIFE_DEPTS.join()')); ok('жизнь: свои отделы — здоровье, семья, дом, финансы, отдых, развитие');

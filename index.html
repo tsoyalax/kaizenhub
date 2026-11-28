@@ -2622,9 +2622,8 @@ button.w12-banner{width:100%;text-align:left;font:inherit;color:inherit;cursor:p
 .ip-cat{margin-right:8px}.ip-cat button{display:inline-flex;align-items:center;gap:6px}
 .ip-wk{font-size:11px;opacity:.6;margin-left:2px}
 body.pro .sp-kind.sp-purpose{display:flex}.sp-purpose{display:flex;flex-direction:column;gap:6px}
-.sp-swipe{position:fixed;inset:0;z-index:2000;display:grid;place-items:center;background:color-mix(in srgb,var(--c) 22%,var(--bg,#0A0A0C));opacity:0;transition:opacity .22s,transform .28s cubic-bezier(.2,.8,.2,1);pointer-events:none}
-.sp-swipe.fwd{transform:translateX(60px)}.sp-swipe.back{transform:translateX(-60px)}.sp-swipe.in{opacity:1;transform:none}.sp-swipe.out.fwd{opacity:0;transform:translateX(-60px)}.sp-swipe.out.back{opacity:0;transform:translateX(60px)}
-.sp-swipe div{display:flex;flex-direction:column;align-items:center;gap:12px}.sp-swipe .side-sp-ico{width:64px;height:64px;border-radius:18px;background:var(--c);display:grid;place-items:center;color:#fff}.sp-swipe .side-sp-ico svg{width:32px;height:32px}.sp-swipe b{font-size:22px}
+.sp-peek{position:fixed;top:50%;z-index:2000;transform:translateY(-50%);display:flex;align-items:center;gap:10px;padding:10px 14px 10px 10px;border-radius:14px;background:var(--surface-2,#1A1A1E);border:1px solid var(--line-strong);box-shadow:0 12px 32px rgba(0,0,0,.35);pointer-events:none;opacity:0}
+.sp-peek .side-sp-ico{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;color:#fff}.sp-peek .side-sp-ico svg{width:18px;height:18px}.sp-peek b{font-size:14px}
 /* полировка канбана: воздух в карточках, лёгкие «Входящие», ровные края и селекторы */
 .kb-board .kb-card{padding:13px 14px 12px;gap:8px;border-radius:12px}
 .kb-board .kb-card>b{font-size:14px;line-height:1.35;font-weight:600}
@@ -2885,11 +2884,11 @@ const catBoards = () => infoBoards();   // «Работа» и «Жизнь» �
 function infoTabsHtml(){
   const all = catBoards(); const cur = infoBoard(); const t0 = today(); const hasLife = infoBoards().some(isLifeP);
   const seg = `<span class="ip-cat kind-seg" role="group" aria-label="Работа или жизнь"><button type="button" data-ipcat="work" aria-pressed="${ipCat() === 'work'}">${IP_KIND_SVG('work')}Работа</button><button type="button" data-ipcat="life" aria-pressed="${ipCat() === 'life'}">${IP_KIND_SVG('life')}Жизнь</button></span>`;
-  return `<div class="ip-row" role="tablist" aria-label="Площадки"><span class="ip-l">Площадки</span>
+  return `<div class="ip-row" role="tablist" aria-label="Направления"><span class="ip-l">Направления</span>
     ${all.length > 1 && ui.view === 'production' ? `<button class="ip-chip ip-all${infoAllOn() ? ' on' : ''}" role="tab" aria-selected="${infoAllOn()}" data-ipall><b>Все</b></button>` : ''}
     ${ipDirChips(all, cur)}${all.filter(p => !w12OfBoard(p.id)).map(p => { const on = p === cur && !infoAllOn(); return `<button class="ip-chip${on ? ' on' : ''}${isLifeP(p) ? ' life' : ''}" role="tab" aria-selected="${on}" data-ipsel="${p.id}" title="${isLifeP(p) ? 'Жизнь' : 'Работа'}">${boardIco(p)}<b>${esc(p.name)}</b></button>`; }).join('')}
-    ${ui.ipNew ? `<form class="ip-new" id="ipNew"><input type="hidden" id="ipKind" value="${db.prefs?.life ? 'life' : 'work'}"><input id="ipName" placeholder="Например, Челлендж Эма или Здоровье" aria-label="Название площадки" required><input type="date" id="ipStart" value="${addDays(plannedEnd(cur) || t0, 1) > t0 ? addDays(plannedEnd(cur) || t0, 1) : t0}" aria-label="Старт"><button class="primary">Добавить</button><button type="button" class="ghost" data-ipcancel>Отмена</button></form>`
-      : `<button class="icon-btn ip-add" data-ipnew title="Новая площадка" aria-label="Новая площадка">+</button>`}
+    ${ui.ipNew ? `<form class="ip-new" id="ipNew"><input type="hidden" id="ipKind" value="${db.prefs?.life ? 'life' : 'work'}"><input id="ipName" placeholder="${db.prefs?.life ? 'Например, Здоровье' : 'Например, AntiSyllabus'}" aria-label="Название направления" required><input type="date" id="ipStart" value="${addDays(plannedEnd(cur) || t0, 1) > t0 ? addDays(plannedEnd(cur) || t0, 1) : t0}" aria-label="Старт"><button class="primary">Добавить</button><button type="button" class="ghost" data-ipcancel>Отмена</button></form>`
+      : `<button class="icon-btn ip-add" data-ipnew title="Новое направление" aria-label="Новое направление">+</button>`}
     </div>`;
 }
 const lifeStages = start => { let cur = start; return LIFE_DEPTS.map((nm, i) => ({ id:uid(), position:i, name:nm, days:7, approval:false, gate:false, assignee_id:null, subs:[], status:'not_started', planned_start:cur, due_date:(cur = addDays(cur, 7)), started_at:null, completed_at:null, custom:true })); };
@@ -2912,8 +2911,8 @@ function createInfoBoard(name, start, life = !!db?.prefs?.life){
     const byName = n => p.stages.find(x => x.name === n)?.id; const nameOf = id => src.stages.find(x => x.id === id)?.name;
     p.flow = Object.fromEntries(Object.entries(src.flow).map(([k, v]) => [byName(nameOf(k)), v.map(id => byName(nameOf(id))).filter(Boolean)]).filter(([k]) => k));
   }
-  addLog(p, `Площадка «${name}» создана`); db.projects.push(p); copyCards(p); ui.prodProject = p.id; ui.ctCycle = null; ui.ipNew = false; commit();
-  toast(`Площадка «${name}» добавлена`); return p;
+  addLog(p, `Доска «${name}» создана`); db.projects.push(p); copyCards(p); ui.prodProject = p.id; ui.ctCycle = null; ui.ipNew = false; commit();
+  toast(`Доска «${name}» создана`); return p;
 }
 document.addEventListener('click', e => {
   const ct = e.target.closest?.('[data-ipcat]'); if (ct){ const c = ct.dataset.ipcat; ui.infoAll = false; ui.ipNew = false; ui.ipCatForce = null; const f = infoBoards().find(p => (c === 'life') === isLifeP(p) && !w12Hidden(p)); if (f) ui.prodProject = f.id; else { ui.ipCatForce = c; ui.ipNew = true; } render(); return; }
@@ -2922,7 +2921,14 @@ document.addEventListener('click', e => {
   if (e.target.closest?.('[data-ipnew]')){ ui.ipNew = true; render(); $('#ipName')?.focus(); return; }
   if (e.target.closest?.('[data-ipcancel]')){ ui.ipNew = false; render(); }
 });
-document.addEventListener('submit', e => { if (e.target.id !== 'ipNew') return; e.preventDefault(); const n = $('#ipName').value.trim(); if (n) createInfoBoard(n, $('#ipStart').value, $('#ipKind')?.value === 'life'); });
+// «+ Направление»: в рабочем пространстве — новое направление «12 недель» со стартом в выбранный день и сразу доской недели 1;
+// в пространстве «Жизнь» — просто доска (12 недель там не нужны)
+document.addEventListener('submit', e => { if (e.target.id !== 'ipNew') return; e.preventDefault(); const n = $('#ipName').value.trim(); if (!n) return;
+  if (db.prefs?.life){ createInfoBoard(n, $('#ipStart').value, true); return; }
+  db.prefs = db.prefs || {}; const main = w12Main(); let w;
+  if (!main.start && !infoBoards().length){ w = main; w.name = n; } else { w = { id:'w' + uid(), name:n.slice(0, 40), start:'', goal:'', weeks:[], metrics:[] }; db.prefs.w12dirs = [...(db.prefs.w12dirs || []), w]; }
+  w.start = $('#ipStart').value || today(); w12Fill(w); const b = w12EnsureBoard(w);
+  ui.ipNew = false; if (b) ui.prodProject = b.id; commit(); render(); toast(`Направление «${n}» создано — доска недели 1 готова`); });
 function contentStage(p = infoBoard()){
   if (!p) return null;
   const tpl = tplById(INFO_TPL_ID); const ts = tpl?.stages.find(x => /контент/i.test(x.name));
@@ -7312,7 +7318,7 @@ document.addEventListener('click', async e => {
 });
 // в инфобизнесе «Дедлайны», «Шаблоны» и «Категории» не нужны (по просьбе) — в настройках только «Пространства» и «AI»
 const SET_INFO_HIDE = ['deadlines', 'categories'];   // «Шаблоны» в инфобизнесе вернули (по просьбе)
-const setTabs = () => [...(isInfo() && !GUEST ? [['boards', 'Площадки']] : []), ['look', 'Оформление'], ['deadlines', 'Дедлайны'], ['templates', 'Шаблоны'], ['categories', 'Категории'], ['spaces', 'Пространства'], ['ai', 'AI']].filter(([k]) => !(isInfo() && SET_INFO_HIDE.includes(k)));
+const setTabs = () => [...(isInfo() && !GUEST ? [['boards', 'Доски и отделы']] : []), ['look', 'Оформление'], ['deadlines', 'Дедлайны'], ['templates', 'Шаблоны'], ['categories', 'Категории'], ['spaces', 'Пространства'], ['ai', 'AI']].filter(([k]) => !(isInfo() && SET_INFO_HIDE.includes(k)));
 const setTabNow = () => { const t = ui.setTab || 'deadlines'; return setTabs().some(([k]) => k === t) ? t : setTabs()[0][0]; };
 const setNav = () => `<div class="set-nav seg-toggle" role="tablist" aria-label="Разделы настроек">${setTabs().map(([k, l]) => `<button data-settab="${k}" aria-pressed="${setTabNow() === k}">${l}</button>`).join('')}</div>`;
 function renderSettings(){
@@ -8041,44 +8047,43 @@ document.addEventListener('click', e => {
   else { spaces.mainKind = k; cloud.store.doc(`data/users/${cloud.uid}/spaces/main`).set(mainDoc()).catch(() => {}); }
 });
 // свайп между пространствами, как в Arc: двумя пальцами вбок по тачпаду (где страница не листается вбок) или пальцем по шапке/панели на телефоне.
-// Страница едет за пальцами; дотянули — пространство меняется, и новое «въезжает» с той же стороны (флаг kz-swipe-in переживает перезагрузку)
-function spSwipeFx(sp, dir){
-  document.getElementById('spSwipe')?.remove();
-  const el = document.createElement('div'); el.id = 'spSwipe'; el.className = 'sp-swipe' + (dir > 0 ? ' fwd' : ' back');
-  el.style.setProperty('--c', sp.color || 'var(--brand)'); el.innerHTML = `<div><span class="side-sp-ico">${spIco(sp.icon || 'home')}</span><b>${esc(sp.name || 'Пространство')}</b></div>`;
-  document.body.appendChild(el); requestAnimationFrame(() => el.classList.add('in'));
-  try { sessionStorage.setItem('kz-swipe-in', JSON.stringify({ dir, color:sp.color || '', name:sp.name || '', icon:sp.icon || 'home' })); } catch(e) {}
-}
-// после перезагрузки — плавно убираем заставку в сторону свайпа
+// Без заставок: панель и страница едут за пальцами, из-за края выглядывает плашка следующего пространства; дотянули — меняем,
+// после перезагрузки новое пространство доезжает с той же стороны (флаг kz-swipe-in)
 (function(){ let v = null; try { v = JSON.parse(sessionStorage.getItem('kz-swipe-in') || 'null'); sessionStorage.removeItem('kz-swipe-in'); } catch(e) {} if (!v) return;
-  const show = () => { const el = document.createElement('div'); el.id = 'spSwipe'; el.className = 'sp-swipe in'; el.style.setProperty('--c', v.color || 'var(--brand)');
-    el.innerHTML = `<div><span class="side-sp-ico">${typeof spIco === 'function' ? spIco(v.icon) : ''}</span><b>${(v.name || '').replace(/[<&]/g, '')}</b></div>`; document.body.appendChild(el);
-    const app0 = document.getElementById('app'); if (app0){ app0.style.transform = `translateX(${v.dir > 0 ? 60 : -60}px)`; app0.style.opacity = '0'; }
-    setTimeout(() => { el.classList.add('out', v.dir > 0 ? 'fwd' : 'back'); el.classList.remove('in');
-      if (app0){ app0.style.transition = 'transform .32s cubic-bezier(.2,.8,.2,1), opacity .25s'; app0.style.transform = ''; app0.style.opacity = ''; setTimeout(() => { app0.style.transition = ''; }, 400); }
-      setTimeout(() => el.remove(), 400); }, 380); };
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', show); else show(); })();
+  const run = () => { const els = [document.getElementById('app'), document.getElementById('side')].filter(Boolean); const off = v.dir > 0 ? 70 : -70;
+    els.forEach(el => { el.style.transition = 'none'; el.style.transform = `translateX(${off}px)`; el.style.opacity = '.4'; });
+    requestAnimationFrame(() => requestAnimationFrame(() => els.forEach(el => { el.style.transition = 'transform .3s cubic-bezier(.2,.8,.2,1), opacity .25s'; el.style.transform = ''; el.style.opacity = '';
+      setTimeout(() => { el.style.transition = ''; }, 350); }))); };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', run); else run(); })();
 (function(){
-  let acc = 0, last = 0, lock = false, tx = 0, ty = 0, snap = 0;
+  let acc = 0, last = 0, lock = false, tx = 0, ty = 0, snap = 0, peekFor = 0;
   const list = () => (typeof sideSpaces === 'function' ? sideSpaces() : []).filter(x => !String(x.id).startsWith('o:'));
-  const pane = () => document.getElementById('app');
-  const drag = px => { const a = pane(); if (!a) return; a.style.transition = 'none'; a.style.transform = px ? `translateX(${-px}px)` : ''; a.style.opacity = px ? String(Math.max(.35, 1 - Math.abs(px) / 420)) : ''; };
-  const release = () => { const a = pane(); if (!a) return; a.style.transition = 'transform .25s cubic-bezier(.2,.8,.2,1), opacity .2s'; a.style.transform = ''; a.style.opacity = ''; };
-  const go = dir => { const l = list(); if (l.length < 2) return release(); const i = Math.max(0, l.findIndex(x => x.cur)); const nx = l[(i + dir + l.length) % l.length]; if (!nx || nx.cur) return release();
-    lock = true; const a = pane(); if (a){ a.style.transition = 'transform .22s ease-in, opacity .2s'; a.style.transform = `translateX(${dir > 0 ? -120 : 120}px)`; a.style.opacity = '0'; }
-    spSwipeFx(nx, dir); setTimeout(() => switchSpace(nx.id), 240); };
+  const els = () => [document.getElementById('app'), document.getElementById('side')].filter(Boolean);
+  const next = dir => { const l = list(); if (l.length < 2) return null; const i = Math.max(0, l.findIndex(x => x.cur)); const nx = l[(i + dir + l.length) % l.length]; return nx && !nx.cur ? nx : null; };
+  // плашка следующего пространства у края панели (как в Arc)
+  const peek = (dir, px) => { let p = document.getElementById('spPeek'); const nx = dir ? next(dir) : null;
+    if (!nx || !px){ p?.remove(); peekFor = 0; return; }
+    if (!p || peekFor !== dir){ p?.remove(); p = document.createElement('div'); p.id = 'spPeek'; p.className = 'sp-peek'; peekFor = dir;
+      p.innerHTML = `<span class="side-sp-ico" style="background:${nx.color || 'var(--brand)'}">${spIco(nx.icon || 'home')}</span><b>${esc(nx.name || 'Пространство')}</b>`; document.body.appendChild(p); }
+    const k = Math.min(1, Math.abs(px) / 150); p.style.opacity = String(k); p.style[dir > 0 ? 'right' : 'left'] = (12 - 40 * (1 - k)) + 'px'; p.style[dir > 0 ? 'left' : 'right'] = 'auto'; };
+  const drag = px => { els().forEach(el => { el.style.transition = 'none'; el.style.transform = px ? `translateX(${-px}px)` : ''; el.style.opacity = px ? String(Math.max(.55, 1 - Math.abs(px) / 500)) : ''; }); peek(px ? Math.sign(px) : 0, px); };
+  const release = () => { els().forEach(el => { el.style.transition = 'transform .25s cubic-bezier(.2,.8,.2,1), opacity .2s'; el.style.transform = ''; el.style.opacity = ''; }); peek(0, 0); };
+  const go = dir => { const nx = next(dir); if (!nx) return release(); lock = true;
+    els().forEach(el => { el.style.transition = 'transform .2s ease-in, opacity .2s'; el.style.transform = `translateX(${dir > 0 ? -140 : 140}px)`; el.style.opacity = '0'; });
+    try { sessionStorage.setItem('kz-swipe-in', JSON.stringify({ dir })); } catch(e) {}
+    setTimeout(() => switchSpace(nx.id), 200); };
   const off = () => lock || GUEST || ORG || !cloud?.uid || !!document.querySelector('.modal, #npDlg, #spPick');
   const hScroll = el => { for (let e = el; e && e !== document.body; e = e.parentElement){ const cs = getComputedStyle(e); if (/(auto|scroll)/.test(cs.overflowX) && e.scrollWidth > e.clientWidth + 2) return true; } return false; };
   document.addEventListener('wheel', e => {
     if (off() || e.ctrlKey || Math.abs(e.deltaX) < Math.abs(e.deltaY) * 1.5 || hScroll(e.target)) return;
     const now = Date.now(); if (now - last > 300) acc = 0; last = now; acc += e.deltaX;
-    drag(Math.max(-200, Math.min(200, acc * .6))); clearTimeout(snap); snap = setTimeout(() => { if (!lock){ acc = 0; release(); } }, 180);
-    if (Math.abs(acc) > 220){ const d = acc > 0 ? 1 : -1; acc = 0; clearTimeout(snap); go(d); }
+    drag(Math.max(-180, Math.min(180, acc * .6))); clearTimeout(snap); snap = setTimeout(() => { if (!lock){ acc = 0; release(); } }, 160);
+    if (Math.abs(acc) > 230){ const d = acc > 0 ? 1 : -1; acc = 0; clearTimeout(snap); go(d); }
   }, { passive:true });
   document.addEventListener('touchstart', e => { const t = e.touches[0]; tx = t.clientX; ty = t.clientY; }, { passive:true });
-  document.addEventListener('touchmove', e => { if (off() || !e.target.closest?.('.top, #side, .ip-row')) return; const t = e.touches[0]; const dx = t.clientX - tx; if (Math.abs(dx) > 12 && Math.abs(t.clientY - ty) < 40) drag(Math.max(-200, Math.min(200, -dx * .6))); }, { passive:true });
+  document.addEventListener('touchmove', e => { if (off() || !e.target.closest?.('.top, #side, .ip-row')) return; const t = e.touches[0]; const dx = t.clientX - tx; if (Math.abs(dx) > 12 && Math.abs(t.clientY - ty) < 40) drag(Math.max(-180, Math.min(180, -dx * .6))); }, { passive:true });
   document.addEventListener('touchend', e => { if (off() || !e.target.closest?.('.top, #side, .ip-row')) return; const t = e.changedTouches[0]; const dx = t.clientX - tx, dy = t.clientY - ty;
-    if (Math.abs(dx) > 80 && Math.abs(dy) < 50) go(dx < 0 ? 1 : -1); else release(); }, { passive:true });
+    if (Math.abs(dx) > 90 && Math.abs(dy) < 50) go(dx < 0 ? 1 : -1); else release(); }, { passive:true });
 })();
 function switchSpace(id){
   markPicked();
@@ -8101,7 +8106,7 @@ function renderBoardSettings(){
       <input value="${esc(s.name)}" maxlength="60" data-bsren="${p.id}|${s.id}" aria-label="Название отдела">
       <small>${(s.subs || []).length} ${plural((s.subs || []).length, 'задача', 'задачи', 'задач')}</small>
       <span class="bs-act"><button type="button" class="icon-btn" data-bsup="${p.id}|${s.id}" ${i ? '' : 'disabled'} aria-label="Выше">↑</button><button type="button" class="icon-btn" data-bsdown="${p.id}|${s.id}" ${i < list.length - 1 ? '' : 'disabled'} aria-label="Ниже">↓</button><button type="button" class="icon-btn" data-bsdel="${p.id}|${s.id}" ${list.length > 1 ? '' : 'disabled'} aria-label="Удалить отдел">${ICON_X}</button></span></li>`;
-  app.innerHTML = `${setNav()}<div class="panel set-panel"><h2>Площадки</h2><p class="hint">Название площадки и её отделы. Здесь же — добавить или убрать отдел.</p>
+  app.innerHTML = `${setNav()}<div class="panel set-panel"><h2>Доски и отделы</h2><p class="hint">Название площадки и её отделы. Здесь же — добавить или убрать отдел.</p>
     <label class="check sp-lifemode"><input type="checkbox" data-splife ${db.prefs?.life ? 'checked' : ''}> Это пространство для жизни: отделы «Здоровье, Семья, Дом…», без стратегических и операционных задач</label>
     ${boards.map(p => { const ds = p.stages.filter(x => !isMaint(x));
       return `<section class="bs-p"><div class="bs-hd"><input class="bs-name" value="${esc(p.name)}" maxlength="80" data-bsname="${p.id}" aria-label="Название площадки"><select data-bslife="${p.id}" aria-label="Работа или жизнь"><option value="work">Работа</option><option value="life" ${isLifeP(p) ? 'selected' : ''}>Жизнь</option></select><button class="ghost" data-open="${p.id}">Даты и архив</button></div>
