@@ -2702,6 +2702,32 @@ h1,h2,h3,.pf-h,.fn-head-row b{letter-spacing:-.015em}
 ::selection{background:color-mix(in srgb,var(--arc-t) 35%,transparent)}
 /* тонкий скролл */
 *{scrollbar-width:thin;scrollbar-color:color-mix(in srgb,var(--ink) 18%,transparent) transparent}
+/* ================= «вкусно»: карточки, тексты, движение ================= */
+.kb-card{padding:12px 13px 11px;gap:7px}
+.kb-card > b{font-size:14px;line-height:1.38;font-weight:600;letter-spacing:-.01em}
+.kb-card > small{font-size:12px;color:var(--muted);display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px}
+.kb-tags{gap:6px}
+.who-chip.none{border:0;padding:0;background:none;color:color-mix(in srgb,var(--muted) 85%,transparent);font-weight:500}
+.pf-due.nodue{background:none;padding:0;color:color-mix(in srgb,#d4a017 80%,var(--muted));font-weight:500}
+.pf-due.nodue::before{content:'';display:inline-block;width:5px;height:5px;border-radius:50%;background:currentColor;margin-right:5px;vertical-align:2px;opacity:.8}
+.pf-due.late{color:#e5685b;font-weight:600}
+.kb-col header b{font-size:13px;letter-spacing:-.005em}
+.kb-n{background:var(--arc-on,rgba(127,127,127,.12))!important;color:var(--muted);font-weight:600;font-variant-numeric:tabular-nums}
+.kb-empty{display:grid;place-items:center;min-height:68px;border:1px dashed var(--arc-hair,var(--line));border-radius:12px;color:var(--muted);font-size:12.5px;margin:2px 0}
+.kb-next{border-radius:999px;padding:3px 10px;background:var(--arc-elev,var(--surface));border-color:var(--arc-hair,var(--line));box-shadow:0 4px 12px -4px rgba(0,0,0,.35);transform:translateY(3px);transition:opacity .18s,transform .18s,color .15s}
+.kb-card:hover .kb-next{transform:none}.kb-next:hover{color:var(--ink)}
+.kb-add input{border-radius:10px}
+@keyframes arcIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@keyframes arcCard{from{opacity:0;transform:translateY(6px) scale(.985)}to{opacity:1;transform:none}}
+#app.arc-enter > *{animation:arcIn .42s cubic-bezier(.2,.8,.2,1) both}
+#app.arc-enter > *:nth-child(2){animation-delay:.03s}#app.arc-enter > *:nth-child(3){animation-delay:.06s}#app.arc-enter > *:nth-child(n+4){animation-delay:.09s}
+#app.arc-enter .kb-card{animation:arcCard .45s cubic-bezier(.2,.8,.2,1) both}
+#app.arc-enter .kb-card:nth-child(2){animation-delay:.12s}#app.arc-enter .kb-card:nth-child(3){animation-delay:.15s}#app.arc-enter .kb-card:nth-child(4){animation-delay:.18s}#app.arc-enter .kb-card:nth-child(n+5){animation-delay:.21s}
+button,.ip-chip,.kb-dbtn,.side-nav button{transition:transform .12s,background .15s,color .15s,border-color .15s,box-shadow .15s}
+button:active:not(:disabled),.ip-chip:active,.kb-dbtn:active{transform:scale(.975)}
+.pf-card.dragging,.kb-card.dragging{opacity:.55;transform:rotate(1.5deg) scale(1.02);box-shadow:0 18px 40px -12px rgba(0,0,0,.5)}
+.side-nav button svg{transition:transform .2s}.side-nav button:hover svg{transform:translateX(1px) scale(1.06)}
+@media (prefers-reduced-motion:reduce){#app.arc-enter *,#app.arc-enter > *{animation:none!important}button:active{transform:none!important}}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="/config.js"></script>
@@ -5745,10 +5771,10 @@ function inboxColHtml(boards){
         <input type="date" data-indue value="${x.due || ''}" aria-label="Срок">
         <span class="in-act"><button class="primary" title="Утвердить — задача уйдёт в «К выполнению» с выбранным отделом, типом и сроком">Утвердить</button><button type="button" class="icon-btn" data-indel="${x.id}" title="Удалить" aria-label="Удалить «${esc(x.text)}»">${ICON_X}</button></span></form></div>`; };
   return `<section class="pf-col kb-in" aria-label="Входящие"><header><div><b>${INBOX_ICO}Входящие</b><span class="kb-n">${list.length}</span></div><small>После планёрок, созвонов, переговоров — потом разносим по отделам</small></header>
-    <form class="in-add" id="inAdd"><textarea id="inText" rows="${ui.inBig ? 6 : 2}" placeholder="Вставьте выжимку созвона или планёрки — Claude найдёт задачи. Или впишите задачу" aria-label="Выжимка или задача"></textarea>
+    <form class="in-add" id="inAdd"><textarea id="inText" rows="${ui.inBig ? 6 : 2}" placeholder="Вставьте заметки с созвона или планёрки — найду в них задачи. Или впишите одну задачу" aria-label="Выжимка или задача"></textarea>
       <button class="primary in-go" ${ui.inBusy ? 'disabled' : ''}>${ui.inBusy ? 'Ищу задачи…' : '✦ Найти задачи'}</button>
       ${ui.inErr ? `<small class="in-err">${esc(ui.inErr)}</small>` : ''}</form>
-    ${inApproveBar(list, 'in')}<div class="pf-cards">${list.map(item).join('') || '<p class="hint">Пусто — всё разобрано</p>'}</div></section>`;
+    ${inApproveBar(list, 'in')}<div class="pf-cards">${list.map(item).join('') || '<p class="hint kb-empty">Всё разобрано</p>'}</div></section>`;
 }
 const INBOX_ICO = '<svg class="in-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 13h4l1.5 3h5L16 13h4"/><path d="M5.5 5h13L21 13v5a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-5z"/></svg>';
 const INBOX_AI_PROMPT = (text, depts, people, existing = []) => `Ты помогаешь руководителю инфобизнеса разобрать выжимку созвона или планёрки.
@@ -6651,7 +6677,7 @@ function kanbanHtml(boards, all = false){
   const p0 = boards.length === 1 ? boards[0] : null; const canAdd = p0 && canEditProject(p0) && !GUEST;
   const addDepts = p0 ? kbDeptStages(p0) : [];   // «Контента» в выборе отдела нет
   const defDept = addDepts.find(s => norm(s.name) === ui.kbDept)?.id || ui.kbAddDept || addDepts[0]?.id;
-  const addForm = canAdd && addDepts.length ? `<form class="kb-add" data-kbadd="${p0.id}"><input placeholder="Новая задача" aria-label="Новая задача" maxlength="200">
+  const addForm = canAdd && addDepts.length ? `<form class="kb-add" data-kbadd="${p0.id}"><input placeholder="Добавить задачу…" aria-label="Новая задача" maxlength="200">
       <div class="kb-add-row"><select data-kbadddept aria-label="Отдел">${addDepts.map(s => `<option value="${s.id}" ${s.id === defDept ? 'selected' : ''}>${esc(s.name)}</option>`).join('')}</select>
       ${isLifeP(p0) ? '' : `<select data-kbaddtype aria-label="Тип задачи">${Object.entries(KB_TYPES).map(([k, l]) => `<option value="${k}" ${(ui.kbType || 'oper') === k ? 'selected' : ''} title="${KB_TYPE_HINT[k]}">${l}</option>`).join('')}</select>`}
       <button class="ghost" aria-label="Добавить">+</button></div></form>` : '';
@@ -6661,7 +6687,7 @@ function kanbanHtml(boards, all = false){
   return filters + `<div class="pf-board kb-board">${sideHtml ? `<div class="kb-side">${sideHtml}</div>` : ''}${KB_COLS.map(([k, label]) => { const list = shown.filter(i => i.st === k);
     const open = ui.kbOpen === k; const vis = k === 'done' && !open ? list.slice(0, LIM) : list;
     return `<section class="pf-col kb-col kb-${k}" data-kbcol="${k}" aria-label="${label}"><header><div><b>${label}</b>${(() => { const sub = list.reduce((m, i) => m + (taskFor(i.p.id, i.s.id, i.x.id)?.checklist || []).filter(c => k === 'done' || !c.done).length, 0); return `<span class="kb-n" title="Задач: ${list.length}, подзадач: ${sub}">${list.length + sub}</span>`; })()}</div></header>
-      <div class="pf-cards">${k === 'todo' ? addForm : ''}${vis.map(card).join('') || '<p class="hint">Задач нет</p>'}${vis.length < list.length ? `<button type="button" class="ghost ct-more" data-kbmore="${k}">Показать все (${list.length})</button>` : ''}</div></section>`; }).join('')}</div>`;
+      <div class="pf-cards">${k === 'todo' ? addForm : ''}${vis.map(card).join('') || '<p class="hint kb-empty">Пока пусто</p>'}${vis.length < list.length ? `<button type="button" class="ghost ct-more" data-kbmore="${k}">Показать все (${list.length})</button>` : ''}</div></section>`; }).join('')}</div>`;
 }
 document.addEventListener('click', e => { const a = e.target.closest?.('[data-kbdeptadd]'); if (!a) return; const p = projById(a.dataset.kbdeptadd); if (!p || !canEditProject(p)) return;
   askText('Новый отдел', '', v => { const nm = v.trim().slice(0, 40); if (!nm) return; let s = p.stages.find(y => !isMaint(y) && norm(y.name) === norm(nm));
@@ -10011,7 +10037,7 @@ function internalBoardHtml(p){
   const inCol = can ? `<section class="pf-col kb-in" aria-label="Входящие"><header><div><b>${INBOX_ICO}Входящие</b><span class="kb-n">${inbox.length}</span></div><small>После планёрок, созвонов — потом разносим по отделам и проектам</small></header>
     <form class="in-add" id="itInAdd"><textarea id="itInText" rows="${ui.inBig ? 6 : 2}" placeholder="Вставьте выжимку созвона или планёрки — Claude найдёт задачи" aria-label="Выжимка"></textarea>
       <button class="primary in-go" ${ui.itInBusy ? 'disabled' : ''}>${ui.itInBusy ? 'Ищу задачи…' : '✦ Найти задачи'}</button>${ui.itInErr ? `<small class="in-err">${esc(ui.itInErr)}</small>` : ''}</form>
-    ${inApproveBar(inbox, 'itin')}<div class="pf-cards">${inbox.map(inCard).join('') || '<p class="hint">Пусто — всё разобрано</p>'}</div></section>` : '';
+    ${inApproveBar(inbox, 'itin')}<div class="pf-cards">${inbox.map(inCard).join('') || '<p class="hint kb-empty">Всё разобрано</p>'}</div></section>` : '';
   const nOpen = id => base.filter(t => t.status !== 'done' && (id === '-' ? !t.dept || !deps.some(d => d.id === t.dept) : t.dept === id)).length;
   const deptBtns = `<div class="kb-depts"><button type="button" class="kb-dbtn${!ui.itDept ? ' on' : ''}" data-itdeptf=""><span class="dept-tile kb-all" aria-hidden="true">${DEPT_SVG('<rect x="4" y="4" width="6" height="6" rx="1.5"/><rect x="14" y="4" width="6" height="6" rx="1.5"/><rect x="4" y="14" width="6" height="6" rx="1.5"/><rect x="14" y="14" width="6" height="6" rx="1.5"/>')}</span><b>Все отделы</b><small>${base.filter(t => t.status !== 'done').length} в работе</small></button>
     ${deps.map(d => `<button type="button" class="kb-dbtn${ui.itDept === d.id ? ' on' : ''}" data-itdeptf="${d.id}" style="--kh:${kbHue(d.name)}">${deptIco(d.name)}<b>${esc(d.name)}</b><small>${nOpen(d.id)} в работе</small>${can ? `<span class="it-dact"><i data-itdeptren="${d.id}" title="Переименовать">${PEN_ICO}</i><i data-itdeptdel="${d.id}" title="Удалить отдел">${ICON_X}</i></span>` : ''}</button>`).join('')}
@@ -10100,7 +10126,7 @@ document.addEventListener('change', e => {
 // колонка «Регулярные»: задачи «Ведения» (отчёты, KPI, планёрки) — во «Внутренних задачах» агентства и на доске инфобизнеса
 function repColHtml(p){ const ms = p.stages.find(isMaint);
   return `<section class="pf-col it-col it-repcol kb-rep"><header><div>${RT_ICO}<b>Регулярные</b></div><small>Отчёты, KPI, планёрки, сверки</small></header>
-    ${p.is_maintenance && ms ? rtaskBlock(p, ms) : `<p class="hint">Здесь будут регулярные задачи: отчёты, KPI, планёрки — с повтором раз в день, неделю или месяц.</p>${canEditProject(p) && !p._ext ? `<button class="ghost it-add" data-mainton="${p.id}">Включить регулярные задачи</button>` : ''}`}</section>`; }
+    ${p.is_maintenance && ms ? rtaskBlock(p, ms) : `<p class="hint">Отчёты, KPI, планёрки — всё, что повторяется каждый день, неделю или месяц.</p>${canEditProject(p) && !p._ext ? `<button class="ghost it-add" data-mainton="${p.id}">Включить регулярные задачи</button>` : ''}`}</section>`; }
 // включить «Ведение» прямо отсюда: появится этап «Ведение / Поддержка» с регулярными задачами
 document.addEventListener('click', e => {
   const m = e.target.closest?.('[data-mainton]'); if (!m) return;
@@ -12338,6 +12364,13 @@ restoreView();
   if (m) render(); else app.innerHTML = '<div class="empty">Загрузка…</div>';   // первый визит: ждём, кто открыл приложение
   if (m === 'owner'){ ownerBooted = true; if (!db.onboarded) openProfile(true); } }
 initCloud();
+// плавная смена экрана (вид, доска, отдел): #app.arc-enter на долю секунды — CSS делает появление
+{ const base = render; let last = '';
+  render = function(){ const r = base.apply(this, arguments);
+    try { const k = [ui.view, ui.prodProject, ui.kbDept, ui.infoMode, ui.kbView, ui.infoAll, ui.setTab].join('|');
+      if (k !== last){ const first = !last; last = k; const a = document.getElementById('app');
+        if (!first && a && !(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches)){ a.classList.remove('arc-enter'); void a.offsetWidth; a.classList.add('arc-enter'); clearTimeout(render.arcT); render.arcT = setTimeout(() => a.classList.remove('arc-enter'), 800); } } } catch(e) {}
+    return r; }; }
 </script>
 </body>
 </html>
