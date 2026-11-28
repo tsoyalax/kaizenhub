@@ -2860,7 +2860,7 @@ function infoTabsHtml(){
   const all = infoBoards(); const cur = infoBoard(); const t0 = today();
   return `<div class="ip-row" role="tablist" aria-label="Площадки"><span class="ip-l">Площадки</span>
     ${all.length > 1 && ui.view === 'production' ? `<button class="ip-chip ip-all${infoAllOn() ? ' on' : ''}" role="tab" aria-selected="${infoAllOn()}" data-ipall><b>Все</b></button>` : ''}
-    ${all.map(p => { const on = p === cur && !infoAllOn(); return `<button class="ip-chip${on ? ' on' : ''}" role="tab" aria-selected="${on}" data-ipsel="${p.id}"><b>${esc(p.name)}</b></button>`; }).join('')}
+    ${all.filter(p => !w12Hidden(p) || p === cur).map(p => { const on = p === cur && !infoAllOn(); return `<button class="ip-chip${on ? ' on' : ''}" role="tab" aria-selected="${on}" data-ipsel="${p.id}"><b>${esc(p.name)}</b></button>`; }).join('')}
     ${ui.ipNew ? `<form class="ip-new" id="ipNew"><input id="ipName" placeholder="Например, Челлендж Эма" aria-label="Название площадки" required><input type="date" id="ipStart" value="${addDays(plannedEnd(cur) || t0, 1) > t0 ? addDays(plannedEnd(cur) || t0, 1) : t0}" aria-label="Старт"><button class="primary">Добавить</button><button type="button" class="ghost" data-ipcancel>Отмена</button></form>`
       : `<button class="icon-btn ip-add" data-ipnew title="Новая площадка" aria-label="Новая площадка">+</button>`}
     </div>`;
@@ -6105,12 +6105,23 @@ function w12Calc(w = w12()){
 }
 // неделя, к которой привязана доска (для плашки «Цель недели» на самой доске)
 const w12OfBoard = pid => { if (!pid || !db.prefs) return null; for (const w of w12Dirs()){ if (!w.start) continue; const i = (w.weeks || []).findIndex(x => x?.board === pid); if (i >= 0) return { w, n:i + 1 }; } return null; };
+// доска недели, которая уже закрыта, не показывается в ряду площадок (она остаётся в «Дорожной карте»)
+const w12Hidden = p => { const hit = w12OfBoard(p?.id); return !!hit && !!hit.w.weeks[hit.n - 1]?.review; };
+// доска текущей недели направления создаётся сама, когда неделя начинается (старт 12 недель или закрытие предыдущей)
+function w12EnsureBoard(w = w12()){
+  if (!w.start) return null; const c = w12Calc(w); if (c.open > 12) return null;
+  const k = w.weeks[c.open - 1]; if (k.board && infoBoards().some(p => p.id === k.board)) return null;
+  if (w12EnsureBoard.busy) return null;   // createInfoBoard сама перерисовывает экран — без повторного входа
+  w12EnsureBoard.busy = true; const keep = ui.prodProject;
+  try { const p = createInfoBoard(w12BoardName(c.open, w), addDays(w.start, (c.open - 1) * 7)); k.board = p.id; ui.prodProject = keep || ui.prodProject; return p; }
+  finally { w12EnsureBoard.busy = false; }
+}
 const w12WeekOfBoard = pid => w12OfBoard(pid)?.n || 0;
 function w12GoalBanner(p){
   const hit = w12OfBoard(p?.id); if (!hit) return ''; const n = hit.n;
   const c = w12Calc(hit.w); const g = c.w.weeks[n - 1].goal; const a = c.of(n).length, d = c.doneOf(n);
   return `<div class="w12-banner${c.closed(n) ? ' closed' : ''}"><span class="w12-bn">${w12Dirs().length > 1 ? esc(w12Name(hit.w)) + ' · ' : ''}Неделя ${n} из 12</span><div><small>Цель недели</small><b>${g ? esc(g) : '<span class="hint">не задана — впишите в «Дорожной карте»</span>'}</b></div>
-    <div class="w12-bprog"><span>${d} из ${a}</span><i><b style="width:${a ? Math.round(d / a * 100) : 0}%"></b></i></div>${!c.closed(n) && n === c.open && hit.w === w12() ? w12CloseBtn(n, 'primary', 'Закрыть неделю') : ''}<button class="ghost" data-view-go="w12">Дорожная карта</button></div>`;
+${!c.closed(n) && n === c.open && hit.w === w12() ? w12CloseBtn(n, 'primary', 'Закрыть неделю') : ''}<button class="ghost" data-view-go="w12">Дорожная карта</button></div>`;
 }
 // показатели 12 недель: w.metrics = [{ id, name, target }], по неделям w.weeks[n].vals[id] = { plan, fact }; итог — сумма фактов
 const w12Num = v => { const n = parseFloat(String(v ?? '').replace(',', '.').replace(/\s/g, '')); return isFinite(n) ? n : null; };
@@ -6146,6 +6157,7 @@ function w12DirBar(){
     <span class="w12-dact"><button type="button" class="link" data-w12dirren>Переименовать «${esc(w12Name(cur))}»</button>${cur !== db.prefs.w12 ? `<button type="button" class="link danger" data-w12dirdel>Удалить</button>` : ''}</span></div>`;
 }
 function renderW12(){
+  if (w12().start && w12EnsureBoard()) commit();
   const { w, items, brd, of, doneOf, closed, open, wRate } = w12Calc(); const t0 = today();
   if (!w.start){
     app.innerHTML = `<div class="w12">${w12DirBar()}<div class="w12-hero w12-new"><small class="w12-kick">Дорожная карта · ${esc(w12Name(w))} · 12 недель</small>
@@ -6249,6 +6261,7 @@ document.addEventListener('click', e => {
   const tw = all.reduce((m, i) => m + c.wt(i), 0), dw = all.filter(i => i.st === 'done').reduce((m, i) => m + c.wt(i), 0);
   const wk = w12().weeks[n - 1]; const note = ($('#rvNote')?.value || '').trim();
   wk.review = { at:new Date().toISOString(), done, moved, backlog:back, total:all.length, score:tw ? Math.round(dw / tw * 100) : 0, note }; if (note) wk.note = note;
+  const nb = w12EnsureBoard(w12()); if (nb && !moved) toast(`Доска «${nb.name}» создана`);
   layer.innerHTML = ''; commit(); render(); toast(`Неделя ${n} закрыта · сделано ${done}${moved ? `, перенесено ${moved}` : ''}${back ? `, в бэклог ${back}` : ''}`);
 });
 document.addEventListener('click', e => {
@@ -6262,7 +6275,7 @@ const w12Find = k => { const [pid, sid, xid] = k.split('|'); const p = projById(
 document.addEventListener('submit', e => { if (e.target.id !== 'w12MAdd') return; e.preventDefault(); const name = $('#w12MName').value.trim(); if (!name){ $('#w12MName').focus(); return; }
   const w = w12(); w.metrics = [...(w.metrics || []), { id:'m' + uid(), name, target:w12Num($('#w12MTarget').value), kind:$('#w12MKind')?.value === 'lead' ? 'lead' : 'lag' }]; commit(); render(); toast('Показатель добавлен — вписывайте план и факт по неделям'); });
 document.addEventListener('submit', e => { if (e.target.id !== 'w12Start') return; e.preventDefault(); const w = w12();
-  w.goal = $('#w12Goal').value.trim(); w.start = $('#w12Date').value || today(); commit(); render(); toast('12 недель начались'); });
+  w.goal = $('#w12Goal').value.trim(); w.start = $('#w12Date').value || today(); const b = w12EnsureBoard(w); commit(); render(); toast(b ? `12 недель начались — доска «${b.name}» создана` : '12 недель начались'); });
 document.addEventListener('change', e => {
   const g = e.target.dataset?.w12goal; if (g){ w12().weeks[+g - 1].goal = e.target.value.trim(); commit(); render(); return; }
   if (e.target.id === 'w12GoalEd'){ w12().goal = e.target.value.trim(); commit(); return; }
