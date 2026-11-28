@@ -2882,7 +2882,7 @@ function ipDirChips(all, cur){
 // «Работа» и «Жизнь» — раздельно: переключатель над площадками, «Все» и список — только своей категории
 // категория — по открытой площадке; пустую категорию (ещё нет площадок) держит ui.ipCatForce, пока не создадут первую
 const ipCat = () => { if (ui.ipCatForce) return ui.ipCatForce; const cur = projById(ui.prodProject); return cur && isLifeP(cur) ? 'life' : 'work'; };
-const catBoards = () => infoBoards();   // «Работа» и «Жизнь» — отдельные пространства, внутри пространства делить не нужно
+const catBoards = () => infoBoards().filter(p => !w12Past(p));   // «Работа» и «Жизнь» — отдельные пространства, внутри пространства делить не нужно
 function infoTabsHtml(){
   if (db.prefs?.life && infoBoards().length <= 1) return '';   // «Жизнь»: одна доска, без направлений и проектов
   const all = catBoards(); const cur = infoBoard(); const t0 = today(); const hasLife = infoBoards().some(isLifeP);
@@ -5670,6 +5670,7 @@ const inWhoSel = (x, attr) => `<select ${attr}="${x.id}" class="in-who" aria-lab
 document.addEventListener('change', e => { const a = e.target.closest?.('[data-inwho],[data-itinwho]'); if (!a) return; const list = a.dataset.inwho ? inboxAll() : (db.prefs?.itInbox || []);
   const x = list.find(y => y.id === (a.dataset.inwho || a.dataset.itinwho)); if (x){ x.whoId = a.value; commit(); } });
 function inboxColHtml(boards){
+  boards = boards.filter(p => !w12Past(p));
   if (GUEST || !boards.length) return '';
   const list = inboxAll().slice().sort((a, b) => String(b.at).localeCompare(String(a.at)));
   const src = ui.inSrc || 'meet'; const srcName = k => (INBOX_SRC.find(x => x[0] === k) || INBOX_SRC.at(-1))[1];
@@ -5865,7 +5866,7 @@ let tgCtxSig = '';
 async function tgCtxPush(){
   if (!cloud.store?.rpc || GUEST || !isInfo()) return;
   if (!(tgState.links || []).some(l => l.chat_id && l.kind === 'info' && (!l.pid || l.pid === tgSpace()))) return;
-  const boards = infoBoards().filter(p => p.state !== 'completed');
+  const boards = infoBoards().filter(p => p.state !== 'completed' && !w12Past(p));
   // доски для бота: площадки и доски недель «12 недель»; по умолчанию — доска текущей недели, иначе открытая площадка
   let def = infoBoard()?.id || boards[0]?.id || ''; const wkOf = {}, dirOf = {}; const many = w12Dirs().filter(w => w.start).length > 1;
   w12Dirs().forEach((w, di) => { if (!w.start) return; (w.weeks || []).forEach((k, i) => { if (k?.board){ wkOf[k.board] = i + 1; dirOf[k.board] = many ? w12Name(w) : ''; } });
@@ -6164,13 +6165,15 @@ function w12EnsureBoard(w = w12()){
   finally { w12EnsureBoard.busy = false; }
 }
 const w12WeekOfBoard = pid => w12OfBoard(pid)?.n || 0;
+// прошлая неделя направления (не актуальная) — видна только в «Дорожной карте»
+const w12Past = p => { const hit = p && w12OfBoard(p.id); if (!hit) return false; const now = w12DirBoard(hit.w); return !!now && now !== p; };
 function w12GoalBanner(p){
   const hit = w12OfBoard(p?.id); if (!hit) return '';
   // проект, привязанный к направлению (не отдельная доска «Неделя N»), показывает текущую неделю направления по календарю
   // цель — той недели, к которой привязана доска; если календарь ушёл вперёд — подсказка
   const cal = Math.min(12, Math.max(1, w12Week(hit.w))); const n = hit.n;
   const g = hit.w.weeks[n - 1]?.goal || '';
-  const now = w12DirBoard(hit.w); const past = now && now !== p;
+  const now = w12DirBoard(hit.w); const past = now && now !== p; if (past) return '';   // на прошлой неделе плашки нет
   return `<button type="button" class="w12-banner" ${past ? `data-ipsel="${now.id}" title="Открыть актуальную неделю"` : 'data-view-go="w12" title="Открыть «Дорожную карту»"'}><span class="w12-bn">${esc(w12Name(hit.w))} · Неделя ${n} из 12${past ? ` <small class="hint">· прошлая неделя — нажмите, чтобы открыть «${esc(now.name)}»</small>` : cal > n ? ` <small class="hint">· по календарю идёт неделя ${cal}</small>` : ''}</span><div><small>Цель недели</small><b>${g ? esc(g) : '<span class="hint">не задана — впишите в «Дорожной карте»</span>'}</b></div></button>`;
 }
 // показатели 12 недель: w.metrics = [{ id, name, target }], по неделям w.weeks[n].vals[id] = { plan, fact }; итог — сумма фактов
