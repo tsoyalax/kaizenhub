@@ -375,6 +375,14 @@ let n = 0; const ok = m => { n++; console.log('PASS ' + m); };
         assert.equal(E('mbOpenBoxes(w12()).length'), 2); assert.ok(/Кофе|Кроссовки/.test(E('w12().won[0].prize.name'))); ok('открыли бокс — приз из своих сразу записан в «Мои награды»');
         E(`layer.innerHTML = ''`); D.querySelector('[data-mbprizes]').click(); await wait(10); D.querySelector('[data-mbtake]').click(); await wait(10);
         assert.ok(E('w12().won[0].taken')); ok('«Взял себе» — отметка, что наградил себя'); E(`layer.innerHTML = ''; render()`); await wait(10);
+        // хотелки → Claude составляет призы, картинки подбираются сами (поиск картинок в тесте подменён)
+        E(`window.__smpM = _sample; window.__fetchM = window.fetch; window.fetch = async u => ({ ok:true, json:async () => ({ results:[{ thumbnail:'https://img.test/' + encodeURIComponent(new URL(u).searchParams.get('q')) }] }) });
+          _sample = { json: async p => { window.__mbP = p; return { prizes:[{ name:'AirPods Pro', price:130000, rarity:'epic', query:'wireless earbuds' }, { name:'Массаж', price:20000, rarity:'rare', query:'spa massage' }, { name:'Кофе', price:2500, rarity:'common', query:'coffee' }] }; } }`);
+        D.querySelector('[data-mbprizes]').click(); await wait(10); D.getElementById('mbWish').value = 'хочу AirPods и массаж'; D.querySelector('[data-mbai]').click(); await wait(80);
+        assert.ok(/хочу AirPods и массаж/.test(E('window.__mbP')) && /Кофе/.test(E('window.__mbP'))); ok('хотелки уходят Claude вместе с уже заведёнными призами (без повторов)');
+        assert.ok(E(`(() => { const p = db.prefs.mbPrizes.find(x => x.name === 'AirPods Pro'); return p && p.price === 130000 && p.rarity === 'epic' && /wireless%20earbuds/.test(p.img); })()`)); ok('призы созданы сами: цена, редкость и картинка');
+        assert.ok(!E(`db.prefs.mbPrizes.some((x, i, a) => a.findIndex(y => y.name === x.name) !== i)`)); ok('повторы не добавляются');
+        E(`_sample = window.__smpM; window.fetch = window.__fetchM; layer.innerHTML = ''; render()`); await wait(10);
         assert.ok(!/[\u{1F300}-\u{1FAFF}]/u.test(D.querySelector('.w12-hero').textContent + D.querySelector('.w12-dash').textContent)); ok('без эмодзи'); }
       { E(`{ const w = w12(); w.metrics = [...(w.metrics || []), { id:'mvpn', name:'Пользователи VPN', target:1000, kind:'lag' }]; commit(); render(); }`); await wait(30);   // уже заведённый показатель виден как раньше
         const fa = D.querySelector('.w12-grid [data-w12v$="|fact"]'); fa.value = '62'; fa.dispatchEvent(new w.Event('change', { bubbles:true })); await wait(30);

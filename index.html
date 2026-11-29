@@ -3020,6 +3020,14 @@ button:active:not(:disabled),.ip-chip:active,.kb-dbtn:active{transform:scale(.97
 @media (max-width:760px){.mg-allm .mg-hero .mg-road{margin:18px 18px 70px}.mg-allm .mg-hero .mg-ms{width:42px;margin-left:-21px;top:-14px}.mg-allm .mg-hero .mg-ms .mgb{width:26px!important}.mg-allm .mg-hero .mg-bw{height:34px}.mg-allm .mg-hero .mg-ms b.mg-rk{font-size:7.5px;letter-spacing:.02em}.mg-allm .mg-lock{width:11px;height:11px;margin:-5.5px 0 0 -5.5px}}
 
 /* лутбоксы */
+.mb-wish{display:grid;gap:10px;margin:16px 0 12px;padding:14px;border-radius:14px;border:1px solid color-mix(in srgb,var(--space,var(--brand)) 35%,var(--line));background:color-mix(in srgb,var(--space,var(--brand)) 6%,var(--surface))}
+.mb-wh b{font-size:15px}.mb-wh small{display:block;color:var(--muted);font-size:12.5px;margin-top:2px}
+.mb-wrow{display:flex;gap:10px;align-items:stretch}.mb-wrow textarea{flex:1;min-height:72px;resize:vertical}
+.mb-mic{flex:none;width:56px;border:0;border-radius:14px;background:var(--space,var(--brand));color:#fff;display:grid;place-items:center;cursor:pointer}.mb-mic svg{width:24px;height:24px}
+.mb-mic.on{background:var(--r);animation:mbRec 1.2s ease-in-out infinite}@keyframes mbRec{0%,100%{box-shadow:0 0 0 0 color-mix(in srgb,var(--r) 50%,transparent)}50%{box-shadow:0 0 0 8px transparent}}
+.mb-wact{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.mb-wact small{color:var(--muted);font-size:12.5px}
+.mb-manual{margin:0 0 12px}.mb-manual summary{cursor:pointer;font-size:13px;color:var(--muted);padding:4px 0}.mb-manual .mb-add{margin:10px 0 0}
+
 .mb-btn{display:inline-flex;align-items:center;gap:8px;height:34px;padding:0 14px;border:0;border-radius:999px;font:inherit;font-size:13px;font-weight:700;color:#fff;cursor:pointer;
   background:linear-gradient(135deg,#F2B33D,#E0532F 55%,#A970FF);box-shadow:0 6px 18px -6px rgba(224,83,47,.6);animation:mbGlow 2s ease-in-out infinite}
 .mb-btn svg{width:16px;height:16px}.mb-btn i{font-style:normal;min-width:20px;height:20px;border-radius:10px;background:rgba(255,255,255,.25);display:grid;place-items:center;font-size:11.5px;padding:0 5px;box-sizing:border-box}
@@ -7144,17 +7152,71 @@ function openMbPrizes(){
   const w = w12(); const pr = mbPrizes(); const won = (w.won || []).slice().reverse();
   layer.innerHTML = `<div class="backdrop" data-close></div><div class="modal mb-pm" role="dialog" aria-modal="true" aria-labelledby="mbPT">
     <div class="mg-allh"><div><h2 id="mbPT">Призы</h2><p class="lead">Чем себя наградить. За каждое новое звание — бокс со случайным призом; чем выше звание, тем выше шанс на дорогой.</p></div><button class="icon-btn" data-close aria-label="Закрыть">×</button></div>
+    <div class="mb-wish"><div class="mb-wh"><b>Наговорите хотелки</b><small>Всё подряд: что хочется купить, куда съездить, чем себя побаловать. Claude сам соберёт большой список призов с ценами и редкостью, картинки подберутся сами.</small></div>
+      <div class="mb-wrow"><textarea id="mbWish" rows="3" placeholder="Например: хочу AirPods, массаж, поездку в Стамбул, новый айфон, ужин в хорошем ресторане…" aria-label="Хотелки">${esc(ui.mbWish || '')}</textarea>
+        <button type="button" class="mb-mic${ui.mbRec ? ' on' : ''}" data-mbmic aria-label="${ui.mbRec ? 'Остановить запись' : 'Наговорить голосом'}" title="${ui.mbRec ? 'Остановить запись' : 'Наговорить голосом'}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button></div>
+      <div class="mb-wact"><button type="button" class="primary" data-mbai ${ui.mbBusy ? 'disabled' : ''}>${ui.mbBusy ? 'Собираю призы…' : '✦ Собрать призы'}</button><small>${ui.mbRec ? 'Слушаю… говорите, потом нажмите на микрофон ещё раз' : esc(ui.mbMsg || '')}</small></div></div>
+    <details class="mb-manual"><summary>Добавить приз вручную</summary>
     <form class="mb-add" id="mbAdd"><label class="mb-up" title="Картинка приза"><input type="file" id="mbImg" accept="image/*" hidden><span id="mbImgPrev">${ui.mbImg ? `<img src="${ui.mbImg}" alt="">` : `${MB_GIFT}<small>Картинка</small>`}</span></label>
       <input id="mbName" maxlength="60" placeholder="Например: новые AirPods" aria-label="Название приза" required>
       <input id="mbPrice" inputmode="decimal" placeholder="Цена, ₸" aria-label="Цена">
       <select id="mbRar" aria-label="Редкость">${Object.entries(MB_RAR).map(([k, [l]]) => `<option value="${k}">${l}</option>`).join('')}</select>
-      <button class="primary">Добавить приз</button></form>
+      <button class="primary">Добавить приз</button></form></details>
     ${pr.length ? `<div class="mb-grid">${pr.map(p => `<div class="mb-pw">${mbCard(p)}<span class="mb-rt" style="color:${MB_RAR[p.rarity || 'common'][1]}">${MB_RAR[p.rarity || 'common'][0]}</span><button type="button" class="icon-btn mb-del" data-mbdel="${p.id}" aria-label="Удалить приз">×</button></div>`).join('')}</div>`
       : '<p class="hint">Пока призов нет — добавьте пару обычных (кофе, кино), пару редких и что-то легендарное.</p>'}
     <h3 class="sh-h">Мои награды${won.length ? ` · ${won.length}` : ''}</h3>
     ${won.length ? `<div class="mb-won">${won.map(x => `<label class="mb-wi${x.taken ? ' taken' : ''}">${mbCard(x.prize, 'sm')}<div><b>${esc(x.prize.name)}</b><small>бокс «${esc(MG_TIERS[mbTierIdx(x.tier)]?.[3] || '')}» · ${fmt(x.at.slice(0, 10))}</small></div><span><input type="checkbox" data-mbtake="${x.id}" ${x.taken ? 'checked' : ''}> Взял себе</span></label>`).join('')}</div>` : '<p class="hint">Выпавшие призы появятся здесь — отмечайте, когда наградили себя.</p>'}
   </div>`;
 }
+
+// «Наговорить хотелки»: голос (распознавание речи браузера) или текст → Claude составляет призы с ценой и редкостью → картинки из открытой библиотеки Openverse
+const MB_AI_PROMPT = (text, have) => `Пользователь перечисляет свои желания («хотелки»). Составь из них призы для геймификации целей: человек будет выигрывать их в боксах за достижения.
+Правила:
+- Для каждого желания — отдельный приз. Дополни список похожими по духу наградами разной стоимости (мелкие радости, впечатления, вещи), чтобы всего было 15–25 призов с хорошим разбросом цен.
+- name — коротко по-русски, до 40 символов, без кавычек и эмодзи.
+- price — реалистичная цена в Казахстане в тенге (целое число).
+- rarity по цене: до 15 000 — "common", до 80 000 — "rare", до 300 000 — "epic", дороже — "legend".
+- query — 2–4 слова по-английски для поиска фотографии этого предмета или впечатления (например "wireless earbuds", "spa massage", "istanbul city").
+- Не повторяй уже существующие призы: ${have.join('; ') || 'нет'}.
+Ответь только JSON: {"prizes":[{"name":"…","price":12000,"rarity":"common","query":"…"}]}
+
+Желания:
+${String(text).slice(0, 6000)}`;
+async function mbFindImg(q){
+  try { const r = await fetch(`https://api.openverse.org/v1/images/?q=${encodeURIComponent(q)}&page_size=6&mature=false`); if (!r.ok) return '';
+    const j = await r.json(); const x = (j.results || []).find(i => i.thumbnail || i.url); return x ? (x.thumbnail || x.url) : ''; } catch(e) { return ''; }
+}
+async function mbAi(){
+  const text = ($('#mbWish')?.value || ui.mbWish || '').trim(); if (!text){ toast('Наговорите или напишите хотелки'); return; }
+  ui.mbWish = text; ui.mbBusy = true; ui.mbMsg = ''; openMbPrizes();
+  try {
+    const smp = await getSample(); if (!smp?.json) throw new Error('Сборка призов доступна после входа в аккаунт');
+    const res = await smp.json(MB_AI_PROMPT(text, mbPrizes().map(p => p.name)), { modelTier:'default' });
+    const seen = new Set(mbPrizes().map(p => norm(p.name)));
+    const list = (Array.isArray(res?.prizes) ? res.prizes : []).filter(p => p && String(p.name || '').trim() && !seen.has(norm(String(p.name)))).slice(0, 30)
+      .map(p => ({ id:'p' + uid(), name:String(p.name).trim().slice(0, 60), price:Math.max(0, Math.round(+p.price || 0)) || '', rarity:MB_RAR[p.rarity] ? p.rarity : 'common', img:'', q:String(p.query || p.name).slice(0, 60) }));
+    if (!list.length) throw new Error('Не получилось собрать призы — попробуйте описать хотелки подробнее');
+    list.forEach(p => mbPrizes().push(p)); ui.mbWish = ''; ui.mbMsg = `Добавлено призов: ${list.length}. Подбираю картинки…`; commit(); openMbPrizes();
+    for (let i = 0; i < list.length; i += 4){ await Promise.all(list.slice(i, i + 4).map(async p => { const u = await mbFindImg(p.q); const x = mbPrizes().find(y => y.id === p.id); if (x){ x.img = u; delete x.q; } })); if ($('.mb-pm')) openMbPrizes(); }
+    ui.mbMsg = `Готово: ${list.length} призов с картинками. Можно забыть — боксы будут приходить сами.`; commit();
+  } catch(e) { ui.mbMsg = sampleErr ? sampleErr(e) : (e.message || 'Ошибка'); }
+  ui.mbBusy = false; if ($('.mb-pm')) openMbPrizes();
+}
+let mbRecog = null;
+function mbMic(){
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SR){ toast('Голосовой ввод в этом браузере не работает — напишите текстом'); return; }
+  if (mbRecog){ mbRecog.stop(); return; }
+  ui.mbWish = $('#mbWish')?.value || ui.mbWish || ''; const base = ui.mbWish ? ui.mbWish.trim() + ' ' : '';
+  mbRecog = new SR(); mbRecog.lang = 'ru-RU'; mbRecog.continuous = true; mbRecog.interimResults = true; let fin = '';
+  mbRecog.onresult = ev => { let tmp = ''; for (let i = ev.resultIndex; i < ev.results.length; i++){ const t = ev.results[i][0].transcript; if (ev.results[i].isFinal) fin += t + ' '; else tmp += t; }
+    ui.mbWish = (base + fin + tmp).trim(); const ta = $('#mbWish'); if (ta) ta.value = ui.mbWish; };
+  mbRecog.onend = () => { mbRecog = null; ui.mbRec = false; if ($('.mb-pm')) openMbPrizes(); };
+  mbRecog.onerror = ev => { if (ev.error === 'not-allowed') toast('Разрешите доступ к микрофону'); };
+  try { mbRecog.start(); ui.mbRec = true; openMbPrizes(); } catch(e) { mbRecog = null; toast('Не получилось включить микрофон'); }
+}
+document.addEventListener('click', e => { if (e.target.closest?.('[data-mbai]')){ e.preventDefault(); mbAi(); return; } if (e.target.closest?.('[data-mbmic]')){ e.preventDefault(); mbMic(); } });
+document.addEventListener('input', e => { if (e.target.id === 'mbWish') ui.mbWish = e.target.value; });
 // открытие бокса: бокс → лента призов прокручивается и останавливается на выигрыше
 function openMbBox(){
   const w = w12(); const box = mbOpenBoxes(w)[0]; if (!box) return; const pool = mbPrizes(); const t = MG_TIERS[mbTierIdx(box.tier)];
