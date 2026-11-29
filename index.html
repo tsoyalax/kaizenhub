@@ -3453,6 +3453,30 @@ body.pro .kb-card.kbx:hover{box-shadow:0 10px 24px -18px rgba(0,0,0,.5)!importan
 /* «Дорожная карта»: карточка — только статистика */
 .w12-rk .w12-stat{border-top:0}
 @media (max-width:760px){.rt-grid{grid-template-columns:1fr}.rt-card{padding:14px}.rt-emb .mgb{width:64px}.rt-i b{font-size:20px}}
+
+/* ===================== Pro: спокойнее — без подсветок, свечений и ярких градиентов (по просьбе) ===================== */
+body.pro .kb-card.kbx::after{display:none!important}
+body.pro .kb-card.kbx,body.pro .kb-card.kbx.late,body.pro .kb-card.kbx.st-doing{box-shadow:none!important;background:var(--surface-2)!important}
+body.pro .kb-card.kbx:hover{box-shadow:none!important;transform:none!important;border-color:var(--line-strong)!important}
+body.pro .kbx-next{background:transparent!important;border:1px solid var(--line-strong)!important;color:var(--ink)!important}
+body.pro .kb-col header b::before{box-shadow:none!important}
+body.pro .kb-col.kb-doing header b::before{background:var(--muted)!important}body.pro .kb-col.kb-done header b::before{background:var(--g)!important}
+body.pro .ip-chip.on{background:var(--ink)!important;color:var(--bg)!important;box-shadow:none!important}body.pro .ip-chip.on *{color:var(--bg)!important}
+body.pro .kind-seg button[aria-pressed="true"]{background:var(--surface-2)!important;color:var(--ink)!important;box-shadow:none!important}
+body.pro button.primary,body.pro .primary{background:var(--ink)!important;color:var(--bg)!important;box-shadow:none!important}
+body.pro .kb-dbtn.on{border-color:var(--line-strong)!important;box-shadow:none!important;background:var(--surface-2)!important}
+body.pro .kb-dbtn:hover{transform:none!important;box-shadow:none!important}
+/* шапка доски — без цветного баннера */
+body.pro .pf-head{min-height:0!important;padding:4px 0 6px!important;background:none!important;box-shadow:none!important;border-radius:0!important;color:var(--ink)}
+body.pro .pf-head::before,body.pro .pf-head::after{display:none!important}
+body.pro .pf-head h2,body.pro .pf-head h2 *{color:var(--ink)!important;font-size:26px!important}
+body.pro .pf-head small{color:var(--muted)!important}
+body.pro .pf-head .icon-btn,body.pro .pf-head .pf-shareic{background:var(--surface)!important;border-color:var(--line)!important;color:var(--muted)!important;backdrop-filter:none}
+/* прочие свечения */
+body.pro .kb-in .in-go,body.pro .kb-in .in-go:hover{background:var(--ink)!important;color:var(--bg)!important;box-shadow:none!important}
+body.pro .w12-wk.cur{box-shadow:none!important}
+body.pro .mb-btn{animation:none!important;box-shadow:none!important}
+body.pro .rd-done{opacity:.35}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="/config.js"></script>
