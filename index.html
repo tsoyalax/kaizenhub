@@ -2852,7 +2852,7 @@ button:active:not(:disabled),.ip-chip:active,.kb-dbtn:active{transform:scale(.97
 :root:not([data-theme="dark"]) body.pro.side-pinned .side{background:color-mix(in srgb,var(--space,var(--brand)) 6%,#FFFFFF)!important;border-right:1px solid #E6E8EC!important}
 :root:not([data-theme="dark"]) body.pro.side-pinned .side .side-nav button[aria-current="page"],:root:not([data-theme="dark"]) body.pro.side-pinned .side .side-nav button.on{background:color-mix(in srgb,var(--space,var(--brand)) 12%,#FFFFFF)!important;color:var(--ink)!important}
 :root:not([data-theme="dark"]) body.pro.side-pinned .top{background:rgba(255,255,255,.86)!important;border-bottom:1px solid #E6E8EC!important}
-:root:not([data-theme="dark"]) body.pro .w12-hero{background:#FFFFFF!important;border:1px solid #E6E8EC!important;box-shadow:0 1px 2px rgba(16,24,40,.04)}
+:root:not([data-theme="dark"]) body.pro .w12-hero{background:radial-gradient(900px 320px at 100% 0%,color-mix(in srgb,var(--space,var(--brand)) 9%,transparent),transparent 70%),#FFFFFF!important;border:1px solid #E6E8EC!important;box-shadow:0 1px 2px rgba(16,24,40,.04)}
 :root:not([data-theme="dark"]) body.pro .w12-now{background:#FFFFFF!important;border:1px solid #E6E8EC!important}
 :root:not([data-theme="dark"]) body.pro .w12-ex,:root:not([data-theme="dark"]) body.pro .w12-wk,:root:not([data-theme="dark"]) body.pro .mg-card,:root:not([data-theme="dark"]) body.pro .kb-dbtn,:root:not([data-theme="dark"]) body.pro .pf-col{background:#FFFFFF;border-color:#E6E8EC}
 :root:not([data-theme="dark"]) body.pro .w12-seg:not(.cur):not(.done){background:#FFFFFF;border:1px solid #E6E8EC}
@@ -2863,7 +2863,7 @@ button:active:not(:disabled),.ip-chip:active,.kb-dbtn:active{transform:scale(.97
 :root[data-theme="light"] body.pro.side-pinned .side{background:color-mix(in srgb,var(--space,var(--brand)) 6%,#FFFFFF)!important;border-right:1px solid #E6E8EC!important}
 :root[data-theme="light"] body.pro.side-pinned .side .side-nav button[aria-current="page"],:root[data-theme="light"] body.pro.side-pinned .side .side-nav button.on{background:color-mix(in srgb,var(--space,var(--brand)) 12%,#FFFFFF)!important;color:var(--ink)!important}
 :root[data-theme="light"] body.pro.side-pinned .top{background:rgba(255,255,255,.86)!important;border-bottom:1px solid #E6E8EC!important}
-:root[data-theme="light"] body.pro .w12-hero{background:#FFFFFF!important;border:1px solid #E6E8EC!important;box-shadow:0 1px 2px rgba(16,24,40,.04)}
+:root[data-theme="light"] body.pro .w12-hero{background:radial-gradient(900px 320px at 100% 0%,color-mix(in srgb,var(--space,var(--brand)) 9%,transparent),transparent 70%),#FFFFFF!important;border:1px solid #E6E8EC!important;box-shadow:0 1px 2px rgba(16,24,40,.04)}
 :root[data-theme="light"] body.pro .w12-now{background:#FFFFFF!important;border:1px solid #E6E8EC!important}
 :root[data-theme="light"] body.pro .w12-ex,:root[data-theme="light"] body.pro .w12-wk,:root[data-theme="light"] body.pro .mg-card,:root[data-theme="light"] body.pro .kb-dbtn,:root[data-theme="light"] body.pro .pf-col{background:#FFFFFF;border-color:#E6E8EC}
 :root[data-theme="light"] body.pro .w12-seg:not(.cur):not(.done){background:#FFFFFF;border:1px solid #E6E8EC}
@@ -2916,6 +2916,28 @@ button:active:not(:disabled),.ip-chip:active,.kb-dbtn:active{transform:scale(.97
 .mg-hero .mg-ms small{margin-top:4px}
 .mg-mini .mgb{width:22px;height:30px;grid-row:1/3;grid-column:3}
 .mg-rank{display:inline-flex;align-items:center;gap:8px}.mg-rank .mgb{width:40px;height:30px}
+
+/* дорога званий — детально (перекрывает прежние правила выше) */
+.mg-hero .mg-road{position:relative;height:10px;margin:30px 46px 78px 40px;border-radius:999px;background:color-mix(in srgb,var(--ink) 7%,transparent);box-shadow:inset 0 1px 2px rgba(0,0,0,.14)}
+.mg-hero .mg-fill{position:absolute;left:0;top:0;bottom:0;border-radius:999px;background:linear-gradient(90deg,color-mix(in srgb,var(--space,var(--brand)) 45%,#fff),var(--space,var(--brand)));box-shadow:0 0 14px color-mix(in srgb,var(--space,var(--brand)) 35%,transparent)}
+.mg-dot{position:absolute;top:50%;width:16px;height:16px;margin:-8px 0 0 -8px;border-radius:50%;background:#fff;border:3px solid var(--space,var(--brand));box-sizing:border-box;box-shadow:0 2px 6px rgba(0,0,0,.25);z-index:2}
+.mg-hero .mg-ms{position:absolute;top:-18px;width:92px;margin-left:-46px;transform:none!important;display:grid;justify-items:center;gap:1px;text-align:center;z-index:1}
+.mg-hero .mg-bw{position:relative;display:grid;place-items:center;height:62px}
+.mg-hero .mg-ms .mgb{width:46px;height:62px;transform:none;filter:drop-shadow(0 3px 4px rgba(0,0,0,.22));transition:transform .2s,filter .2s}
+.mg-hero .mg-ms:not(.got) .mgb{filter:saturate(.7) opacity(.85) drop-shadow(0 2px 3px rgba(0,0,0,.14));transform:scale(.9)}
+.mg-hero .mg-ms .mgb{transform-origin:50% 37%}.mg-hero .mg-ms.cur .mgb{transform:scale(1.18);filter:drop-shadow(0 6px 10px color-mix(in srgb,var(--space,var(--brand)) 45%,transparent)) drop-shadow(0 2px 3px rgba(0,0,0,.25))}
+.mg-hero .mg-ms.cur .mg-bw::before{content:'';position:absolute;top:-6px;left:50%;width:58px;height:58px;margin-left:-29px;border-radius:50%;background:radial-gradient(circle,color-mix(in srgb,var(--space,var(--brand)) 28%,transparent),transparent 70%)}
+.mg-hero .mg-ms b{margin-top:5px;font-size:12px;font-weight:600;color:var(--muted);white-space:nowrap}.mg-hero .mg-ms.got b{color:var(--ink)}.mg-hero .mg-ms.cur b{color:var(--space,var(--brand))}
+.mg-hero .mg-ms small{position:static;margin:0;font-size:11px;font-weight:500;color:var(--muted);opacity:.8;white-space:nowrap}
+.mg-num .mg-ed{align-self:center;height:30px;padding:0 12px;font-size:12.5px;opacity:1}
+.mg-lcard .mg-lbars{display:flex;align-items:flex-end;gap:6px;height:150px;padding-top:26px}
+.mg-lcard .mg-lw{flex:1;max-width:none;position:relative}
+.mg-lcard .mg-lc{position:relative;gap:4px;border-bottom:1px solid var(--line)}.mg-lcard .mg-lc i{width:34%;max-width:16px;border-radius:4px 4px 0 0}
+.mg-lcard .mg-lw.fut .mg-lc{border-bottom:1px dashed var(--line);opacity:.6}.mg-lcard .mg-lw.fut small{opacity:.5}
+.mg-lcard .mg-lw.cur .mg-lc{background:color-mix(in srgb,var(--space,var(--brand)) 7%,transparent);border-radius:6px 6px 0 0}
+.mg-lv{position:absolute;bottom:calc(100% + 2px);left:0;right:0;display:grid;justify-items:center;gap:0;font-style:normal}.mg-lv em{font-style:normal;font-size:10.5px;font-weight:600;color:var(--muted);white-space:nowrap}.mg-lv em.r{color:var(--space,var(--brand))}.mg-lv em.r.neg{color:var(--r)}
+.mg-lcard .mg-lc i.a,.mg-lcard .mg-leg i.a{background:color-mix(in srgb,var(--ink) 28%,transparent)}
+@media (max-width:760px){.mg-hero .mg-road{margin:26px 26px 70px 22px}.mg-hero .mg-ms{width:60px;margin-left:-30px}.mg-hero .mg-ms .mgb{width:32px;height:43px}.mg-hero .mg-bw{height:43px}.mg-hero .mg-ms{top:-11px}.mg-hero .mg-ms b{font-size:10px}.mg-hero .mg-ms small{display:none}.mg-lv{display:none}}
 /* подробная карточка канбана */
 .kb-card.kbx{display:flex!important;flex-direction:column;gap:8px;padding:12px 13px 11px!important;border-radius:12px;box-shadow:0 1px 2px rgba(0,0,0,.04);transition:border-color .15s,box-shadow .15s,transform .15s}
 .kb-card.kbx:hover{border-color:var(--line-strong);box-shadow:0 6px 18px -8px rgba(0,0,0,.25)}
@@ -6867,15 +6889,21 @@ function mgBadge(k){
   const dia = 'M32 4 L56 28 L32 52 L8 28 Z', inD = 'M32 9.5 L50.5 28 L32 46.5 L13.5 28 Z';
   const chevIn = n => Array.from({ length:n }, (_, i) => { const y = 31 + i * 5 - (n - 1) * 2.5;
     return `<path d="M21 ${y + 3} L32 ${y - 5} L43 ${y + 3} L43 ${y + 7} L32 ${y - 1} L21 ${y + 7} Z" fill="${m}" stroke="${edge}" stroke-width=".7" stroke-linejoin="round"/><path d="M21.8 ${y + 3.2} L32 ${y - 4.3} L42.2 ${y + 3.2}" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width=".5"/>`; }).join('');
-  const nS = Math.max(0, L - 3);
+  const nS = L === 8 ? 3 : Math.max(0, L - 3);
   const sp = { 1:[[32, 28]], 2:[[26.5, 28], [37.5, 28]], 3:[[32, 22], [26, 31], [38, 31]], 4:[[32, 19.5], [25, 27], [39, 27], [32, 34.5]], 5:[[32, 19], [24.5, 26], [39.5, 26], [27.5, 34], [36.5, 34]] }[nS] || [];
   const stars = sp.map(([x, y]) => MG_STAR(x, y, nS === 1 ? 7 : 4.6, mb, edge)).join('');
   const stripes = nS ? Array.from({ length:Math.min(3, nS) }, (_, i) => { const y = 54 + i * 5.2;
     return `<path d="M14 ${y} L32 ${y + 5} L50 ${y} L50 ${y + 3.6} L32 ${y + 8.6} L14 ${y + 3.6} Z" fill="${m}" stroke="${edge}" stroke-width=".7" stroke-linejoin="round"/><path d="M14.8 ${y + .4} L32 ${y + 5.3} L49.2 ${y + .4}" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width=".5"/>`; }).join('') : '';
-  return `<svg class="mgb ${k}" viewBox="6 2 52 70" aria-hidden="true"><path d="${dia}" fill="${m}" stroke="${edge}" stroke-width="1.3" stroke-linejoin="round"/>
+  const leg = L === 8;
+  const laurel = leg ? [-1, 1].map(sd => Array.from({ length:6 }, (_, i) => { const t = i / 5, x = 32 + sd * (17 - 6 * t) + sd * 4 * Math.sin(t * 3), y = 26 + 22 * t, a = sd * (40 + 35 * t);
+    return `<ellipse cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" rx="1.7" ry="3.6" transform="rotate(${a.toFixed(0)} ${x.toFixed(1)} ${y.toFixed(1)})" fill="${mb}" stroke="${edge}" stroke-width=".4"/>`; }).join('')).join('') : '';
+  const crown = leg ? `<path d="M24.5 12.5 L23 5 L28 8.8 L32 3.2 L36 8.8 L41 5 L39.5 12.5 Z" fill="${m}" stroke="${edge}" stroke-width=".7" stroke-linejoin="round"/><rect x="24.2" y="11.6" width="15.6" height="2.6" rx=".8" fill="${mb}" stroke="${edge}" stroke-width=".5"/>
+    <circle cx="32" cy="3.4" r="1.2" fill="#E0203A" stroke="${edge}" stroke-width=".4"/><circle cx="23" cy="5" r=".9" fill="#E0203A"/><circle cx="41" cy="5" r=".9" fill="#E0203A"/><circle cx="32" cy="12.9" r=".8" fill="#E0203A"/>` : '';
+  const field = leg ? 'url(#mgf-ruby)' : `url(#mgf-${k})`;
+  return `<svg class="mgb ${k}" viewBox="6 2 52 70" aria-hidden="true">${laurel}<path d="${dia}" fill="${m}" stroke="${edge}" stroke-width="1.3" stroke-linejoin="round"/>
     <path d="M32 5.6 L54.4 28" stroke="#fff" stroke-opacity=".55" stroke-width=".8"/><path d="M32 5.6 L9.6 28" stroke="#fff" stroke-opacity=".3" stroke-width=".8"/>
-    <path d="${inD}" fill="url(#mgf-${k})" stroke="${edge}" stroke-width="1"/><path d="${inD}" fill="none" stroke="${mb}" stroke-opacity=".5" stroke-width=".6" transform="translate(32 28) scale(.92) translate(-32 -28)"/>
-    <path d="M13.5 28 L32 9.5 L40 17.5 C30 21 22 28 17.5 32 Z" fill="#fff" opacity=".07"/>${nS ? stars : chevIn(L)}${stripes}</svg>`;
+    <path d="${inD}" fill="${field}" stroke="${edge}" stroke-width="1"/><path d="${inD}" fill="none" stroke="${mb}" stroke-opacity=".5" stroke-width=".6" transform="translate(32 28) scale(.92) translate(-32 -28)"/>
+    <path d="M13.5 28 L32 9.5 L40 17.5 C30 21 22 28 17.5 32 Z" fill="#fff" opacity=".07"/>${nS ? stars : chevIn(L)}${stripes}${crown}</svg>`;
 }
 const MG_TIERS = [[15, 'bronze', mgBadge('bronze'), 'Бронза'], [30, 'silver', mgBadge('silver'), 'Серебро'], [45, 'gold', mgBadge('gold'), 'Золото'], [60, 'plat', mgBadge('plat'), 'Платина'],
   [75, 'diamond', mgBadge('diamond'), 'Алмаз'], [90, 'ruby', mgBadge('ruby'), 'Рубин'], [100, 'pearl', mgBadge('pearl'), 'Перламутр'], [120, 'legend', mgBadge('legend'), 'Легенда']];
@@ -6890,11 +6918,11 @@ const mgVal = (g, pc) => Math.round((+g.start || 0) + ((+g.target || 0) - (+g.st
 // действия недели (стратегические задачи доски недели) рядом с ростом результата за ту же неделю
 function mgLinkHtml(w, g, of){
   if (!of) return ''; const wk = Math.max(1, Math.min(12, w12Week(w)));
-  const rows = Array.from({ length:wk }, (_, i) => { const n = i + 1; const a = of(n) || []; const sp = w12Split(a);
+  const rows = Array.from({ length:12 }, (_, i) => { const n = i + 1; if (n > wk) return { n, fut:true, sd:0, sn:0, delta:null }; const a = of(n) || []; const sp = w12Split(a);
     const endV = mgAt(g, addDays(w.start, n * 7 - 1)); const first = mgLog(g)[0]; const begV = mgAt(g, addDays(w.start, (n - 1) * 7 - 1)) ?? (first && first.d <= addDays(w.start, n * 7 - 1) ? +first.v : null);   // начало недели — значение на конец прошлой, иначе первое введённое (это точка старта, не рост)
     const delta = endV != null && begV != null ? endV - begV : null; return { n, sd:sp.s.d, sn:sp.s.n, delta }; });
   const maxA = Math.max(1, ...rows.map(r => r.sn)), maxR = Math.max(1, ...rows.map(r => Math.abs(r.delta || 0)));
-  const cur = rows[rows.length - 1], prev = rows.length > 1 ? rows[rows.length - 2] : null;
+  const cur = rows[wk - 1], prev = wk > 1 ? rows[wk - 2] : null;
   const look = prev && prev.sn ? prev : cur;   // вывод — по последней прошедшей неделе (или текущей, если она первая)
   const did = look.sn ? look.sd / look.sn : 0;
   const verdict = !look.sn ? ['none', 'На неделе нет стратегических задач — поставьте действия, которые двигают эту цифру']
@@ -6904,8 +6932,8 @@ function mgLinkHtml(w, g, of){
     : look.delta > 0 && did >= .5 ? ['ok', 'Работает: действия дают результат — продолжайте']
     : ['mid', 'Результат растёт, но стратегических действий сделано мало — проверьте, что их двигает'];
   return `<div class="mg-link"><div class="mg-lh"><b>Действия → Результат</b><small>стратегические задачи недели и рост цифры за ту же неделю</small></div>
-    <div class="mg-lbars">${rows.map(r => `<div class="mg-lw${r.n === wk ? ' cur' : ''}" title="Неделя ${r.n}: стратегических ${r.sd} из ${r.sn} · результат ${r.delta == null ? 'не обновляли' : (r.delta >= 0 ? '+' : '') + w12Fmt(r.delta)}">
-      <div class="mg-lc"><i class="a" style="height:${Math.round(r.sd / maxA * 100)}%"></i><i class="r${(r.delta || 0) < 0 ? ' neg' : ''}" style="height:${r.delta == null ? 0 : Math.max(4, Math.round(Math.abs(r.delta) / maxR * 100))}%"></i></div>
+    <div class="mg-lbars">${rows.map(r => r.fut ? `<div class="mg-lw fut"><div class="mg-lc"></div><small>${r.n}</small></div>` : `<div class="mg-lw${r.n === wk ? ' cur' : ''}" title="Неделя ${r.n}: стратегических ${r.sd} из ${r.sn} · результат ${r.delta == null ? 'не обновляли' : (r.delta >= 0 ? '+' : '') + w12Fmt(r.delta)}">
+      <div class="mg-lc"><span class="mg-lv"><em>${r.sn ? `${r.sd}/${r.sn}` : ''}</em>${r.delta != null ? `<em class="r${r.delta < 0 ? ' neg' : ''}">${r.delta >= 0 ? '+' : ''}${w12Fmt(r.delta)}</em>` : ''}</span><i class="a" style="height:${Math.round(r.sd / maxA * 100)}%"></i><i class="r${(r.delta || 0) < 0 ? ' neg' : ''}" style="height:${r.delta == null ? 0 : Math.max(4, Math.round(Math.abs(r.delta) / maxR * 100))}%"></i></div>
       <small>${r.n}</small></div>`).join('')}</div>
     <div class="mg-leg"><span><i class="a"></i>действия: ${look.sd} из ${look.sn}</span><span><i class="r"></i>результат: ${look.delta == null ? '—' : (look.delta >= 0 ? '+' : '') + w12Fmt(look.delta)}</span><span class="mg-ver ${verdict[0]}">${verdict[1]}</span></div></div>`;
 }
@@ -6928,10 +6956,10 @@ function mgHeroHtml(w){
   const rest = gs.slice(1).map(x => { const n = mgNow(x), q = mgPct(x, n), t = mgTier(q);
     return `<button type="button" class="mg-mini" data-mged="${x.id}" title="Изменить"><span>${(MG_TYPES[x.type] || MG_TYPES.custom)[0]}${esc(x.name)}</span><b>${w12Fmt(n)}</b><small>из ${w12Fmt(+x.target || 0)} ${esc(mgUnit(x))}</small><i><b style="width:${Math.max(0, Math.min(100, q))}%"></b></i>${t ? t[2] : ''}</button>`; }).join('');
   return `<div class="mg-hero">
-    <div class="mg-num"><b>${w12Fmt(now)}</b><span>из ${w12Fmt(+g.target || 0)} ${esc(u)} · ${Math.max(0, pc)}%</span><button type="button" class="icon-btn mg-ed" data-mged="${g.id}" title="Изменить цель в цифрах" aria-label="Изменить цель в цифрах">✎</button></div>
+    <div class="mg-num"><b>${w12Fmt(now)}</b><span>из ${w12Fmt(+g.target || 0)} ${esc(u)} · ${Math.max(0, pc)}%</span><button type="button" class="ghost mg-ed" data-mged="${g.id}" title="Изменить цель в цифрах">Изменить</button></div>
     <div class="mg-road" role="img" aria-label="Пройдено ${Math.max(0, pc)}% пути к цели">
-      <i class="mg-fill" style="width:${pos(pc)}%"></i>
-      ${MG_TIERS.map(t => `<span class="mg-ms ${t[1]}${pc >= t[0] ? ' got' : ''}${mgTier(pc)?.[1] === t[1] ? ' cur' : ''}" style="left:${pos(t[0])}%" title="${t[3]}: ${w12Fmt(mgVal(g, t[0]))} ${esc(u)}">${t[2]}<small>${t[3]}</small></span>`).join('')}</div>
+      <i class="mg-fill" style="width:${pos(pc)}%"></i>${pc > 0 && pc < 120 ? `<i class="mg-dot" style="left:${pos(pc)}%"></i>` : ''}
+      ${MG_TIERS.map(t => `<span class="mg-ms ${t[1]}${pc >= t[0] ? ' got' : ''}${mgTier(pc)?.[1] === t[1] ? ' cur' : ''}" style="left:${pos(t[0])}%" title="${t[3]}: ${w12Fmt(mgVal(g, t[0]))} ${esc(u)}"><span class="mg-bw">${t[2]}</span><b>${t[3]}</b><small>${w12Fmt(mgVal(g, t[0]))}</small></span>`).join('')}</div>
     <div class="mg-sub"><span>${nx ? `До ${MG_GEN[nx[1]]} ещё <b>${w12Fmt(Math.max(0, mgVal(g, nx[0]) - now))}</b> ${esc(u)}` : '<b>Все медали собраны</b>'}</span>${gs.length < 3 ? '<button type="button" class="link" data-mged="new">+ Ещё цель</button>' : ''}</div>
     ${rest ? `<div class="mg-rest">${rest}</div>` : ''}</div>`;
 }
