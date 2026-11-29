@@ -59,7 +59,7 @@ function openApp(backend, userId, url = 'https://kz.test/', extra, keepStorage) 
     $('[data-kbdue="week"]').click(); await wait(50);
     { const t = [...D.querySelectorAll('.kb-todo .kb-card b')].map(b => b.textContent); assert.ok(t.length && t.every(x => !/Старт/.test(x))); ok('фильтр «На неделю»: дальние сроки скрыты'); }
     $('[data-kbdue=""]').click(); await wait(50);
-    { const d = [...D.querySelectorAll('.kb-todo .kb-card .pf-due:not(.nodue)')].map(e => e.textContent); assert.ok(d.length > 1); ok('ближайшие сроки — сверху колонки'); }
+    { const d = [...D.querySelectorAll('.kb-todo .kb-card .kbx-due:not(.none)')].map(e => e.textContent); assert.ok(d.length > 1); ok('ближайшие сроки — сверху колонки'); }
     $('[data-kbview="dept"]').click(); await wait(50); assert.ok($('.ab-board') && !$('.kb-board')); ok('вид «По отделам»: столбик = отдел');
     $('[data-kbview="status"]').click(); await wait(50); assert.ok($('.kb-board')); ok('вид «Канбан» возвращается'); }
   E(`ui.infoAll = true; render();`); $('[data-infomode="timeline"]').click(); await wait(100);

@@ -2786,6 +2786,37 @@ button:active:not(:disabled),.ip-chip:active,.kb-dbtn:active{transform:scale(.97
 .w12-robar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 12px;padding:10px 14px;border-radius:12px;background:var(--arc-on,rgba(127,127,127,.08));font-size:13px;color:var(--muted)}
 .w12-robar b{color:var(--ink);font-weight:600}.w12-robar button{border:0;border-radius:999px;padding:6px 12px;background:var(--arc-elev,var(--surface));color:var(--ink);font:inherit;font-size:12.5px;font-weight:600;cursor:pointer;white-space:nowrap}
 
+
+
+/* KaizenHub Pro на компьютере: панель слева во всю высоту, содержимое — во всё окно, без скруглений и отступов */
+@media (min-width:641px){
+  body.pro.side-pinned{padding-left:264px;padding-right:0;background:var(--arc-card)}
+  body.pro.side-pinned::after{top:0;right:0;bottom:0;left:264px;border-radius:0;box-shadow:none}
+  body.pro.side-pinned .side{width:264px;background:radial-gradient(700px 600px at 0% 0%,color-mix(in srgb,var(--arc-t) 24%,transparent),transparent 70%),var(--arc-frame)!important;border-right:1px solid var(--arc-hair)!important;border-radius:0!important}
+  body.pro.side-pinned .top{top:0;margin-top:0;border-radius:0}
+  body.pro.side-pinned #app{padding-left:24px;padding-right:24px}
+}
+/* подробная карточка канбана */
+.kb-card.kbx{display:flex!important;flex-direction:column;gap:8px;padding:12px 13px 11px!important;border-radius:12px;box-shadow:0 1px 2px rgba(0,0,0,.04);transition:border-color .15s,box-shadow .15s,transform .15s}
+.kb-card.kbx:hover{border-color:var(--line-strong);box-shadow:0 6px 18px -8px rgba(0,0,0,.25)}
+.kb-card.kbx.late{box-shadow:inset 3px 0 0 var(--r),0 1px 2px rgba(0,0,0,.04)}
+.kb-card.kbx.st-doing{box-shadow:inset 3px 0 0 var(--brand),0 1px 2px rgba(0,0,0,.04)}
+.kbx-top{display:flex;align-items:center;gap:8px;min-width:0}.kbx-top .kb-dept{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.kbx-top .ab-ip{margin-left:0}.kbx-pri{margin-left:auto;display:inline-flex}.kbx-pri svg{margin:0}
+.kbx-t{font-size:14.5px;line-height:1.35;font-weight:600;letter-spacing:-.01em;color:var(--ink);overflow-wrap:anywhere}
+.kb-card.kbx.st-done .kbx-t{color:var(--muted);text-decoration:line-through;text-decoration-color:color-mix(in srgb,var(--muted) 50%,transparent)}
+.kbx-d{font-size:12.5px;line-height:1.45;color:var(--muted);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.kbx-meta{display:flex;flex-wrap:wrap;align-items:center;gap:5px}
+.kbx-c{display:inline-flex;align-items:center;gap:4px;height:22px;padding:0 7px;border-radius:6px;font-size:11.5px;font-weight:600;color:var(--muted);background:color-mix(in srgb,var(--ink) 6%,transparent);white-space:nowrap}
+.kbx-c svg{width:12.5px;height:12.5px;flex:none}
+.kbx-due.late{color:var(--r);background:color-mix(in srgb,var(--r) 12%,transparent)}.kbx-due.soon{color:var(--y);background:color-mix(in srgb,var(--y) 13%,transparent)}
+.kbx-due.none{color:var(--y);background:none;border:1px dashed color-mix(in srgb,var(--y) 45%,transparent)}
+.kbx-ck.full{color:var(--g);background:color-mix(in srgb,var(--g) 12%,transparent)}.kbx-rem{color:var(--b)}
+.kbx-bar{display:block;height:4px;border-radius:3px;background:color-mix(in srgb,var(--ink) 8%,transparent);overflow:hidden}.kbx-bar i{display:block;height:100%;border-radius:3px;background:var(--g)}
+.kbx-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;padding-top:8px;border-top:1px solid var(--line);min-height:26px}
+.kbx-foot .kb-next.kbx-next{position:static!important;opacity:1!important;transform:none!important;margin:0;flex:none;font-size:11.5px;padding:3px 10px;border-radius:999px}
+.kb-card.kbx:not(:hover) .kbx-next{color:var(--muted)}
+.kbx-ok{display:inline-flex;align-items:center;gap:4px;font-size:11.5px;font-weight:600;color:var(--g)}.kbx-ok svg{width:14px;height:14px}
 /* ===================== KaizenHub Pro — мобильная версия (body.pro-m: Pro на экране до 760px). Вид — элементы KaizenHub ===================== */
 body.pro-m{--pm-gap:14px;--pm-top:calc(54px + env(safe-area-inset-top,0px));--pm-nav:calc(58px + env(safe-area-inset-bottom,0px));padding:0!important;overflow-x:hidden}
 body.pro-m .top,body.pro-m #mnav,body.pro-m .side,body.pro-m .side-edge,body.pro-m .side-back,body.pro-m #filters,body.pro-m #khDash,body.pro-m #newBtn,body.pro-m .m-list{display:none!important}
@@ -5674,6 +5705,7 @@ function renderFocusPhone({ mine, p, list, all, role, canEdit, cur, pg, curStage
   const cols = p.stages.map(s => {
     const h = health(s); const isCur = s.id === cur.stageId; const passed = s.status === 'done';
     const subs = sortCards(p, s, boardSubs(p, s)); const doneN = subs.filter(x => subDone(p, s, x)).length;
+    if (isInfoBoardP(p) && !ui.pfEdit && !isMaint(s) && !subs.length) return '';   // «По отделам»: отдел без карточек не показываем
     const ctv = ctFold(p, s, subs);
     const cards = isMaint(s) ? rtaskBlock(p, s) : ctv.shown.map(x => {
       const t = taskFor(p.id, s.id, x.id); const pr = t ? taskProgress(t) : null; const done = subDone(p, s, x);
@@ -6004,15 +6036,7 @@ function pmKbMark(k){
   document.querySelectorAll('.pm-seg [data-pmst]').forEach(b => b.setAttribute('aria-pressed', b.dataset.pmst === k));
   const fab = document.getElementById('pmFab'); if (fab) fab.hidden = k === 'in';
 }
-function pmCard({ p, s, x, st }, all){
-  const t = taskFor(p.id, s.id, x.id); const pr = t ? taskProgress(t) : null; const due = t?.due_date || x.due_date || ''; const done = st === 'done'; const t0 = today();
-  const can = canEditProject(p) && !GUEST; const mv = canMoveKb(p); const key = `${p.id}|${s.id}|${x.id}`;
-  return `<button class="pf-card kb-card${done ? ' done' : ''}" data-tgsub="${key}" aria-label="${esc(s.name)}: ${esc(x.name)}">
-      <span class="kb-tags"><span class="kb-dept" style="--kh:${kbHue(s.name)}">${deptIco(s.name)}${esc(s.name)}</span>${isLifeP(p) ? '' : `<span class="kb-type t-${kbTT(x)}"${can ? ` data-kbtt="${key}" role="button" tabindex="0"` : ''}>${kbTT(x) === 'strat' ? 'Стратегическая' : 'Операционная'}</span>`}${all ? `<span class="ab-ip"><i style="--bc:${tgColor(p)}"></i>${esc(p.name)}</span>` : ''}</span>
-      <b>${priIco(t?.priority)}${x.cycle ? `<span class="ct-ico${x.extra ? ' x' : ''}${isStories(x) ? ' st' : ''}">${ctIco(x)}</span>` : ''}${esc(x.name)}</b>
-      <small>${whoChip(x.cycle ? contentWho(p, s, x, t) : whoId(p, s, t))}${due ? ` · <span class="pf-due${due < t0 && !done ? ' late' : ''}">${t?.start_date ? rangeTxt(t.start_date, due) : 'срок ' + fmt(due)}</span>` : !done ? ' · <span class="pf-due nodue">без срока</span>' : ''}</small>
-      ${pr && pr.total && !done ? `${progTiles(pr)}<small class="pg-n">${pr.n} из ${pr.total}</small>` : ''}${mv && !done ? `<span class="kb-next" role="button" tabindex="0" data-kbnext="${key}|${st === 'todo' ? 'doing' : 'done'}">${st === 'todo' ? 'В работу →' : 'Готово ✓'}</span>` : ''}</button>`;
-}
+const pmCard = (i, all) => kbCardHtml(i, all);
 // лист снизу (общий для «Ещё», фильтров, новой задачи)
 function pmSheet(title, inner, cls = ''){
   layer.innerHTML = `<div class="backdrop pm-back" data-close></div><div class="modal pm-sheet ${cls}" role="dialog" aria-modal="true" aria-label="${esc(title)}"><span class="pm-grab" aria-hidden="true"></span>${title ? `<h2 class="pm-sh">${esc(title)}</h2>` : ''}${inner}</div>`;
@@ -6998,7 +7022,7 @@ function allBoardsHtml(){
       <b>${priIco(t?.priority)}${x.cycle ? `<span class="ct-ico${x.extra ? ' x' : ''}${isStories(x) ? ' st' : ''}">${ctIco(x)}</span>` : ''}${esc(x.name)}</b>
       <small>${whoChip(x.cycle ? contentWho(p, s, x, t) : whoId(p, s, t))}${due ? ` · <span class="pf-due${due < t0 && !done ? ' late' : ''}">${t?.start_date ? rangeTxt(t.start_date, due) : 'срок ' + fmt(due)}</span>` : !done ? ' · <span class="pf-due nodue" title="У задачи нет срока — поставьте его в карточке">без срока</span>' : ''}</small>
       ${pr && pr.total ? `${progTiles(pr)}<small>${pr.n} из ${pr.total} выполнено</small>` : done ? '<small>Выполнено</small>' : ''}</button>`; };
-  return `<div class="pf-board ab-board">${[...cols.values()].map(c => { const dn = c.items.filter(i => subDone(i.p, i.s, i.x)).length;
+  return `<div class="pf-board ab-board">${[...cols.values()].filter(c => c.items.length).map(c => { const dn = c.items.filter(i => subDone(i.p, i.s, i.x)).length;
     // «Контент» — выделен и свёрнут, как на доске площадки: видео до CT_FOLD, остальные — «Показать все»
     const isCt = c.items.some(i => contentStage(i.p)?.id === i.s.id) || /контент/i.test(c.name);
     const vids = isCt ? c.items.filter(i => i.x.cycle) : []; const open = !!ui.ctOpen?.__all; const fold = vids.length > CT_FOLD;
@@ -7055,6 +7079,32 @@ const kbHue = name => { let h = 0; for (const ch of norm(name)) h = (h * 31 + ch
 function kbItems(boards, vids = true){
   return boards.flatMap(p => p.stages.filter(s => !isMaint(s)).flatMap(s => sortCards(p, s, boardSubs(p, s)).filter(x => vids || !x.cycle).map(x => ({ p, s, x, st:kbStatus(p, s, x) }))));   // рилсы из «Контента» тоже на канбане (в отделе «Контент»); в счёт 12 недель — без них
 }
+// карточка канбана: отдел и приоритет, название, начало описания, тип, срок, напоминание, чек-лист, файлы, прогресс, ответственный и кнопка следующего статуса
+const KBX_I = { cal:'<rect x="3" y="5" width="18" height="16" rx="2.5"/><path d="M3 10h18M8 3v4M16 3v4"/>', bell:'<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>',
+  ck:'<rect x="3" y="3" width="18" height="18" rx="4"/><path d="m8 12 3 3 5-6"/>', clip:'<path d="m21.4 11-8.8 8.8a5.5 5.5 0 0 1-7.8-7.8l8.8-8.8a3.7 3.7 0 0 1 5.2 5.2l-8.8 8.8a1.8 1.8 0 0 1-2.6-2.6l8.1-8.1"/>',
+  done:'<circle cx="12" cy="12" r="9"/><path d="m8 12.5 3 3 5-6"/>' };
+const kbxI = k => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${KBX_I[k]}</svg>`;
+const kbxDesc = t => { const d = String(t?.description || '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim(); return d.length > 110 ? d.slice(0, 108).trim() + '…' : d; };
+function kbCardHtml({ p, s, x, st }, all, o = {}){
+  const t = taskFor(p.id, s.id, x.id); const pr = t ? taskProgress(t) : null; const due = t?.due_date || x.due_date || ''; const start = t?.start_date || ''; const done = st === 'done'; const t0 = today();
+  const can = canEditProject(p) && !GUEST; const mv = canMoveKb(p); const key = `${p.id}|${s.id}|${x.id}`;
+  const late = due && due < t0 && !done, soon = !late && !done && due && due <= addDays(t0, 1);
+  const days = due && !done ? Math.round((new Date(due) - new Date(t0)) / 864e5) : null;
+  const dueTxt = !due ? (done ? '' : 'без срока') : (start ? rangeTxt(start, due) : fmt(due)) + (days == null ? '' : late ? ` · просрочено ${-days} дн.` : days === 0 ? ' · сегодня' : days === 1 ? ' · завтра' : '');
+  const desc = kbxDesc(t); const nm = (t?.mats || []).length; const rem = t?.remind?.at;
+  const chip = (cls, ico, txt, title) => `<span class="kbx-c ${cls}"${title ? ` title="${esc(title)}"` : ''}>${kbxI(ico)}${txt}</span>`;
+  return `<button class="pf-card kb-card kbx st-${st}${late ? ' late' : ''}" data-tgsub="${key}" ${o.drag && mv ? `draggable="true" data-kbdrag="${key}"` : ''} aria-label="${esc(s.name)}: ${esc(x.name)}">
+    <span class="kbx-top"><span class="kb-dept" style="--kh:${kbHue(s.name)}">${deptIco(s.name)}${esc(s.name)}</span>${all ? `<span class="ab-ip"><i style="--bc:${tgColor(p)}"></i>${esc(p.name)}</span>` : ''}${t?.priority ? `<span class="kbx-pri">${priIco(t.priority)}</span>` : ''}</span>
+    <b class="kbx-t">${x.cycle ? `<span class="ct-ico${x.extra ? ' x' : ''}${isStories(x) ? ' st' : ''}">${ctIco(x)}</span>` : ''}${esc(x.name)}</b>
+    ${desc && !done ? `<span class="kbx-d">${esc(desc)}</span>` : ''}
+    <span class="kbx-meta">${isLifeP(p) ? '' : `<span class="kb-type t-${kbTT(x)}"${can ? ` data-kbtt="${key}" role="button" tabindex="0"` : ''} title="${KB_TYPE_HINT[kbTT(x)]}${can ? '. Нажмите, чтобы сменить' : ''}">${kbTT(x) === 'strat' ? 'Стратегическая' : 'Операционная'}</span>`}
+      ${dueTxt ? chip(`kbx-due${late ? ' late' : soon ? ' soon' : !due ? ' none' : ''}`, 'cal', esc(dueTxt), !due ? 'У задачи нет срока — поставьте его в карточке' : '') : ''}
+      ${rem && !done ? chip('kbx-rem', 'bell', esc(remShort(rem)), 'Напоминание') : ''}
+      ${pr && pr.total ? chip(`kbx-ck${pr.n === pr.total ? ' full' : ''}`, 'ck', `${pr.n}/${pr.total}`, 'Чек-лист') : ''}
+      ${nm ? chip('kbx-files', 'clip', nm, 'Файлы и ссылки') : ''}</span>
+    ${pr && pr.total && !done ? `<span class="kbx-bar"><i style="width:${pr.pct}%"></i></span>` : ''}
+    <span class="kbx-foot">${whoChip(x.cycle ? contentWho(p, s, x, t) : whoId(p, s, t))}${done ? `<span class="kbx-ok">${kbxI('done')}Готово</span>` : mv ? `<span class="kb-next kbx-next" role="button" tabindex="0" data-kbnext="${key}|${st === 'todo' ? 'doing' : 'done'}" title="${st === 'todo' ? 'Взять в работу' : 'Отметить готовой'}">${st === 'todo' ? 'В работу →' : 'Готово ✓'}</span>` : ''}</span></button>`;
+}
 function kanbanHtml(boards, all = false){
   const t0 = today(); const items = kbItems(boards);
   const depts = [...new Map([...items.map(i => [norm(i.s.name), i.s.name]), ...boards.flatMap(p => p.stages.filter(s => s.custom && !isMaint(s)).map(s => [norm(s.name), s.name]))]).values()];
@@ -7079,13 +7129,7 @@ function kanbanHtml(boards, all = false){
     ${ui.kbFOpen ? `<div class="kb-fpanel">
     ${boards.every(isLifeP) ? '' : `<div class="kb-frow" role="group" aria-label="Тип задачи">${chip('data-kbtype', '', 'Все задачи', !ui.kbType)}${chip('data-kbtype', 'strat', 'Стратегические', ui.kbType === 'strat', cntT('strat'))}${chip('data-kbtype', 'oper', 'Операционные', ui.kbType === 'oper', cntT('oper'))}</div>`}
     <div class="kb-frow" role="group" aria-label="Сроки">${chip('data-kbdue', '', 'Все сроки', !ui.kbDue)}${chip('data-kbdue', 'late', 'Просрочено', ui.kbDue === 'late', cntD('late'))}${chip('data-kbdue', 'today', 'На сегодня', ui.kbDue === 'today', cntD('today'))}${chip('data-kbdue', 'week', 'На неделю', ui.kbDue === 'week', cntD('week'))}${chip('data-kbdue', 'none', 'Без срока', ui.kbDue === 'none', cntD('none'))}</div></div>` : ''}</div>`;
-  const card = ({ p, s, x, st }) => { const t = taskFor(p.id, s.id, x.id); const pr = t ? taskProgress(t) : null; const due = t?.due_date || x.due_date || ''; const done = st === 'done';
-    const can = canEditProject(p) && !GUEST; const mv = canMoveKb(p);
-    return `<button class="pf-card kb-card${done ? ' done' : ''}" data-tgsub="${p.id}|${s.id}|${x.id}" ${mv ? `draggable="true" data-kbdrag="${p.id}|${s.id}|${x.id}"` : ''} aria-label="${esc(s.name)}: ${esc(x.name)}">
-      <span class="kb-tags"><span class="kb-dept" style="--kh:${kbHue(s.name)}">${deptIco(s.name)}${esc(s.name)}</span>${isLifeP(p) ? '' : `<span class="kb-type t-${kbTT(x)}"${can ? ` data-kbtt="${p.id}|${s.id}|${x.id}" role="button" tabindex="0"` : ''} title="${KB_TYPE_HINT[kbTT(x)]}${can ? '. Нажмите, чтобы сменить' : ''}">${kbTT(x) === 'strat' ? 'Стратегическая' : 'Операционная'}</span>`}${all ? `<span class="ab-ip"><i style="--bc:${tgColor(p)}"></i>${esc(p.name)}</span>` : ''}</span>
-      <b>${priIco(t?.priority)}${x.cycle ? `<span class="ct-ico${x.extra ? ' x' : ''}${isStories(x) ? ' st' : ''}">${ctIco(x)}</span>` : ''}${esc(x.name)}</b>
-      <small>${whoChip(x.cycle ? contentWho(p, s, x, t) : whoId(p, s, t))}${due ? ` · <span class="pf-due${due < t0 && !done ? ' late' : ''}">${t?.start_date ? rangeTxt(t.start_date, due) : 'срок ' + fmt(due)}</span>` : !done ? ' · <span class="pf-due nodue" title="У задачи нет срока — поставьте его в карточке">без срока</span>' : ''}</small>
-      ${pr && pr.total && !done ? `${progTiles(pr)}<small class="pg-n">${pr.n} из ${pr.total}</small>` : ''}${mv && st !== 'done' ? `<span class="kb-next" role="button" tabindex="0" data-kbnext="${p.id}|${s.id}|${x.id}|${st === 'todo' ? 'doing' : 'done'}" title="${st === 'todo' ? 'В работу' : 'Готово'}">${st === 'todo' ? 'В работу →' : 'Готово ✓'}</span>` : ''}</button>`; };
+  const card = i => kbCardHtml(i, all, { drag:true });
   const p0 = boards.length === 1 ? boards[0] : null; const canAdd = p0 && canEditProject(p0) && !GUEST;
   const addDepts = p0 ? kbDeptStages(p0) : [];   // «Контента» в выборе отдела нет
   const defDept = addDepts.find(s => norm(s.name) === ui.kbDept)?.id || ui.kbAddDept || addDepts[0]?.id;
@@ -8268,7 +8312,8 @@ const mainDoc = (patch = {}) => ({ color:spColor(''), icon:spIcon(''), name:spac
 const mainName = () => spaces.mainName || 'Основное';
 const spKindOf = id => normKind(id === SPACE && !ORG ? db?.prefs?.kind : (id ? spaces.list.find(x => x.id === id)?.kind : spaces.mainKind));
 // Пространства как в Arc: у каждого свой цвет — им окрашены логотип, панель и акценты
-const SP_COLORS = ['#7C6CF6', '#3B82F6', '#06B6D4', '#10B981', '#84CC16', '#F59E0B', '#F97316', '#EF4444', '#EC4899', '#A855F7'];
+const SP_COLORS = ['#7C6CF6', '#3B82F6', '#06B6D4', '#10B981', '#84CC16', '#F59E0B', '#F97316', '#EF4444', '#EC4899', '#A855F7', '#71717A', '#64748B', '#78716C', '#52525B', '#A1A1AA', '#27272A'];   // последние шесть — нейтральные (серый, сланец, камень, графит, светло-серый, почти чёрный)
+const SP_HASH_COLORS = SP_COLORS.slice(0, 10);
 const SPC_KEY = 'kz-space-colors';
 // иконки пространств (линии 24×24)
 const SP_ICONS = {
@@ -8297,7 +8342,7 @@ function spIcon(id){
   const x = spaces.list.find(v => v.id === id); return x?.icon || hashIcon(id);
 }
 const spColorsCache = () => { try { return JSON.parse(localStorage.getItem(SPC_KEY) || '{}'); } catch(e) { return {}; } };
-const hashColor = id => SP_COLORS[[...String(id)].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 7) % SP_COLORS.length];
+const hashColor = id => SP_HASH_COLORS[[...String(id)].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 7) % SP_HASH_COLORS.length];
 function spColor(id){
   if (!id) return spaces.mainColor || spColorsCache()[''] || SP_COLORS[0];
   const x = spaces.list.find(v => v.id === id); return x?.color || spColorsCache()[id] || hashColor(id);
