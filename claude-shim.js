@@ -540,25 +540,12 @@
     if (!res.ok) throw { code: (body && body.error && body.error.code) || 'unavailable', message: body && body.error && body.error.message };
     return body;
   }
-  // расшифровка голоса: base64 звука → /api/transcribe (Whisper на сервере) → текст
-  async function transcribe(b64, mime) {
-    await ensureSession();
-    var cur = await sb.auth.getSession();
-    var token = cur.data && cur.data.session ? cur.data.session.access_token : '';
-    var res;
-    try { res = await fetch('/api/transcribe', { method: 'POST', headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token }, body: JSON.stringify({ audio: b64, mime: mime }) }); }
-    catch (e) { throw { code: 'unavailable', message: 'Нет связи с сервером. Проверьте интернет.' }; }
-    var body = null; try { body = await res.json(); } catch (e) { /* пусто */ }
-    if (!res.ok) throw { code: (body && body.error && body.error.code) || 'unavailable', message: body && body.error && body.error.message };
-    return String((body && body.text) || '');
-  }
   var sample = async function (prompt, opts) {
     opts = opts || {};
     var r = await callSample({ prompt: prompt, mode: 'text', modelTier: opts.modelTier || 'default' });
     if (typeof opts.onText === 'function') { try { opts.onText({ text: r.text }); } catch (e) { /* ничего */ } }
     return { text: r.text };
   };
-  sample.transcribe = transcribe;
   sample.json = async function (prompt, opts) {
     opts = opts || {};
     var images = await prepareImages(opts.images);

@@ -3495,13 +3495,21 @@ body.pro-top .pm-more{width:min(440px,calc(100vw - 32px))!important}
 .w12-bank>span{display:grid;gap:4px}.w12-bank small{font-size:11.5px;font-weight:700;color:var(--muted)}.w12-bank b{font-size:12.5px;font-weight:600}.w12-bank .rt-cb{width:120px;color:var(--ink)}
 
 /* звание в шапке доски */
-.pf-rank{margin-left:auto;display:flex;align-items:center;gap:12px;padding:8px 14px 8px 8px;border-radius:14px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font:inherit;text-align:left;cursor:pointer}
+.pf-rank{width:100%;display:grid;grid-template-columns:auto minmax(150px,auto) minmax(0,1fr) auto;align-items:center;gap:28px;margin:0 0 18px;padding:18px 24px;border-radius:18px;border:1px solid var(--line);background:linear-gradient(135deg,color-mix(in srgb,var(--ink) 6%,var(--surface)),var(--surface) 60%);color:var(--ink);font:inherit;text-align:left;cursor:pointer;transition:border-color .15s}
 .pf-rank:hover{border-color:var(--line-strong)}
-.pf-rank img{width:46px;height:auto;filter:drop-shadow(0 3px 6px rgba(0,0,0,.35))}
-.pf-rank>span{display:grid;gap:3px;min-width:150px}.pf-rank small{font-size:11px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
-.pf-rank b{font-size:16px;font-weight:800}.pf-rank .rt-cb{width:150px;color:var(--ink)}.pf-rank em{font-style:normal;font-size:12px;color:var(--muted)}
+.pf-rank small{display:block;font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.07em}
+.pf-rank em{display:block;font-style:normal;font-size:12.5px;color:var(--muted)}
+.pr-em{width:92px;height:auto;filter:drop-shadow(0 6px 14px rgba(0,0,0,.45))}
+.pr-main{display:grid;gap:4px}.pr-main b{font-size:28px;font-weight:800;letter-spacing:-.02em;line-height:1.1}
+.pr-track{position:relative;height:56px;margin:0 18px}
+.pr-line{position:absolute;left:0;right:0;top:50%;height:6px;margin-top:-3px;border-radius:3px;background:color-mix(in srgb,var(--ink) 12%,transparent);overflow:hidden}.pr-line>i{display:block;height:100%;border-radius:3px;background:var(--ink)}
+.pr-tk{position:absolute;top:50%;transform:translate(-50%,-50%);display:grid;place-items:center}
+.pr-tk img{width:30px;height:auto;filter:grayscale(1) brightness(.55);opacity:.55;transition:.15s}
+.pr-tk.on img{filter:none;opacity:1}.pr-tk.cur img{width:44px;filter:drop-shadow(0 3px 8px rgba(0,0,0,.5))}
+.pr-next{display:flex;align-items:center;gap:12px;padding-left:24px;border-left:1px solid var(--line)}.pr-next img{width:52px;height:auto;filter:grayscale(.6);opacity:.85}.pr-next b{display:block;font-size:16px;font-weight:700}
 body.pro .pf-head{align-items:center!important;gap:12px}
-@media (max-width:760px){.pf-rank>span{min-width:0}.pf-rank .rt-cb{width:90px}}
+@media (max-width:1100px){.pf-rank{grid-template-columns:auto 1fr auto;gap:18px}.pr-track{grid-column:1/-1;grid-row:2;margin:0 22px}}
+@media (max-width:760px){.pf-rank{grid-template-columns:auto 1fr;padding:14px 16px}.pr-em{width:64px}.pr-main b{font-size:22px}.pr-next{grid-column:1/-1;border-left:0;padding-left:0}.pr-track{grid-row:auto}.pr-tk img{width:22px}.pr-tk.cur img{width:34px}}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="/config.js"></script>
@@ -7486,8 +7494,16 @@ const rtNext = w => { const g = (w.goals || [])[0]; if (!g) return null; const n
 const rtChip = (w, fallback) => { const r = rtNext(w); if (!r) return fallback;
   return `<small class="rt-chip"><i class="rt-cb"><i style="width:${r.st}%"></i></i>${r.nx ? `до ${MG_GEN[r.nx[1]]} ${w12Fmt(r.left)}` : r.t[3]}</small>`; };
 // звание в шапке доски: направление этой доски недели (или текущее), эмблема, название, полоса и «до … ещё N»; клик — «Рейтинг»
-const pfRankHtml = p => { const w = w12OfBoard(p.id)?.w || w12(); const r = rtNext(w); if (!r) return '';
-  return `<button type="button" class="pf-rank" data-view-go="rating" title="Рейтинг"><img src="/ranks/${r.t[1]}.png" alt=""><span><small>Звание · ${esc(w12Name(w))}</small><b>${r.t[3]}</b><i class="rt-cb"><i style="width:${r.st}%"></i></i><em>${r.nx ? `до «${r.nx[3]}» ещё ${w12Fmt(r.left)} ${esc(r.u)}` : 'высшее звание'}</em></span></button>`; };
+const pfRankHtml = p => { const w = w12OfBoard(p.id)?.w || w12(); const g = (w.goals || [])[0]; const r = rtNext(w); if (!r || !g) return '';
+  const now = mgNow(g), pc = Math.max(0, Math.min(100, mgPct(g, now)));
+  // дорожка всех званий: точка на каждом пороге, заливка до текущего значения (шкала 0–100% цели, «Легенда» — сверх цели)
+  const track = MG_TIERS.filter(x => x[0] <= 100).map(x => `<i class="pr-tk${pc >= x[0] ? ' on' : ''}${x[1] === r.t[1] ? ' cur' : ''}" style="left:${x[0]}%"><img src="/ranks/${x[1]}.png" alt="" title="${x[3]} · ${w12Fmt(mgVal(g, x[0]))} ${esc(r.u)}"></i>`).join('');
+  return `<button type="button" class="pf-rank" data-view-go="rating" title="Открыть «Рейтинг»">
+    <img class="pr-em" src="/ranks/${r.t[1]}.png" alt="">
+    <span class="pr-main"><small>Звание · ${esc(w12Name(w))}</small><b>${r.t[3]}</b><em>${w12Fmt(now)} из ${w12Fmt(+g.target || 0)} ${esc(r.u)} · ${Math.max(0, mgPct(g, now))}% цели</em></span>
+    <span class="pr-track"><span class="pr-line"><i style="width:${pc}%"></i></span>${track}</span>
+    <span class="pr-next">${r.nx ? `<img src="/ranks/${r.nx[1]}.png" alt=""><span><small>Следующее</small><b>${r.nx[3]}</b><em>ещё ${w12Fmt(r.left)} ${esc(r.u)}</em></span>` : `<span><small>Высшее звание</small><b>${r.t[3]}</b></span>`}</span>
+  </button>`; };
 const rtMini = w => { const t = rtTier(w); return t ? `<img class="rt-mini" src="/ranks/${t[1]}.png" alt="" title="Звание: ${t[3]}" draggable="false">` : ''; };
 function renderRating(){
   const dirs = w12Dirs().filter(w => w.start || (w.goals || []).length);
@@ -7590,34 +7606,14 @@ async function mbAi(){
   } catch(e) { ui.mbMsg = sampleErr ? sampleErr(e) : (e.message || 'Ошибка'); }
   ui.mbBusy = false; if ($('.mb-pm')) openMbPrizes();
 }
-let mbRecog = null, mbRec = null;
-// голос: запись звука (MediaRecorder) → расшифровка на сервере (Whisper, /api/transcribe) — работает и в Safari, и в приложении на iPhone;
-// если запись недоступна — распознавание речи браузера
+let mbRecog = null;
+// голос: распознавание речи браузера (ru-RU) → текст в поле; дальше Claude («Собрать призы») сам разбирает пожелания,
+// ставит цены и шансы. Звук никуда не отправляем — отдельный сервис расшифровки не нужен.
 async function mbMic(){
-  if (mbRec){ mbRec.stop(); return; }
   if (mbRecog){ mbRecog.stop(); return; }
   ui.mbWish = $('#mbWish')?.value || ui.mbWish || '';
-  if (window.MediaRecorder && navigator.mediaDevices?.getUserMedia){
-    let stream; try { stream = await navigator.mediaDevices.getUserMedia({ audio:true }); } catch(e) { toast('Разрешите доступ к микрофону'); return; }
-    const mime = ['audio/webm;codecs=opus', 'audio/webm', 'audio/mp4', 'audio/ogg'].find(t => MediaRecorder.isTypeSupported?.(t)) || '';
-    const chunks = []; mbRec = new MediaRecorder(stream, mime ? { mimeType:mime } : undefined);
-    mbRec.ondataavailable = ev => { if (ev.data?.size) chunks.push(ev.data); };
-    mbRec.onstop = async () => {
-      stream.getTracks().forEach(t => t.stop()); const type = mbRec.mimeType || mime || 'audio/webm'; mbRec = null; ui.mbRec = false;
-      const blob = new Blob(chunks, { type }); if (!blob.size){ openMbPrizes(); return; }
-      ui.mbMsg = 'Расшифровываю…'; openMbPrizes();
-      try {
-        const b64 = await new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(String(r.result).split(',')[1] || ''); r.onerror = no; r.readAsDataURL(blob); });
-        const smp = await getSample(); if (!smp?.transcribe) throw { message:'Голос доступен после входа в аккаунт' };
-        const text = await smp.transcribe(b64, type);
-        ui.mbWish = [ui.mbWish, text].filter(Boolean).join(' ').trim(); ui.mbMsg = text ? 'Готово — проверьте текст и нажмите «Собрать призы»' : 'Ничего не расслышал — попробуйте ещё раз';
-      } catch(e) { ui.mbMsg = (e?.code === 'no_stt' ? 'Расшифровка голоса не настроена на сервере. ' : '') + (e?.message || 'Не получилось расшифровать'); }
-      if ($('.mb-pm')) openMbPrizes();
-    };
-    mbRec.start(); ui.mbRec = true; ui.mbMsg = ''; openMbPrizes(); return;
-  }
   const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-  if (!SR){ toast('Голосовой ввод в этом браузере не работает — напишите текстом'); return; }
+  if (!SR){ toast('Голосовой ввод в этом браузере не работает — откройте в Chrome или Safari, или напишите текстом'); return; }
   const base = ui.mbWish ? ui.mbWish.trim() + ' ' : '';
   mbRecog = new SR(); mbRecog.lang = 'ru-RU'; mbRecog.continuous = true; mbRecog.interimResults = true; let fin = '';
   mbRecog.onresult = ev => { let tmp = ''; for (let i = ev.resultIndex; i < ev.results.length; i++){ const t = ev.results[i][0].transcript; if (ev.results[i].isFinal) fin += t + ' '; else tmp += t; }
@@ -12585,12 +12581,12 @@ function renderProjectFocus(mine = false){
       <div class="pf-main">
         <div class="pf-head">
           <div><h2>${mine ? esc(p.name) : `<button class="link-plain" data-open="${p.id}">${esc(p.name)}</button>`}</h2>
-            <small>${mine ? `${esc(p.client)}, ваша роль: ${ROLE_RU[role].toLowerCase()}, владелец: <span class="owner-name">…</span>` : `${p.client ? `${esc(p.client)}, ` : ''}PM ${esc(short(p.pm_id))}${execTxt(p)}${isInfoBoardP(p) ? '' : `, финиш ${fmt(plannedEnd(p))}`}`}</small>
+            <small>${mine ? `${esc(p.client)}, ваша роль: ${ROLE_RU[role].toLowerCase()}, владелец: <span class="owner-name">…</span>` : `${p.client ? `${esc(p.client)}, ` : ''}${PRO ? '' : `PM ${esc(short(p.pm_id))}`}${execTxt(p)}${isInfoBoardP(p) ? '' : `, финиш ${fmt(plannedEnd(p))}`}`}</small>
           </div>
           
-          ${PRO && !mine && isInfoBoardP(p) ? pfRankHtml(p) : ''}
           ${!mine ? `<button class="icon-btn pf-shareic${shareCount(p) ? ' on' : ''}" data-share="${p.id}" title="Поделиться проектом${shareCount(p) ? ` · доступ у ${shareCount(p)}` : ''}" aria-label="Поделиться проектом">${SHARE_ICON}${shareCount(p) ? `<span>${shareCount(p)}</span>` : ''}</button>` : ''}
         </div>
+        ${PRO && !mine && isInfoBoardP(p) ? pfRankHtml(p) : ''}
         ${!mine && !isInfoBoardP(p) ? `<div class="pf-sort">${canEdit && !GUEST ? `<button type="button" class="ghost pf-editbtn${ui.pfEdit ? ' on' : ''}" data-pfedit aria-pressed="${!!ui.pfEdit}">${ui.pfEdit ? 'Готово' : `${ICON_EDIT}${isInfoBoardP(p) ? 'Отделы' : 'Редактировать доску'}`}</button>` : ''}<label class="hint" for="pfSort">Карточки:</label><select id="pfSort" aria-label="Порядок карточек в столбиках">${Object.entries(CARD_SORT).map(([k, l]) => `<option value="${k}" ${cardSortMode() === k ? 'selected' : ''}>${l}</option>`).join('')}</select></div>` : ''}
         <div class="pf-board">${cols || (isInfoBoardP(p) && !ui.pfEdit ? '<p class="hint pf-noall">Задач пока нет — добавьте их в «Канбане».</p>' : '')}${canEdit && !mine && !GUEST && ui.pfEdit ? '<button type="button" class="col-add pf-coladd" data-pfscol><span aria-hidden="true">+</span>Столбик</button>' : ''}</div>
       </div>
