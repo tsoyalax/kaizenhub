@@ -3501,15 +3501,13 @@ body.pro-top .pm-more{width:min(440px,calc(100vw - 32px))!important}
 .pf-rank em{display:block;font-style:normal;font-size:12.5px;color:var(--muted)}
 .pr-em{width:92px;height:auto;filter:drop-shadow(0 6px 14px rgba(0,0,0,.45))}
 .pr-main{display:grid;gap:4px}.pr-main b{font-size:28px;font-weight:800;letter-spacing:-.02em;line-height:1.1}
-.pr-track{position:relative;height:56px;margin:0 18px}
-.pr-line{position:absolute;left:0;right:0;top:50%;height:6px;margin-top:-3px;border-radius:3px;background:color-mix(in srgb,var(--ink) 12%,transparent);overflow:hidden}.pr-line>i{display:block;height:100%;border-radius:3px;background:var(--ink)}
-.pr-tk{position:absolute;top:50%;transform:translate(-50%,-50%);display:grid;place-items:center}
-.pr-tk img{width:30px;height:auto;filter:grayscale(1) brightness(.55);opacity:.55;transition:.15s}
-.pr-tk.on img{filter:none;opacity:1}.pr-tk.cur img{width:44px;filter:drop-shadow(0 3px 8px rgba(0,0,0,.5))}
-.pr-next{display:flex;align-items:center;gap:12px;padding-left:24px;border-left:1px solid var(--line)}.pr-next img{width:52px;height:auto;filter:grayscale(.6);opacity:.85}.pr-next b{display:block;font-size:16px;font-weight:700}
+.pr-track{display:grid;gap:10px;margin:0 8px}
+.pr-line{height:10px;border-radius:5px;background:color-mix(in srgb,var(--ink) 12%,transparent);overflow:hidden}.pr-line>i{display:block;height:100%;border-radius:5px;background:var(--ink)}
+.pr-ends{display:flex;justify-content:space-between;align-items:baseline;gap:12px}.pr-ends small{letter-spacing:.04em}.pr-ends b{font-size:15px;font-weight:800}
+.pr-next{display:flex;align-items:center;gap:12px;padding-left:24px;border-left:1px solid var(--line)}.pr-next img{width:60px;height:auto;filter:grayscale(.5);opacity:.9}.pr-next b{display:block;font-size:16px;font-weight:700}
 body.pro .pf-head{align-items:center!important;gap:12px}
-@media (max-width:1100px){.pf-rank{grid-template-columns:auto 1fr auto;gap:18px}.pr-track{grid-column:1/-1;grid-row:2;margin:0 22px}}
-@media (max-width:760px){.pf-rank{grid-template-columns:auto 1fr;padding:14px 16px}.pr-em{width:64px}.pr-main b{font-size:22px}.pr-next{grid-column:1/-1;border-left:0;padding-left:0}.pr-track{grid-row:auto}.pr-tk img{width:22px}.pr-tk.cur img{width:34px}}
+@media (max-width:1100px){.pf-rank{grid-template-columns:auto 1fr auto;gap:18px}.pr-track{grid-column:1/-1;grid-row:2;margin:0}}
+@media (max-width:760px){.pf-rank{grid-template-columns:auto 1fr;padding:14px 16px}.pr-em{width:64px}.pr-main b{font-size:22px}.pr-next{grid-column:1/-1;border-left:0;padding-left:0}.pr-track{grid-row:auto}}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="/config.js"></script>
@@ -7495,13 +7493,12 @@ const rtChip = (w, fallback) => { const r = rtNext(w); if (!r) return fallback;
   return `<small class="rt-chip"><i class="rt-cb"><i style="width:${r.st}%"></i></i>${r.nx ? `до ${MG_GEN[r.nx[1]]} ${w12Fmt(r.left)}` : r.t[3]}</small>`; };
 // звание в шапке доски: направление этой доски недели (или текущее), эмблема, название, полоса и «до … ещё N»; клик — «Рейтинг»
 const pfRankHtml = p => { const w = w12OfBoard(p.id)?.w || w12(); const g = (w.goals || [])[0]; const r = rtNext(w); if (!r || !g) return '';
-  const now = mgNow(g), pc = Math.max(0, Math.min(100, mgPct(g, now)));
-  // дорожка всех званий: точка на каждом пороге, заливка до текущего значения (шкала 0–100% цели, «Легенда» — сверх цели)
-  const track = MG_TIERS.filter(x => x[0] <= 100).map(x => `<i class="pr-tk${pc >= x[0] ? ' on' : ''}${x[1] === r.t[1] ? ' cur' : ''}" style="left:${x[0]}%"><img src="/ranks/${x[1]}.png" alt="" title="${x[3]} · ${w12Fmt(mgVal(g, x[0]))} ${esc(r.u)}"></i>`).join('');
+  const now = mgNow(g);
+  const from = mgVal(g, r.t[0]), to = r.nx ? mgVal(g, r.nx[0]) : from;
   return `<button type="button" class="pf-rank" data-view-go="rating" title="Открыть «Рейтинг»">
     <img class="pr-em" src="/ranks/${r.t[1]}.png" alt="">
     <span class="pr-main"><small>Звание · ${esc(w12Name(w))}</small><b>${r.t[3]}</b><em>${w12Fmt(now)} из ${w12Fmt(+g.target || 0)} ${esc(r.u)} · ${Math.max(0, mgPct(g, now))}% цели</em></span>
-    <span class="pr-track"><span class="pr-line"><i style="width:${pc}%"></i></span>${track}</span>
+    <span class="pr-track"><span class="pr-line"><i style="width:${r.st}%"></i></span><span class="pr-ends"><small>${r.t[3]} · ${w12Fmt(from)}</small><b>${r.st}%</b><small>${r.nx ? `${r.nx[3]} · ${w12Fmt(to)}` : 'максимум'}</small></span></span>
     <span class="pr-next">${r.nx ? `<img src="/ranks/${r.nx[1]}.png" alt=""><span><small>Следующее</small><b>${r.nx[3]}</b><em>ещё ${w12Fmt(r.left)} ${esc(r.u)}</em></span>` : `<span><small>Высшее звание</small><b>${r.t[3]}</b></span>`}</span>
   </button>`; };
 const rtMini = w => { const t = rtTier(w); return t ? `<img class="rt-mini" src="/ranks/${t[1]}.png" alt="" title="Звание: ${t[3]}" draggable="false">` : ''; };
