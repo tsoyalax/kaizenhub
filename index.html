@@ -3477,6 +3477,12 @@ body.pro .kb-in .in-go,body.pro .kb-in .in-go:hover{background:var(--ink)!import
 body.pro .w12-wk.cur{box-shadow:none!important}
 body.pro .mb-btn{animation:none!important;box-shadow:none!important}
 body.pro .rd-done{opacity:.35}
+
+/* выбранная на дороге неделя — одна карточка под дорогой */
+.w12-grid.w12-one{display:block!important}.w12-grid.w12-one .w12-wk{max-width:760px}
+.w12-rn.sel{outline:3px solid var(--ink);outline-offset:3px}
+.w12-rn{cursor:pointer}
+body.pro-top .pm-more{width:min(440px,calc(100vw - 32px))!important}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="/config.js"></script>
@@ -6568,7 +6574,8 @@ function pmMore(spacesFirst){
   const all = sideSpaces();
   const spacesHtml = all.length ? `<div class="pm-sgrp"><small>Пространства</small><div class="pm-spl">${all.map(x => `<button type="button" class="pm-spi${x.cur ? ' cur' : ''}" data-sidesp="${x.id}" style="--c:${x.color}"><span>${spIco(x.icon)}</span><b>${esc(x.name)}</b>${x.cur ? pmSvg(PM_I.check) : ''}</button>`).join('')}</div></div>` : '';
   const viewsHtml = `<div class="pm-sgrp"><small>Разделы</small><div class="pm-vl">${views.map(v => `<button type="button" data-pmview="${v}" aria-current="${ui.view === v ? 'page' : 'false'}">${MNAV[v]?.[1] || ''}<b>${esc(MNAV[v]?.[0] || v)}</b>${pmSvg(PM_I.chev)}</button>`).join('')}</div></div>`;
-  pmSheet('', `${spacesFirst ? spacesHtml + viewsHtml : viewsHtml + spacesHtml}<div class="pm-foot">${sideFoot()}</div>`, 'pm-more');
+  const vh = document.body.classList.contains('pro-top') ? '' : viewsHtml;   // на компьютере разделы и так в шапке — в меню только пространства и профиль
+  pmSheet('', `${spacesFirst ? spacesHtml + vh : vh + spacesHtml}<div class="pm-foot">${sideFoot()}</div>`, 'pm-more');
 }
 function pmFilter(){
   const row = (label, key, opts) => `<div class="pm-sgrp"><small>${label}</small><div class="kb-frow">${opts.map(([v, l]) => `<button type="button" class="kb-chip${(ui[key] || '') === v ? ' on' : ''}" data-pmf="${key}|${v}" aria-pressed="${(ui[key] || '') === v}">${l}</button>`).join('')}</div></div>`;
@@ -6625,7 +6632,7 @@ function pmW12(){
   (app.querySelector('.w12') || app.firstElementChild)?.classList.add('pm-w12');
   const secs = [...app.querySelectorAll('.w12-wk')]; if (!secs.length) return;
   const curN = +((secs.find(x => x.classList.contains('cur')) || secs[0]).id.replace('w12w', '')) || 1;
-  const openN = ui.pmWk || curN;
+  const openN = secs.length === 1 ? +secs[0].id.replace('w12w', '') : (ui.pmWk || curN);
   secs.forEach(sec => { const n = +sec.id.replace('w12w', ''); const open = n === openN;
     sec.classList.toggle('pm-shut', !open);
     sec.querySelector('header')?.insertAdjacentHTML('beforeend', `<button type="button" class="pm-wtog" data-pmwk="${n}" aria-expanded="${open}" aria-label="${open ? 'Свернуть' : 'Открыть'} неделю ${n}">${pmSvg(PM_I.down)}</button>`); });
@@ -6633,7 +6640,7 @@ function pmW12(){
 document.addEventListener('click', e => {
   if (!proM() || ui.view !== 'w12') return;
   const b = e.target.closest?.('[data-pmwk]'); if (b){ e.preventDefault(); e.stopPropagation(); const n = +b.dataset.pmwk; ui.pmWk = (ui.pmWk || 0) === n && !app.querySelector(`#w12w${n}.pm-shut`) ? -1 : n; render(); return; }
-  const seg = e.target.closest?.('.w12-seg, .w12-rn'); if (seg){ e.preventDefault(); const n = +(seg.getAttribute('href') || '').replace('#w12w', ''); if (n){ ui.pmWk = n; render(); setTimeout(() => document.getElementById('w12w' + n)?.scrollIntoView({ behavior:'smooth', block:'start' }), 30); } return; }
+  const seg = e.target.closest?.('.w12-seg'); if (seg){ e.preventDefault(); const n = +(seg.getAttribute('href') || '').replace('#w12w', ''); if (n){ ui.pmWk = n; render(); setTimeout(() => document.getElementById('w12w' + n)?.scrollIntoView({ behavior:'smooth', block:'start' }), 30); } return; }
   const sh = e.target.closest?.('.w12-wk.pm-shut'); if (sh && !e.target.closest('button, a, select, textarea, input')){ e.preventDefault(); e.stopPropagation(); ui.pmWk = +sh.id.replace('w12w', ''); render(); }
 }, true);
 function renderProduction(){
@@ -7355,6 +7362,11 @@ function mgRankHtml(w){
     <div class="rk-b">${nb ? `<button type="button" class="rk-box" data-mbopen>${MB_GIFT}Открыть бокс<i>${nb}</i></button>` : ''}<button type="button" class="ghost" data-mgall="${g.id}">Все звания</button><button type="button" class="ghost" data-mbprizes>Призы</button></div></div>`;
 }
 // 12 недель — дорога: извилистая трасса с разметкой, на ней 12 остановок; пройденное подсвечено
+// выбранная на дороге неделя: ui.w12Sel (сбрасывается при смене направления), по умолчанию — текущая
+const w12Sel = open => { const n = +ui.w12Sel; return n >= 1 && n <= 12 ? n : Math.max(1, Math.min(12, open)); };
+
+document.addEventListener('click', e => { const b = e.target.closest?.('[data-w12pick]'); if (!b) return; e.preventDefault(); e.stopPropagation(); ui.w12Sel = +b.dataset.w12pick; ui.pmWk = ui.w12Sel; render(); }, true);
+document.addEventListener('click', e => { if (e.target.closest?.('[data-w12dir]')) ui.w12Sel = null; }, true);
 function w12RoadHtml(w, open, wk, closed, scores){
   const W = 1000, H = 230, N = 12;
   const pts = Array.from({ length:N }, (_, i) => { const t = i / (N - 1); return [50 + t * (W - 100), H / 2 + Math.sin(t * Math.PI * 2.25 + .4) * 62]; });
@@ -7362,8 +7374,9 @@ function w12RoadHtml(w, open, wk, closed, scores){
   for (let i = 0; i < N - 1; i++){ const p0 = pts[i - 1] || pts[i], p1 = pts[i], p2 = pts[i + 1], p3 = pts[i + 2] || p2;
     d += ` C${(p1[0] + (p2[0] - p0[0]) / 6).toFixed(1)} ${(p1[1] + (p2[1] - p0[1]) / 6).toFixed(1)} ${(p2[0] - (p3[0] - p1[0]) / 6).toFixed(1)} ${(p2[1] - (p3[1] - p1[1]) / 6).toFixed(1)} ${p2[0]} ${p2[1]}`; }
   const cur = Math.min(open, 12); const prog = Math.max(0, Math.min(100, (cur - 1) / (N - 1) * 100));
+  const sel = w12Sel(open);
   const node = (p, i) => { const n = i + 1; const st = closed(n) ? 'done' : n === cur && open <= 12 ? 'cur' : n > cur ? 'lock' : 'past';
-    return `<a href="#w12w${n}" class="w12-rn ${st}${n === wk ? ' cal' : ''}" style="left:${p[0] / W * 100}%;top:${p[1] / H * 100}%" title="Неделя ${n}${w.weeks[i].goal ? ': ' + esc(w.weeks[i].goal) : ''}${scores[i] != null ? ` · выполнение ${scores[i]}%` : ''}">
+    return `<a href="#w12w${n}" data-w12pick="${n}" aria-pressed="${n === sel}" class="w12-rn ${st}${n === wk ? ' cal' : ''}${n === sel ? ' sel' : ''}" style="left:${p[0] / W * 100}%;top:${p[1] / H * 100}%" title="Неделя ${n}${w.weeks[i].goal ? ': ' + esc(w.weeks[i].goal) : ''}${scores[i] != null ? ` · выполнение ${scores[i]}%` : ''}">
       ${st === 'cur' ? '<span class="w12-here">Вы здесь</span>' : ''}<b>${closed(n) ? '✓' : n}</b>${scores[i] != null ? `<small>${scores[i]}%</small>` : ''}</a>`; };
   return `<div class="w12-road" role="img" aria-label="Путь 12 недель: сейчас неделя ${cur}">
     <svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true">
@@ -7721,7 +7734,7 @@ function renderW12(){
     ${open <= 12 ? `<div class="w12-now"><div class="w12-now-l"><small>Цель этой недели · неделя ${cw}</small><b>${w.weeks[cw - 1].goal ? esc(w.weeks[cw - 1].goal) : '<span class="hint">Впишите цель недели в карточке ниже</span>'}</b>${(w.metrics || []).length ? `<div class="w12-ms">${w12MetricRows(w, cw, true)}</div>${w12Diag(w, cw)}` : ''}${w12Load(ca) ? `<p class="w12-wip ${w12Load(ca)}">⚠ Перегруз недели: ${ca} задач (норма до ${W12_WIP[0]}). Перекиньте часть в бэклог — иначе к пятнице закроется половина.</p>` : ''}</div>
       <div class="w12-now-r"><div class="w12-prog big"><i><b style="width:${wRate(cw) || 0}%"></b></i><span>${ca ? `${cd} из ${ca} задач · ${wRate(cw)}%` : 'нет задач'}</span></div>${cb ? `<button class="ghost" data-w12open="${cb.id}">Открыть доску</button>` : '<span class="hint">Привяжите доску к неделе ↓</span>'}${w12CloseBtn(cw, 'primary', `Закрыть неделю ${cw}`)}</div></div>` : ''}
     ${w12RoadHtml(w, open, wk, closed, scores)}
-    <div class="w12-grid">${Array.from({ length:12 }, (_, i) => card(i + 1)).join('')}</div>
+    <div class="w12-grid w12-one">${card(w12Sel(open))}</div>
     <div class="w12-foot"><button class="ghost" data-w12reset>Начать новые 12 недель</button></div></div>`;
 }
 document.addEventListener('click', e => { const g = e.target.closest?.('[data-view-go]'); if (g){ ui.view = g.dataset.viewGo; render(); scrollTo(0, 0); } });

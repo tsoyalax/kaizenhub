@@ -346,15 +346,15 @@ let n = 0; const ok = m => { n++; console.log('PASS ' + m); };
     assert.ok(!D.querySelector('.tabs [data-view="w12"]').hidden && D.getElementById('w12Start')); ok('дорожная карта: пункт меню и форма старта');
     D.getElementById('w12Goal').value = '1000 подписчиков'; D.getElementById('w12Date').value = E('addDays(today(), -8)');
     D.getElementById('w12Start').dispatchEvent(new w.Event('submit', { bubbles:true, cancelable:true })); await wait(30);
-    assert.ok(E('!!db.prefs.w12.weeks[0].board && !!projById(db.prefs.w12.weeks[0].board)')); ok('12 недель: при старте сама создаётся доска недели 1'); assert.equal(D.querySelectorAll('.w12-wk').length, 12); assert.ok(D.querySelector('.w12-wk.cur') === D.querySelectorAll('.w12-wk')[0] && /1 из 12/.test(D.querySelector('.w12-stat').textContent) && D.querySelector('.w12-rn.cur b')?.textContent === '1' && D.querySelector('.w12-rn.cal b')?.textContent === '2'); ok('дорожная карта: 12 недель; по задачам — 1-я (метка «Вы здесь»), по календарю — 2-я');
+    assert.ok(E('!!db.prefs.w12.weeks[0].board && !!projById(db.prefs.w12.weeks[0].board)')); ok('12 недель: при старте сама создаётся доска недели 1'); assert.equal(D.querySelectorAll('.w12-rn').length, 12); assert.equal(D.querySelectorAll('.w12-wk').length, 1); assert.ok(D.querySelector('.w12-wk.cur')?.id === 'w12w1' && /1 из 12/.test(D.querySelector('.w12-stat').textContent) && D.querySelector('.w12-rn.cur b')?.textContent === '1' && D.querySelector('.w12-rn.cal b')?.textContent === '2'); ok('дорожная карта: 12 недель; по задачам — 1-я (метка «Вы здесь»), по календарю — 2-я');
     E(`w12Items()[0].x.w12 = 2; render()`); await wait(30);
-    assert.equal(D.querySelectorAll('.w12-wk')[1].querySelectorAll('li').length, 1); ok('дорожная карта: задача привязана к неделе');
+    assert.equal((E(`ui.w12Sel = 2; render()`), D.querySelector('.w12-wk')).querySelectorAll('li').length, 1); ok('дорожная карта: задача привязана к неделе; нажатие на неделю на дороге показывает её карточку'); E(`ui.w12Sel = null; render()`);
     { const bs = D.querySelector('[data-w12board="1"]'); bs.value = 'new'; bs.dispatchEvent(new w.Event('change', { bubbles:true })); await wait(30);
       const pid = E('db.prefs.w12.weeks[0].board'); assert.ok(E(`projById('${pid}').name`) === 'Неделя 1'); ok('дорожная карта: к неделе 1 создана и привязана доска «Неделя 1»');
       E(`(() => { const p = projById('${pid}'); const s = p.stages.find(y => !isMaint(y) && !isCtStage(p, y)); (s.subs = s.subs || []).push({ id:'w1t', name:'Задача недели 1', done:false }); commit(); render(); })()`); await wait(30);
-      assert.ok(D.querySelectorAll('.w12-wk')[0].classList.contains('cur') && D.querySelectorAll('.w12-wk')[1].classList.contains('lock')); ok('дорожная карта: пока задачи доски не закрыты — неделя 2 закрыта замком');
+      assert.ok(D.querySelectorAll('.w12-rn')[0].classList.contains('cur') && D.querySelectorAll('.w12-rn')[1].classList.contains('lock')); ok('дорожная карта: пока задачи доски не закрыты — неделя 2 закрыта замком');
       E(`(() => { const p = projById('${pid}'); const s = p.stages.find(y => (y.subs || []).some(x => x.id === 'w1t')); kbMove(p.id + '|' + s.id + '|w1t', 'done'); render(); })()`); await wait(30);
-      assert.ok(D.querySelectorAll('.w12-wk')[0].classList.contains('closed') && D.querySelectorAll('.w12-wk')[1].classList.contains('cur')); ok('дорожная карта: все задачи доски в «Готово» — неделя 1 закрыта, открылась неделя 2');
+      assert.ok(D.querySelectorAll('.w12-rn')[0].classList.contains('done') && D.querySelectorAll('.w12-rn')[1].classList.contains('cur')); ok('дорожная карта: все задачи доски в «Готово» — неделя 1 закрыта, открылась неделя 2');
       assert.ok(!D.querySelector('[data-w12madd]') && !D.getElementById('w12MAdd')); ok('дорожная карта: кнопки «+ Показатель» нет (убрана по просьбе)');
       { assert.ok(D.querySelector('.w12-rk .w12-stat') && !D.querySelector('.w12-hero') && !D.querySelector('.w12-dash') && !D.querySelector('.w12-rk .rk-row')); ok('«Дорожная карта»: без плашки, плиток и званий — только статистика строкой');
         E(`ui.view = 'rating'; render()`); await wait(10); assert.ok(D.querySelector('.rt-card.rt-none [data-goset]')); ok('«Рейтинг» — отдельный раздел; без цели — «Задать цель»');
@@ -390,8 +390,8 @@ let n = 0; const ok = m => { n++; console.log('PASS ' + m); };
         E(`_sample = window.__smpM; window.fetch = window.__fetchM; layer.innerHTML = ''; render()`); await wait(10);
         E(`ui.view = 'rating'; render()`); await wait(10); assert.ok(!/[\u{1F300}-\u{1FAFF}]/u.test(D.querySelector('.rt').textContent)); ok('без эмодзи'); E(`ui.view = 'w12'; render()`); await wait(10); }
       { E(`{ const w = w12(); w.metrics = [...(w.metrics || []), { id:'mvpn', name:'Пользователи VPN', target:1000, kind:'lag' }]; commit(); render(); }`); await wait(30);   // уже заведённый показатель виден как раньше
-        const fa = D.querySelector('.w12-grid [data-w12v$="|fact"]'); fa.value = '62'; fa.dispatchEvent(new w.Event('change', { bubbles:true })); await wait(30);
-        const f2 = D.querySelectorAll('.w12-grid .w12-wk')[1].querySelector('[data-w12v$="|fact"]'); f2.value = '38'; f2.dispatchEvent(new w.Event('change', { bubbles:true })); await wait(30);
+        const fa = (E(`ui.w12Sel = 1; render()`), D.querySelector('.w12-wk')).querySelector('[data-w12v$="|fact"]'); fa.value = '62'; fa.dispatchEvent(new w.Event('change', { bubbles:true })); await wait(30);
+        const f2 = (E(`ui.w12Sel = 2; render()`), D.querySelector('.w12-wk')).querySelector('[data-w12v$="|fact"]'); f2.value = '38'; f2.dispatchEvent(new w.Event('change', { bubbles:true })); await wait(30);
         assert.equal(E(`w12Total(w12(), 'mvpn')`), 100); ok('дорожная карта: показатель — факт по неделям складывается в итог к цели (100 из 1000)'); }
       assert.ok(/100%/.test(D.querySelector('.w12-stat').textContent) && D.querySelector('.w12-stat .ex-ok')); ok('дорожная карта: Execution Score — среднее по завершённым неделям (неделя 1 закрыта на 100%), зелёный при 85%+');
       { // Weekly Review: закрыть неделю 2 — незавершённая задача уезжает на доску недели 3
@@ -405,7 +405,7 @@ let n = 0; const ok = m => { n++; console.log('PASS ' + m); };
         D.querySelector('[data-rvdo="2"]').click(); await wait(30);
         assert.ok(E(`db.prefs.w12.goals[0].log.some(x => x.d === addDays(db.prefs.w12.start, 13) && x.v === 800)`)); ok('цифра записана на конец закрытой недели 2');
         assert.ok(E('!!db.prefs.w12.weeks[1].review') && E(`w12Calc().of(3).some(i => i.x.name === ${JSON.stringify(nm)})`) && E(`projById(db.prefs.w12.weeks[2].board).name`) === 'Неделя 3'); ok('Weekly Review: неделя закрыта, незавершённое перенесено на доску «Неделя 3»');
-        assert.ok(D.querySelectorAll('.w12-wk')[2].classList.contains('cur')); ok('Weekly Review: текущей стала неделя 3');
+        E(`ui.w12Sel = null; render()`); assert.ok(D.querySelectorAll('.w12-rn')[2].classList.contains('cur')); ok('Weekly Review: текущей стала неделя 3');
         assert.ok(E(`w12Hidden(projById(db.prefs.w12.weeks[2].board)) && !w12Hidden(projById('infoboard')) && (() => { const p = projById('infoboard'); const k = db.prefs.w12.weeks[5]; k.board = p.id; const r = !w12Hidden(p); delete k.board; return r; })()`)); ok('доски недель не показываются в ряду площадок — там только проекты');
         E(`ui.view = 'production'; ui.infoAll = false; ui.prodProject = 'infoboard'; render()`); await wait(20);
         const dirChip = D.querySelector('.ip-dir'); assert.ok(dirChip && dirChip.dataset.ipsel === E('w12DirBoard(db.prefs.w12).id') && E('w12OfBoard(w12DirBoard(db.prefs.w12).id).n') === 3);
