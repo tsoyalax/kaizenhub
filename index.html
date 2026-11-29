@@ -6964,14 +6964,15 @@ function mgBadge(k){
 }
 // эмблемы званий — готовые картинки пользователя (Nano Banana), фон вырезан: /ranks/<звание>.png
 const mgImg = (k, cls = '') => `<img class="mgb ${k} ${cls}" src="/ranks/${k}.png" alt="" draggable="false" loading="lazy">`;
-const MG_TIERS = [[15, 'bronze', mgImg('bronze'), 'Бронза'], [30, 'silver', mgImg('silver'), 'Серебро'], [45, 'gold', mgImg('gold'), 'Золото'], [60, 'plat', mgImg('plat'), 'Платина'],
-  [75, 'diamond', mgImg('diamond'), 'Алмаз'], [90, 'ruby', mgImg('ruby'), 'Рубин'], [100, 'pearl', mgImg('pearl'), 'Перламутр'], [120, 'legend', mgImg('legend'), 'Легенда']];
+// бронза — стартовое звание (0%): с неё начинают; цель (100%) — «Перламутр», перевыполнение (120%) — «Легенда»
+const MG_TIERS = [[0, 'bronze', mgImg('bronze'), 'Бронза'], [15, 'silver', mgImg('silver'), 'Серебро'], [30, 'gold', mgImg('gold'), 'Золото'], [50, 'plat', mgImg('plat'), 'Платина'],
+  [70, 'diamond', mgImg('diamond'), 'Алмаз'], [85, 'ruby', mgImg('ruby'), 'Рубин'], [100, 'pearl', mgImg('pearl'), 'Перламутр'], [120, 'legend', mgImg('legend'), 'Легенда']];
 const MG_GEN = { bronze:'бронзы', silver:'серебра', gold:'золота', plat:'платины', diamond:'алмаза', ruby:'рубина', pearl:'перламутра', legend:'легенды' };
 const mgUnit = g => g.unit || MG_TYPES[g.type]?.[2] || '';
 const mgLog = g => (g.log || []).slice().sort((a, b) => a.d.localeCompare(b.d));
 const mgNow = g => { const l = mgLog(g); return l.length ? +l[l.length - 1].v : +g.start || 0; };
 const mgPct = (g, v) => { const a = +g.start || 0, b = +g.target || 0; return b === a ? (v >= b ? 100 : 0) : Math.round((v - a) / (b - a) * 100); };
-const mgTier = pc => MG_TIERS.filter(t => pc >= t[0]).pop() || null;
+const mgTier = pc => MG_TIERS.filter(t => pc >= t[0]).pop() || MG_TIERS[0];   // меньше нуля — всё равно бронза (старт)
 const mgNext = pc => MG_TIERS.find(t => pc < t[0]) || null;
 const mgVal = (g, pc) => Math.round((+g.start || 0) + ((+g.target || 0) - (+g.start || 0)) * pc / 100);
 // действия недели (стратегические задачи доски недели) рядом с ростом результата за ту же неделю
@@ -7030,13 +7031,13 @@ const MG_LOCK = '<svg class="mg-lock" viewBox="0 0 24 24" fill="none" stroke="cu
 function openMgAll(id){
   const w = w12(); const g = (w.goals || []).find(x => x.id === id) || (w.goals || [])[0]; if (!g) return;
   const u = mgUnit(g); const now = mgNow(g); const pc = mgPct(g, now); const cur = mgTier(pc);
-  const pos = v => { const T = [0, ...MG_TIERS.map(t => t[0])], n = MG_TIERS.length; if (v <= 0) return 0; if (v >= T[n]) return 100;
-    const i = T.findIndex((x, j) => j > 0 && v < x); return ((i - 1) + (v - T[i - 1]) / (T[i] - T[i - 1])) / n * 100; };
+  const pos = v => { const T = MG_TIERS.map(t => t[0]), n = T.length - 1; if (v <= T[0]) return 0; if (v >= T[n]) return 100;   // бронза — левый край, легенда — правый
+    const i = T.findIndex(x => v < x); return ((i - 1) + (v - T[i - 1]) / (T[i] - T[i - 1])) / n * 100; };
   layer.innerHTML = `<div class="backdrop" data-close></div><div class="modal mg-allm" role="dialog" aria-modal="true" aria-labelledby="mgAllT">
     <div class="mg-allh"><div><h2 id="mgAllT">Путь званий</h2><p class="lead">«${esc(g.name)}» · сейчас ${w12Fmt(now)} из ${w12Fmt(+g.target || 0)} ${esc(u)}</p></div><button class="icon-btn" data-close aria-label="Закрыть">×</button></div>
     <div class="mg-hero mg-allroad"><div class="mg-road" role="img" aria-label="Пройдено ${Math.max(0, pc)}% пути">
       <i class="mg-fill" style="width:${pos(pc)}%"></i>${pc > 0 && pc < 120 ? `<i class="mg-dot" style="left:${pos(pc)}%"></i>` : ''}
-      ${MG_TIERS.map((t, i) => `<i class="mg-tick" style="left:${(i + 1) / MG_TIERS.length * 100}%"></i>`).join('')}
+      ${MG_TIERS.map((t, i) => `<i class="mg-tick" style="left:${i / (MG_TIERS.length - 1) * 100}%"></i>`).join('')}
       ${MG_TIERS.map(t => `<span class="mg-ms ${t[1]}${pc >= t[0] ? ' got' : ''}${cur?.[1] === t[1] ? ' cur' : ''}" style="left:${pos(t[0])}%"><span class="mg-bw">${t[2]}${pc >= t[0] ? '' : MG_LOCK}</span><b>${t[3]}</b><small>${w12Fmt(mgVal(g, t[0]))}</small></span>`).join('')}</div></div>
     <div class="mg-alll">${MG_TIERS.map(t => { const v = mgVal(g, t[0]); const got = pc >= t[0];
       return `<div class="mg-ali ${got ? 'got' : ''}${cur?.[1] === t[1] ? ' cur' : ''}">${mgImg(t[1], got ? '' : 'off')}<div><b>${t[3]}</b><small>${t[0]}% цели · ${w12Fmt(v)} ${esc(u)}</small></div>
