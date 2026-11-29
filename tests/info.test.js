@@ -366,6 +366,15 @@ let n = 0; const ok = m => { n++; console.log('PASS ' + m); };
         D.querySelector('.mg-btns [data-mgall]').click(); await wait(10); assert.ok(D.querySelector('.mg-allm .mg-ms.plat.got.cur') && !D.querySelector('.mg-allm .mg-ms.diamond.got') && D.querySelector('.mg-allm .mg-ms.bronze').style.left === '0%' && D.querySelectorAll('.mg-allm .mg-ali').length === 8); ok('«Все звания» — отдельное окно: весь путь и 8 званий, бронза — в самом начале'); E(`layer.innerHTML = ''`);
         assert.ok(/До звания «Алмаз» ещё 180/.test(D.querySelector('.mg-nt').textContent.replace(/\u00a0/g, ' '))); ok('видно, сколько осталось до следующей медали');
         assert.ok(D.querySelector('.w12-dash .w12-bars') && !D.querySelector('.mg-lcard')); ok('под шапкой — Execution Score, прогресс цикла и «Недели по выполнению» (блока «Действия → результат» нет)');
+        // лутбоксы: новые звания → боксы; бокс открывается — выпадает приз из своих, записывается в «Мои награды»
+        assert.equal(E('mbOpenBoxes(w12()).map(b => b.tier).join()'), 'silver,gold,plat'); ok('лутбоксы: за новые звания (серебро, золото, платина) — по боксу, за бронзу (старт) — нет');
+        assert.ok(D.querySelector('[data-mbopen]')); ok('в шапке — кнопка «Открыть бокс»');
+        E(`db.prefs.mbPrizes = [{ id:'p1', name:'Кофе', price:2500, rarity:'common', img:'' }, { id:'p2', name:'Кроссовки', price:60000, rarity:'rare', img:'' }]; commit()`);
+        D.querySelector('[data-mbopen]').click(); await wait(10); assert.ok(D.querySelector('.mb-om .mb-box.silver') && D.querySelector('.mb-odds')); ok('окно бокса: бокс звания и шансы');
+        D.querySelector('[data-mbgo]').click(); await wait(20);
+        assert.equal(E('mbOpenBoxes(w12()).length'), 2); assert.ok(/Кофе|Кроссовки/.test(E('w12().won[0].prize.name'))); ok('открыли бокс — приз из своих сразу записан в «Мои награды»');
+        E(`layer.innerHTML = ''`); D.querySelector('[data-mbprizes]').click(); await wait(10); D.querySelector('[data-mbtake]').click(); await wait(10);
+        assert.ok(E('w12().won[0].taken')); ok('«Взял себе» — отметка, что наградил себя'); E(`layer.innerHTML = ''; render()`); await wait(10);
         assert.ok(!/[\u{1F300}-\u{1FAFF}]/u.test(D.querySelector('.w12-hero').textContent + D.querySelector('.w12-dash').textContent)); ok('без эмодзи'); }
       { E(`{ const w = w12(); w.metrics = [...(w.metrics || []), { id:'mvpn', name:'Пользователи VPN', target:1000, kind:'lag' }]; commit(); render(); }`); await wait(30);   // уже заведённый показатель виден как раньше
         const fa = D.querySelector('.w12-grid [data-w12v$="|fact"]'); fa.value = '62'; fa.dispatchEvent(new w.Event('change', { bubbles:true })); await wait(30);

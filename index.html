@@ -2969,14 +2969,14 @@ button:active:not(:disabled),.ip-chip:active,.kb-dbtn:active{transform:scale(.97
 @media (max-width:760px){.mg-cur{gap:10px;flex-direction:column;align-items:flex-start}.mg-ci{width:100%}.mg-emb{width:104px}.mg-tn{font-size:24px}.mg-rank .mg-num>b{font-size:22px}.mg-allm .mg-hero .mg-ms .mgb{width:34px!important}.mg-allm .mg-hero .mg-bw{height:46px}.mg-allm .mg-hero .mg-ms{top:-19px}}
 
 /* звания: цвета металла (для подписей, рамок, полосы) */
-:is(.mg-ms,.mg-ali,.mg-tn,.mg-next).bronze{--t1:#F7C9A0;--t2:#B8763E;--t3:#5E3216}
-:is(.mg-ms,.mg-ali,.mg-tn,.mg-next).silver{--t1:#FFFFFF;--t2:#AEB6C2;--t3:#4F5864}
-:is(.mg-ms,.mg-ali,.mg-tn,.mg-next).gold{--t1:#FFF0A6;--t2:#E2A619;--t3:#7A5200}
-:is(.mg-ms,.mg-ali,.mg-tn,.mg-next).plat{--t1:#C9FFF0;--t2:#2FC6A2;--t3:#0C5F4E}
-:is(.mg-ms,.mg-ali,.mg-tn,.mg-next).diamond{--t1:#D6F0FF;--t2:#3FA6F5;--t3:#0B4E95}
-:is(.mg-ms,.mg-ali,.mg-tn,.mg-next).ruby{--t1:#FFC6CF;--t2:#E8334D;--t3:#7E0A1C}
-:is(.mg-ms,.mg-ali,.mg-tn,.mg-next).pearl{--t1:#7CF7FF;--t2:#A07BFF;--t3:#FF6FD6}
-:is(.mg-ms,.mg-ali,.mg-tn,.mg-next).legend{--t1:#FFF2B4;--t2:#E2A619;--t3:#A8142C}
+:is(.mg-ms,.mg-ali,.mg-tn,.mg-next,.mb-box).bronze{--t1:#F7C9A0;--t2:#B8763E;--t3:#5E3216}
+:is(.mg-ms,.mg-ali,.mg-tn,.mg-next,.mb-box).silver{--t1:#FFFFFF;--t2:#AEB6C2;--t3:#4F5864}
+:is(.mg-ms,.mg-ali,.mg-tn,.mg-next,.mb-box).gold{--t1:#FFF0A6;--t2:#E2A619;--t3:#7A5200}
+:is(.mg-ms,.mg-ali,.mg-tn,.mg-next,.mb-box).plat{--t1:#C9FFF0;--t2:#2FC6A2;--t3:#0C5F4E}
+:is(.mg-ms,.mg-ali,.mg-tn,.mg-next,.mb-box).diamond{--t1:#D6F0FF;--t2:#3FA6F5;--t3:#0B4E95}
+:is(.mg-ms,.mg-ali,.mg-tn,.mg-next,.mb-box).ruby{--t1:#FFC6CF;--t2:#E8334D;--t3:#7E0A1C}
+:is(.mg-ms,.mg-ali,.mg-tn,.mg-next,.mb-box).pearl{--t1:#7CF7FF;--t2:#A07BFF;--t3:#FF6FD6}
+:is(.mg-ms,.mg-ali,.mg-tn,.mg-next,.mb-box).legend{--t1:#FFF2B4;--t2:#E2A619;--t3:#A8142C}
 /* подпись звания — заглавными, металлическим градиентом */
 .mg-rk{font-weight:900!important;letter-spacing:.08em;text-transform:uppercase;background:linear-gradient(180deg,var(--t1,#fff) 0%,var(--t2,#999) 55%,var(--t3,#444) 100%);-webkit-background-clip:text;background-clip:text;color:transparent!important;filter:drop-shadow(0 1px 0 rgba(0,0,0,.35))}
 .mg-tn.mg-rk{font-size:32px;letter-spacing:.06em;filter:drop-shadow(0 2px 2px rgba(0,0,0,.25))}
@@ -3018,6 +3018,54 @@ button:active:not(:disabled),.ip-chip:active,.kb-dbtn:active{transform:scale(.97
 .mg-allm .mg-ali>.mg-lock{position:absolute;left:31px;top:31px;width:12px;height:12px;margin:0}
 @media (max-width:900px){.mg-allm .mg-alll{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:760px){.mg-allm .mg-hero .mg-road{margin:18px 18px 70px}.mg-allm .mg-hero .mg-ms{width:42px;margin-left:-21px;top:-14px}.mg-allm .mg-hero .mg-ms .mgb{width:26px!important}.mg-allm .mg-hero .mg-bw{height:34px}.mg-allm .mg-hero .mg-ms b.mg-rk{font-size:7.5px;letter-spacing:.02em}.mg-allm .mg-lock{width:11px;height:11px;margin:-5.5px 0 0 -5.5px}}
+
+/* лутбоксы */
+.mb-btn{display:inline-flex;align-items:center;gap:8px;height:34px;padding:0 14px;border:0;border-radius:999px;font:inherit;font-size:13px;font-weight:700;color:#fff;cursor:pointer;
+  background:linear-gradient(135deg,#F2B33D,#E0532F 55%,#A970FF);box-shadow:0 6px 18px -6px rgba(224,83,47,.6);animation:mbGlow 2s ease-in-out infinite}
+.mb-btn svg{width:16px;height:16px}.mb-btn i{font-style:normal;min-width:20px;height:20px;border-radius:10px;background:rgba(255,255,255,.25);display:grid;place-items:center;font-size:11.5px;padding:0 5px;box-sizing:border-box}
+@keyframes mbGlow{0%,100%{box-shadow:0 6px 18px -6px rgba(224,83,47,.6)}50%{box-shadow:0 6px 26px -4px rgba(242,179,61,.85)}}
+.mg-btns .ghost svg{width:15px;height:15px;vertical-align:-3px;margin-right:6px}
+.mb-pm,.mb-om{width:min(860px,calc(100vw - 32px))!important;max-width:none!important}
+.mb-add{display:grid;grid-template-columns:auto 1fr 130px 150px auto;gap:10px;align-items:center;margin:16px 0}
+.mb-add input,.mb-add select{height:42px}
+.mb-up{width:56px;height:56px;border-radius:12px;border:1.5px dashed var(--line-strong,var(--line));display:grid;place-items:center;cursor:pointer;overflow:hidden;color:var(--muted)}
+.mb-up span{display:grid;place-items:center;gap:2px;font-size:10px}.mb-up svg{width:20px;height:20px}.mb-up img{width:100%;height:100%;object-fit:cover}
+.mb-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px;margin-bottom:8px}
+.mb-pw{position:relative;display:grid;gap:4px;justify-items:center}.mb-rt{font-size:11px;font-weight:700}.mb-del{position:absolute;top:4px;right:4px;width:24px;height:24px;font-size:15px;opacity:.7}
+.mb-card{position:relative;display:grid;justify-items:center;gap:4px;width:100%;padding:10px 8px 9px;border-radius:12px;box-sizing:border-box;text-align:center;
+  background:linear-gradient(180deg,color-mix(in srgb,var(--rc) 16%,var(--surface)),var(--surface));border:1px solid color-mix(in srgb,var(--rc) 45%,var(--line));box-shadow:inset 0 -3px 0 var(--rc)}
+.mb-ci{width:72px;height:72px;border-radius:10px;overflow:hidden;display:grid;place-items:center;background:color-mix(in srgb,var(--rc) 10%,transparent)}.mb-ci img{width:100%;height:100%;object-fit:cover}
+.mb-noimg svg{width:34px;height:34px;color:var(--rc)}
+.mb-card b{font-size:12.5px;line-height:1.25;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}.mb-card small{font-size:11px;color:var(--muted)}
+.mb-card.sm{width:64px;padding:4px;border-radius:10px}.mb-card.sm .mb-ci{width:52px;height:52px}.mb-card.sm b,.mb-card.sm small{display:none}
+.mb-won{display:grid;gap:8px}.mb-wi .mb-card.sm{flex:0 0 64px!important;width:64px!important;max-width:64px}.mb-wi{display:flex;align-items:center;gap:12px;padding:8px 12px 8px 8px;border:1px solid var(--line);border-radius:12px;cursor:pointer}
+.mb-wi>div{flex:1;min-width:0;display:grid}.mb-wi small{color:var(--muted);font-size:12px}.mb-wi>span{display:flex;align-items:center;gap:6px;font-size:13px;white-space:nowrap}.mb-wi.taken{opacity:.6}.mb-wi.taken b{text-decoration:line-through}
+/* открытие */
+.mb-stage{display:grid;justify-items:center;gap:16px;padding:22px 0 6px}
+.mb-box{position:relative;width:170px;height:150px;animation:mbShake 2.2s ease-in-out infinite}
+.mb-box .mb-body{position:absolute;left:10px;right:10px;bottom:0;height:96px;border-radius:12px;background:linear-gradient(160deg,var(--t1),var(--t2) 50%,var(--t3));box-shadow:inset 0 -10px 18px rgba(0,0,0,.25),0 16px 30px -10px rgba(0,0,0,.5)}
+.mb-box .mb-lid{position:absolute;left:0;right:0;top:20px;height:40px;border-radius:10px;z-index:2;background:linear-gradient(160deg,var(--t1),var(--t2) 60%,var(--t3));box-shadow:inset 0 -6px 10px rgba(0,0,0,.2),0 6px 12px -4px rgba(0,0,0,.4);transition:transform .6s cubic-bezier(.3,1.6,.5,1),opacity .6s}
+.mb-box .mb-rib{position:absolute;left:50%;top:20px;bottom:0;width:22px;margin-left:-11px;z-index:3;background:linear-gradient(90deg,rgba(255,255,255,.55),rgba(255,255,255,.15));border-radius:3px}
+.mb-box .mb-emb{position:absolute;left:50%;top:-20px;margin-left:-26px;z-index:4;width:52px}.mb-box .mb-emb .mgb{width:52px}
+.mb-box::after{content:'';position:absolute;left:50%;top:50%;width:10px;height:10px;margin:-5px;border-radius:50%;box-shadow:0 0 0 0 var(--t2);opacity:0;z-index:1}
+.mb-box.open{animation:none}.mb-box.open .mb-lid,.mb-box.open .mb-rib,.mb-box.open .mb-emb{transform:translateY(-70px) rotate(-14deg);opacity:0}
+.mb-box.open::after{animation:mbFlash .7s ease-out forwards}
+@keyframes mbShake{0%,70%,100%{transform:none}74%{transform:rotate(-4deg)}78%{transform:rotate(4deg)}82%{transform:rotate(-3deg)}86%{transform:rotate(2deg)}}
+@keyframes mbFlash{0%{opacity:1;box-shadow:0 0 0 0 #fff}100%{opacity:0;box-shadow:0 0 120px 80px #fff}}
+.mb-odds{display:flex;flex-wrap:wrap;justify-content:center;gap:8px 14px;font-size:12px;color:var(--muted)}.mb-odds i{display:inline-block;width:9px;height:9px;border-radius:3px;background:var(--rc);margin-right:6px}
+.mb-go{height:44px;padding:0 26px;font-size:15px}
+.mb-roll{position:relative;width:100%;overflow:hidden;padding:14px 0;border-radius:14px;background:color-mix(in srgb,var(--ink) 5%,transparent);mask-image:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent);-webkit-mask-image:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent)}
+.mb-strip{display:flex;gap:10px;padding-left:10px;will-change:transform}.mb-strip .mb-card{flex:0 0 120px}
+.mb-strip .mb-card.win{transform:scale(1.06);box-shadow:inset 0 -3px 0 var(--rc),0 0 0 2px var(--rc),0 0 30px -4px var(--rc);transition:.3s}
+.mb-mark{position:absolute;left:50%;top:0;bottom:0;width:3px;margin-left:-1.5px;background:var(--space,var(--brand));box-shadow:0 0 12px var(--space,var(--brand))}
+.mb-mark::before,.mb-mark::after{content:'';position:absolute;left:50%;margin-left:-7px;border:7px solid transparent}.mb-mark::before{top:0;border-top-color:var(--space,var(--brand))}.mb-mark::after{bottom:0;border-bottom-color:var(--space,var(--brand))}
+.mb-res{display:grid;justify-items:center;gap:14px;min-height:10px}
+.mb-prize{display:flex;align-items:center;gap:16px;padding:14px 22px 14px 14px;border-radius:16px;border:1px solid var(--rc);background:linear-gradient(135deg,color-mix(in srgb,var(--rc) 22%,var(--surface)),var(--surface));box-shadow:0 0 40px -10px var(--rc);animation:mbPop .45s cubic-bezier(.3,1.6,.5,1)}
+.mb-pi{width:96px;height:96px;border-radius:12px;overflow:hidden;display:grid;place-items:center;background:color-mix(in srgb,var(--rc) 12%,transparent)}.mb-pi img{width:100%;height:100%;object-fit:cover}.mb-pi svg{width:44px;height:44px;color:var(--rc)}
+.mb-prize small{display:block;font-size:12px;font-weight:700;color:var(--rc);text-transform:uppercase;letter-spacing:.05em}.mb-prize b{display:block;font-size:20px}.mb-prize span{color:var(--muted);font-size:13px}
+.mb-acts{display:flex;gap:10px}
+@keyframes mbPop{from{transform:scale(.6);opacity:0}to{transform:none;opacity:1}}
+@media (max-width:760px){.mb-add{grid-template-columns:56px 1fr;}.mb-add #mbPrice,.mb-add #mbRar{grid-column:span 1}.mb-add .primary{grid-column:1/-1}.mb-strip .mb-card{flex-basis:96px}.mb-ci{width:60px;height:60px}}
 /* подробная карточка канбана */
 .kb-card.kbx{display:flex!important;flex-direction:column;gap:8px;padding:12px 13px 11px!important;border-radius:12px;box-shadow:0 1px 2px rgba(0,0,0,.04);transition:border-color .15s,box-shadow .15s,transform .15s}
 .kb-card.kbx:hover{border-color:var(--line-strong);box-shadow:0 6px 18px -8px rgba(0,0,0,.25)}
@@ -7045,7 +7093,7 @@ function mgHeroHtml(w){
         <b class="mg-tn mg-rk ${tier ? tier[1] : 'none'}">${tier ? tier[3] : 'Новобранец'}</b>
         <div class="mg-num"><b>${w12Fmt(now)}</b><span>из ${w12Fmt(+g.target || 0)} ${esc(u)} · ${Math.max(0, pc)}% цели</span></div>
         <div class="mg-next ${nx ? nx[1] : ''}">${nx ? `<div class="mg-nbar"><i style="width:${stepPc}%"></i></div><span class="mg-nt">${mgImg(nx[1], 'mg-nimg')}<span>До звания «${nx[3]}» ещё <b>${w12Fmt(Math.max(0, to - now))}</b> ${esc(u)}</span></span>` : '<span class="mg-nt"><b>Высшее звание получено</b></span>'}</div>
-        <div class="mg-btns"><button type="button" class="ghost" data-mgall="${g.id}">Все звания</button><button type="button" class="ghost" data-mged="${g.id}">Изменить</button>${gs.length < 3 ? '<button type="button" class="link" data-mged="new">+ Ещё цель</button>' : ''}</div>
+        <div class="mg-btns">${mbOpenBoxes(w).length ? `<button type="button" class="mb-btn" data-mbopen>${MB_GIFT}Открыть бокс<i>${mbOpenBoxes(w).length}</i></button>` : ''}<button type="button" class="ghost" data-mgall="${g.id}">Все звания</button><button type="button" class="ghost" data-mbprizes>${MB_GIFT}Призы</button><button type="button" class="ghost" data-mged="${g.id}">Изменить</button>${gs.length < 3 ? '<button type="button" class="link" data-mged="new">+ Ещё цель</button>' : ''}</div>
       </div></div>
     ${rest ? `<div class="mg-rest">${rest}</div>` : ''}</div>`;
 }
@@ -7067,6 +7115,97 @@ function openMgAll(id){
         <span>${cur?.[1] === t[1] ? 'Текущее' : got ? 'Получено' : `ещё ${w12Fmt(Math.max(0, v - now))}`}</span>${got ? '' : MG_LOCK}</div>`; }).join('')}</div></div>`;
 }
 document.addEventListener('click', e => { const b = e.target.closest?.('[data-mgall]'); if (!b) return; e.preventDefault(); openMgAll(b.dataset.mgall); });
+// ---------- Лутбоксы: за каждое новое звание (с серебра) — бокс; внутри случайный приз из своих призов (картинка, название, цена, редкость) ----------
+// призы — общие для пространства: db.prefs.mbPrizes = [{ id, name, price, rarity, img }]; боксы и выпавшее — у направления: w.boxes = [{ id, tier, at, opened }], w.won = [{ id, box, tier, prize, at, taken }]
+const MB_RAR = { common:['Обычный', '#9AA4B2'], rare:['Редкий', '#4B9CFF'], epic:['Эпический', '#A970FF'], legend:['Легендарный', '#F2B33D'] };
+const MB_GIFT = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7"/><path d="M7.5 8a2.5 2.5 0 0 1 0-5C11 3 12 8 12 8s1-5 4.5-5a2.5 2.5 0 0 1 0 5"/></svg>';
+const mbPrizes = () => (db.prefs.mbPrizes = db.prefs.mbPrizes || []);
+const mbOpenBoxes = w => (w.boxes || []).filter(b => !b.opened);
+const mbTierIdx = k => MG_TIERS.findIndex(t => t[1] === k);
+// новое звание → по боксу за каждую пройденную ступень (бронза — старт, за неё бокса нет)
+function mbGrant(w, before, after){
+  const a = mbTierIdx(before?.[1]), b = mbTierIdx(after?.[1]); if (b <= a || b < 1) return 0;
+  w.boxes = w.boxes || []; let n = 0; for (let i = Math.max(1, a + 1); i <= b; i++){ w.boxes.push({ id:'b' + uid(), tier:MG_TIERS[i][1], at:new Date().toISOString(), opened:false }); n++; }
+  if (n) setTimeout(() => toast(n > 1 ? `Новые боксы: ${n}! Откройте их в «Дорожной карте»` : `Новый бокс за звание «${after[3]}»! Откройте его в «Дорожной карте»`), 900);
+  return n;
+}
+// шансы редкости: чем выше звание бокса, тем больше шанс на дорогие призы
+const mbWeights = tier => { const i = Math.max(1, mbTierIdx(tier)); return { common:Math.max(18, 62 - i * 6), rare:25 + i, epic:10 + i * 3, legend:3 + i * 2 }; };
+function mbPick(tier, pool){
+  const W = mbWeights(tier); const have = Object.keys(W).filter(r => pool.some(p => (p.rarity || 'common') === r)); if (!have.length) return null;
+  const tot = have.reduce((a, r) => a + W[r], 0); let x = Math.random() * tot, rar = have[have.length - 1];
+  for (const r of have){ if ((x -= W[r]) < 0){ rar = r; break; } }
+  const list = pool.filter(p => (p.rarity || 'common') === rar); return list[Math.floor(Math.random() * list.length)];
+}
+const mbImgHtml = p => p.img ? `<img src="${esc(p.img)}" alt="" draggable="false">` : `<span class="mb-noimg">${MB_GIFT}</span>`;
+const mbCard = (p, cls = '') => `<div class="mb-card r-${p.rarity || 'common'} ${cls}" style="--rc:${MB_RAR[p.rarity || 'common'][1]}"><div class="mb-ci">${mbImgHtml(p)}</div><b>${esc(p.name)}</b>${p.price ? `<small>${w12Fmt(+p.price)} ₸</small>` : ''}</div>`;
+// окно «Призы»: свои призы и выпавшие награды
+function openMbPrizes(){
+  const w = w12(); const pr = mbPrizes(); const won = (w.won || []).slice().reverse();
+  layer.innerHTML = `<div class="backdrop" data-close></div><div class="modal mb-pm" role="dialog" aria-modal="true" aria-labelledby="mbPT">
+    <div class="mg-allh"><div><h2 id="mbPT">Призы</h2><p class="lead">Чем себя наградить. За каждое новое звание — бокс со случайным призом; чем выше звание, тем выше шанс на дорогой.</p></div><button class="icon-btn" data-close aria-label="Закрыть">×</button></div>
+    <form class="mb-add" id="mbAdd"><label class="mb-up" title="Картинка приза"><input type="file" id="mbImg" accept="image/*" hidden><span id="mbImgPrev">${ui.mbImg ? `<img src="${ui.mbImg}" alt="">` : `${MB_GIFT}<small>Картинка</small>`}</span></label>
+      <input id="mbName" maxlength="60" placeholder="Например: новые AirPods" aria-label="Название приза" required>
+      <input id="mbPrice" inputmode="decimal" placeholder="Цена, ₸" aria-label="Цена">
+      <select id="mbRar" aria-label="Редкость">${Object.entries(MB_RAR).map(([k, [l]]) => `<option value="${k}">${l}</option>`).join('')}</select>
+      <button class="primary">Добавить приз</button></form>
+    ${pr.length ? `<div class="mb-grid">${pr.map(p => `<div class="mb-pw">${mbCard(p)}<span class="mb-rt" style="color:${MB_RAR[p.rarity || 'common'][1]}">${MB_RAR[p.rarity || 'common'][0]}</span><button type="button" class="icon-btn mb-del" data-mbdel="${p.id}" aria-label="Удалить приз">×</button></div>`).join('')}</div>`
+      : '<p class="hint">Пока призов нет — добавьте пару обычных (кофе, кино), пару редких и что-то легендарное.</p>'}
+    <h3 class="sh-h">Мои награды${won.length ? ` · ${won.length}` : ''}</h3>
+    ${won.length ? `<div class="mb-won">${won.map(x => `<label class="mb-wi${x.taken ? ' taken' : ''}">${mbCard(x.prize, 'sm')}<div><b>${esc(x.prize.name)}</b><small>бокс «${esc(MG_TIERS[mbTierIdx(x.tier)]?.[3] || '')}» · ${fmt(x.at.slice(0, 10))}</small></div><span><input type="checkbox" data-mbtake="${x.id}" ${x.taken ? 'checked' : ''}> Взял себе</span></label>`).join('')}</div>` : '<p class="hint">Выпавшие призы появятся здесь — отмечайте, когда наградили себя.</p>'}
+  </div>`;
+}
+// открытие бокса: бокс → лента призов прокручивается и останавливается на выигрыше
+function openMbBox(){
+  const w = w12(); const box = mbOpenBoxes(w)[0]; if (!box) return; const pool = mbPrizes(); const t = MG_TIERS[mbTierIdx(box.tier)];
+  const W = mbWeights(box.tier); const tot = Object.entries(W).filter(([r]) => pool.some(p => (p.rarity || 'common') === r)).reduce((a, [, v]) => a + v, 0) || 1;
+  layer.innerHTML = `<div class="backdrop" data-close></div><div class="modal mb-om" role="dialog" aria-modal="true" aria-labelledby="mbOT">
+    <div class="mg-allh"><div><h2 id="mbOT">Бокс звания «${t[3]}»</h2><p class="lead">${mbOpenBoxes(w).length > 1 ? `Ещё боксов: ${mbOpenBoxes(w).length - 1}` : 'Награда за новое звание'}</p></div><button class="icon-btn" data-close aria-label="Закрыть">×</button></div>
+    ${pool.length ? `<div class="mb-stage" id="mbStage"><div class="mb-box ${box.tier}" id="mbBox"><i class="mb-lid"></i><i class="mb-body"></i><i class="mb-rib"></i><span class="mb-emb">${t[2]}</span></div>
+      <div class="mb-odds">${Object.entries(MB_RAR).filter(([r]) => pool.some(p => (p.rarity || 'common') === r)).map(([r, [l, c]]) => `<span style="--rc:${c}"><i></i>${l} · ${Math.round(W[r] / tot * 100)}%</span>`).join('')}</div>
+      <button class="primary mb-go" data-mbgo="${box.id}">Открыть бокс</button></div>`
+      : `<div class="mb-stage"><p class="hint">Сначала добавьте призы — из них будет выпадать награда.</p><button class="primary" data-mbprizes>Добавить призы</button></div>`}</div>`;
+}
+function mbSpin(id){
+  const w = w12(); const box = (w.boxes || []).find(b => b.id === id && !b.opened); const pool = mbPrizes(); if (!box || !pool.length) return;
+  const win = mbPick(box.tier, pool); if (!win) return;
+  box.opened = true; w.won = w.won || []; const rec = { id:'w' + uid(), box:box.id, tier:box.tier, prize:{ name:win.name, price:win.price || '', rarity:win.rarity || 'common', img:win.img || '' }, at:new Date().toISOString(), taken:false };
+  w.won.push(rec); commit();   // приз записан сразу — закрыть окно не значит «перекрутить»
+  const N = 52, WIN = 44; const strip = Array.from({ length:N }, (_, i) => i === WIN ? win : mbPick(box.tier, pool) || win);
+  const st = $('#mbStage'); if (!st) return; $('#mbBox')?.classList.add('open');
+  setTimeout(() => {
+    if (!st.isConnected) return;   // окно закрыли до анимации — приз уже записан
+    st.innerHTML = `<div class="mb-roll"><div class="mb-strip" id="mbStrip">${strip.map(p => mbCard(p)).join('')}</div><i class="mb-mark"></i></div><div class="mb-res" id="mbRes"></div>`;
+    const el = $('#mbStrip'); if (!el) return; const card = el.children[0]; const cw = card.getBoundingClientRect().width + 10; const vw = el.parentElement.getBoundingClientRect().width;
+    const target = WIN * cw + cw / 2 - vw / 2 + (Math.random() - .5) * cw * .6;
+    requestAnimationFrame(() => { el.style.transition = 'transform 5.6s cubic-bezier(.08,.62,.1,1)'; el.style.transform = `translateX(${-target}px)`; });
+    const done = () => { el.children[WIN]?.classList.add('win');
+      const r = $('#mbRes'); if (r) r.innerHTML = `<div class="mb-prize r-${rec.prize.rarity}" style="--rc:${MB_RAR[rec.prize.rarity][1]}"><div class="mb-pi">${mbImgHtml(rec.prize)}</div><div><small>${MB_RAR[rec.prize.rarity][0]} приз</small><b>${esc(rec.prize.name)}</b>${rec.prize.price ? `<span>≈ ${w12Fmt(+rec.prize.price)} ₸</span>` : ''}</div></div>
+        <div class="mb-acts"><button class="primary" data-mbkeep>Забрать награду</button>${mbOpenBoxes(w12()).length ? '<button class="ghost" data-mbnext>Следующий бокс</button>' : ''}</div>`;
+      mgBurst(rec.prize.rarity === 'legend' ? 'legend' : rec.prize.rarity === 'epic' ? 'pearl' : rec.prize.rarity === 'rare' ? 'diamond' : 'silver'); };
+    el.addEventListener('transitionend', done, { once:true }); setTimeout(() => { if (!el.children[WIN]?.classList.contains('win')) done(); }, 6200);
+  }, 700);
+}
+document.addEventListener('click', e => {
+  const t = e.target;
+  if (t.closest?.('[data-mbopen]')){ e.preventDefault(); openMbBox(); return; }
+  if (t.closest?.('[data-mbprizes]')){ e.preventDefault(); openMbPrizes(); return; }
+  const g = t.closest?.('[data-mbgo]'); if (g){ g.disabled = true; mbSpin(g.dataset.mbgo); return; }
+  if (t.closest?.('[data-mbnext]')){ openMbBox(); return; }
+  if (t.closest?.('[data-mbkeep]')){ closeLayer(); render(); toast('Награда в «Призы → Мои награды». Наградите себя!'); return; }
+  const d = t.closest?.('[data-mbdel]'); if (d){ db.prefs.mbPrizes = mbPrizes().filter(p => p.id !== d.dataset.mbdel); commit(); openMbPrizes(); return; }
+});
+document.addEventListener('change', async e => {
+  const k = e.target.dataset?.mbtake; if (k){ const x = (w12().won || []).find(y => y.id === k); if (x){ x.taken = e.target.checked; commit(); openMbPrizes(); } return; }
+  if (e.target.id !== 'mbImg') return; const f = e.target.files?.[0]; if (!f) return; if (!/^image\//.test(f.type)){ toast('Это не картинка'); return; }
+  try { ui.mbImg = await squareImage(f, 240); const pv = $('#mbImgPrev'); if (pv) pv.innerHTML = `<img src="${ui.mbImg}" alt="">`; } catch(x) { toast('Не получилось прочитать картинку'); }
+});
+document.addEventListener('submit', e => {
+  if (e.target.id !== 'mbAdd') return; e.preventDefault(); const name = $('#mbName').value.trim(); if (!name) return;
+  mbPrizes().push({ id:'p' + uid(), name:name.slice(0, 60), price:w12Num($('#mbPrice').value) ?? '', rarity:$('#mbRar').value || 'common', img:ui.mbImg || '' });
+  ui.mbImg = null; commit(); openMbPrizes(); toast('Приз добавлен');
+});
+
 // «Действия → результат»: карточка рядом с Execution Score
 function mgLinkCard(w, of){
   const g = (w.goals || [])[0];
@@ -7085,7 +7224,7 @@ document.addEventListener('submit', e => {
     if (target == null){ f.mgTarget?.focus(); return; }
     const now = w12Num(fd.get('mgStart')) ?? 0; const type = fd.get('mgType') || 'users'; const v = { type, name:name || MG_TYPES[type][1], unit:String(fd.get('mgUnit') || '').trim(), target };
     w.goals = w.goals || []; const id = f.dataset.mgform; const d = today();
-    if (id && id !== 'new'){ const g = w.goals.find(x => x.id === id); if (g){ Object.assign(g, v); if (now !== mgNow(g)){ g.log = (g.log || []).filter(x => x.d !== d); g.log.push({ d, v:now }); } } }
+    if (id && id !== 'new'){ const g = w.goals.find(x => x.id === id); if (g){ const b0 = mgTier(mgPct(g, mgNow(g))); Object.assign(g, v); if (now !== mgNow(g)){ g.log = (g.log || []).filter(x => x.d !== d); g.log.push({ d, v:now }); } mbGrant(w, b0, mgTier(mgPct(g, mgNow(g)))); } }
     else w.goals.push({ id:'g' + uid(), ...v, start:0, log:[{ d, v:now }] });   // путь — от нуля до цели
     ui.mgEdit = null; commit(); render(); toast(id && id !== 'new' ? 'Цель сохранена' : 'Цель добавлена'); return; }
   const u = e.target.closest?.('[data-mgupd]'); if (u){ e.preventDefault(); const w = w12(); const g = (w.goals || []).find(x => x.id === u.dataset.mgupd); const v = w12Num(u.v?.value); if (!g || v == null){ u.v?.focus(); return; }
@@ -7245,7 +7384,7 @@ document.addEventListener('click', e => {
   // цифры целей на конец недели: дата — конец недели (или сегодня, если раньше), медаль — с поздравлением
   let medal = null; layer.querySelectorAll('[data-rvgoal]').forEach(inp => { const v = w12Num(inp.value); const g = (w12().goals || []).find(x => x.id === inp.dataset.rvgoal); if (!g || v == null) return;
     const before = mgTier(mgPct(g, mgNow(g))); const end = addDays(w12().start, n * 7 - 1); const d = today() < end ? today() : end;
-    g.log = (g.log || []).filter(x => x.d !== d); g.log.push({ d, v }); g.log = g.log.slice(-200); const after = mgTier(mgPct(g, mgNow(g))); if (after && (!before || after[0] > before[0])) medal = [after, g]; });
+    g.log = (g.log || []).filter(x => x.d !== d); g.log.push({ d, v }); g.log = g.log.slice(-200); const after = mgTier(mgPct(g, mgNow(g))); if (after && (!before || after[0] > before[0])) medal = [after, g]; mbGrant(w12(), before, after); });
   wk.review = { at:new Date().toISOString(), done, moved, backlog:back, total:all.length, score:w12Split(all).score || 0, note }; if (note) wk.note = note;
   const nb = w12EnsureBoard(w12()); if (nb && !moved) toast(`Доска «${nb.name}» создана`);
   layer.innerHTML = ''; commit(); render(); toast(`Неделя ${n} закрыта · сделано ${done}${moved ? `, перенесено ${moved}` : ''}${back ? `, в бэклог ${back}` : ''}`);
