@@ -6726,6 +6726,7 @@ function w12DirBar(){
     <button type="button" class="w12-dir w12-dnew" data-w12dirnew>+ Направление</button>
     <span class="w12-dact"><button type="button" class="link" data-w12dirren>Переименовать «${esc(w12Name(cur))}»</button>${cur !== db.prefs.w12 ? `<button type="button" class="link danger" data-w12dirdel>Удалить</button>` : ''}</span></div>`;
 }
+const SHOW_W12_MADD = false;   // «+ Показатель» в шапке «Дорожной карты» убран по просьбе (уже заведённые показатели видны как были)
 function renderW12(){
   if (w12().start && w12EnsureBoard()) commit();
   const { w, items, brd, of, doneOf, closed, open, wRate } = w12Calc(); const t0 = today();
@@ -6769,14 +6770,14 @@ function renderW12(){
   app.innerHTML = `<div class="w12">${w12DirBar()}
     <div class="w12-hero"><div class="w12-hl"><small class="w12-kick">${esc(w12Name(w))} · 12 недель · ${fmt(w.start)} – ${fmt(end)}</small>
         <input class="w12-big" id="w12GoalEd" maxlength="200" placeholder="Главная цель на 12 недель" value="${esc(w.goal)}" aria-label="Главная цель на 12 недель">
-        <div class="w12-stats"><span><b>${day}</b> ${plural(day, 'день прошёл', 'дня прошло', 'дней прошло')}</span><span><b>${left}</b> ${plural(left, 'день остался', 'дня осталось', 'дней осталось')}</span><span><b>${nClosed}</b> из 12 недель закрыто</span><span>по календарю — неделя <b>${wk < 1 ? 0 : Math.min(wk, 12)}</b></span>${ui.w12MAdd ? '' : '<button type="button" class="link w12-madd" data-w12madd="1">+ Показатель</button>'}</div>
+        <div class="w12-stats"><span><b>${day}</b> ${plural(day, 'день прошёл', 'дня прошло', 'дней прошло')}</span><span><b>${left}</b> ${plural(left, 'день остался', 'дня осталось', 'дней осталось')}</span><span><b>${nClosed}</b> из 12 недель закрыто</span><span>по календарю — неделя <b>${wk < 1 ? 0 : Math.min(wk, 12)}</b></span>${SHOW_W12_MADD && !ui.w12MAdd ? '<button type="button" class="link w12-madd" data-w12madd="1">+ Показатель</button>' : ''}</div>
         <div class="w12-bar" title="${pct}% срока"><i style="width:${pct}%"></i></div>
         <div class="w12-kpis">${(w.metrics || []).map(m => { const tot = w12Total(w, m.id); const tg = w12Num(m.target); const pc = tg ? Math.min(100, Math.round(tot / tg * 100)) : 0;
           const wl = Math.max(1, 12 - Math.max(0, Math.min(12, wk)) + (wk >= 1 && wk <= 12 ? 1 : 0)); const need = tg && tot < tg ? Math.ceil((tg - tot) / wl) : 0;
           return `<div class="w12-kpi ${w12Kind(m)}"><div class="w12-kh"><i class="w12-kt ${w12Kind(m)}">${w12Kind(m) === 'lead' ? 'Действие' : 'Результат'}</i><b>${esc(m.name)}</b><button class="icon-btn w12-mdel" data-w12mdel="${m.id}" title="Убрать показатель" aria-label="Убрать показатель ${esc(m.name)}">${ICON_X}</button></div>
             <div class="w12-kv"><b>${w12Fmt(tot)}</b><span>из ${w12Fmt(tg)}</span></div><i class="w12-kb"><b style="width:${pc}%"></b></i>
             <small>${tg ? (tot >= tg ? 'Цель достигнута 🎉' : `${pc}% · нужно ~${w12Fmt(need)} в неделю`) : 'цель не задана'}</small></div>`; }).join('')}
-          ${ui.w12MAdd ? `<form class="w12-kpi w12-kadd" id="w12MAdd"><input id="w12MName" maxlength="60" placeholder="Показатель: напр. Люди в VPN или Ролики" aria-label="Название показателя"><input id="w12MTarget" inputmode="decimal" placeholder="Цель за 12 недель" aria-label="Цель за 12 недель"><select id="w12MKind" aria-label="Тип показателя"><option value="lag">Результат (люди, продажи)</option><option value="lead">Действие (ролики, созвоны)</option></select><button class="primary">Добавить</button><button type="button" class="ghost" data-w12madd="0">Отмена</button></form>` : ""}</div></div>
+          ${SHOW_W12_MADD && ui.w12MAdd ? `<form class="w12-kpi w12-kadd" id="w12MAdd"><input id="w12MName" maxlength="60" placeholder="Показатель: напр. Люди в VPN или Ролики" aria-label="Название показателя"><input id="w12MTarget" inputmode="decimal" placeholder="Цель за 12 недель" aria-label="Цель за 12 недель"><select id="w12MKind" aria-label="Тип показателя"><option value="lag">Результат (люди, продажи)</option><option value="lead">Действие (ролики, созвоны)</option></select><button class="primary">Добавить</button><button type="button" class="ghost" data-w12madd="0">Отмена</button></form>` : ""}</div></div>
       <div class="w12-side"><div class="w12-ring" style="--p:${Math.round(nClosed / 12 * 100)}"><div><b>${open > 12 ? '🎉' : cw}</b><small>${open > 12 ? 'всё закрыто' : 'неделя из 12'}</small></div></div></div></div>
     <div class="w12-dash">
       <div class="w12-ex ${exCls(exAvg)}"><small>Execution Score · среднее по завершённым неделям</small><div><b>${exAvg == null ? '—' : exAvg + '%'}</b><span>цель 85%+</span></div>
