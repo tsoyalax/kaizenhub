@@ -362,8 +362,8 @@ let n = 0; const ok = m => { n++; console.log('PASS ' + m); };
         assert.ok(/0\s*из 1\s*000/.test(D.querySelector('.w12-hero .mg-num').textContent.replace(/\u00a0/g, ' ')) && !D.querySelector('.mg-ms.got')); ok('цель задана: 0 из 1000, медалей пока нет');
         assert.ok(!D.querySelector('.mg-upd')); ok('поля «сколько сейчас» на странице нет — цифру спрашивает «Закрыть неделю»');
         D.querySelector('.mg-num [data-mged]').click(); await wait(10); const f2 = D.querySelector('.mg-form'); f2.querySelector('[name=mgStart]').value = '520'; f2.dispatchEvent(new w.Event('submit', { bubbles:true, cancelable:true })); await wait(20);
-        assert.ok(D.querySelector('.mg-ms.silver.got') && !D.querySelector('.mg-ms.gold.got')); ok('520 из 1000 — медаль «Серебро» на дороге');
-        assert.ok(/До золота ещё 230/.test(D.querySelector('.mg-sub').textContent.replace(/\u00a0/g, ' '))); ok('видно, сколько осталось до следующей медали');
+        assert.ok(D.querySelector('.mg-ms.gold.got.cur') && !D.querySelector('.mg-ms.plat.got')); ok('520 из 1000 — звание «Золото» (45%), до «Платины» (60%) не дошли');
+        assert.ok(/До платины ещё 80/.test(D.querySelector('.mg-sub').textContent.replace(/\u00a0/g, ' '))); ok('видно, сколько осталось до следующей медали');
         assert.ok(D.querySelector('.w12-dash2 .mg-lcard .mg-lbars') && D.querySelector('.mg-ver')); ok('рядом с Execution Score — «Действия → результат»');
         assert.ok(!/[\u{1F300}-\u{1FAFF}]/u.test(D.querySelector('.w12-hero').textContent + D.querySelector('.w12-dash2').textContent)); ok('без эмодзи'); }
       { E(`{ const w = w12(); w.metrics = [...(w.metrics || []), { id:'mvpn', name:'Пользователи VPN', target:1000, kind:'lag' }]; commit(); render(); }`); await wait(30);   // уже заведённый показатель виден как раньше
