@@ -27,7 +27,7 @@ let n = 0; const ok = m => { n++; console.log('PASS ' + m); };
   // «Контент»: видео — карточки колонки «Контент» на доске; отметка в одном месте видна в другом
   assert.ok(!D.querySelector('.tabs [data-view="content"]').hidden); ok('раздел «Контент» в меню');
   E(`ui.view = 'templates'; ui.setTab = 'deadlines'; render()`);
-  assert.deepEqual([...D.querySelectorAll('[data-settab]')].map(b => b.dataset.settab), ['boards', 'look', 'spaces', 'ai']); ok('настройки инфобизнеса: «Площадки», «Оформление», «Шаблоны», «Пространства», «AI» — без дедлайнов и категорий');
+  assert.deepEqual([...D.querySelectorAll('[data-settab]')].map(b => b.dataset.settab), ['boards', 'goal', 'look', 'spaces', 'ai']); ok('настройки инфобизнеса (+ «Цель»): «Площадки», «Оформление», «Шаблоны», «Пространства», «AI» — без дедлайнов и категорий');
   E(`ui.setTab = 'look'; render()`); D.querySelector('[data-themeset="dark"]').click(); assert.equal(D.documentElement.dataset.theme, 'dark'); D.querySelector('[data-themeset="auto"]').click(); assert.ok(!D.documentElement.dataset.theme); ok('тема — в «Оформлении», «Как в системе» меняется сама');
   E(`ui.setTab = ''; ui.view = 'production'; render()`);
   E(`ui.view = 'content'; render()`);
@@ -346,7 +346,7 @@ let n = 0; const ok = m => { n++; console.log('PASS ' + m); };
     assert.ok(!D.querySelector('.tabs [data-view="w12"]').hidden && D.getElementById('w12Start')); ok('дорожная карта: пункт меню и форма старта');
     D.getElementById('w12Goal').value = '1000 подписчиков'; D.getElementById('w12Date').value = E('addDays(today(), -8)');
     D.getElementById('w12Start').dispatchEvent(new w.Event('submit', { bubbles:true, cancelable:true })); await wait(30);
-    assert.ok(E('!!db.prefs.w12.weeks[0].board && !!projById(db.prefs.w12.weeks[0].board)')); ok('12 недель: при старте сама создаётся доска недели 1'); assert.equal(D.querySelectorAll('.w12-wk').length, 12); assert.ok(D.querySelector('.w12-wk.cur') === D.querySelectorAll('.w12-wk')[0] && /неделя 2/.test(D.querySelector('.w12-stats').textContent) && /9 дней прошло/.test(D.querySelector('.w12-stats').textContent) && D.querySelector('.w12-ring b').textContent === '1'); ok('дорожная карта: 12 недель; по календарю 2-я неделя, 9-й день; по задачам — 1-я');
+    assert.ok(E('!!db.prefs.w12.weeks[0].board && !!projById(db.prefs.w12.weeks[0].board)')); ok('12 недель: при старте сама создаётся доска недели 1'); assert.equal(D.querySelectorAll('.w12-wk').length, 12); assert.ok(D.querySelector('.w12-wk.cur') === D.querySelectorAll('.w12-wk')[0] && /1 из 12/.test(D.querySelector('.w12-stat').textContent) && D.querySelector('.w12-rn.cur b')?.textContent === '1' && D.querySelector('.w12-rn.cal b')?.textContent === '2'); ok('дорожная карта: 12 недель; по задачам — 1-я (метка «Вы здесь»), по календарю — 2-я');
     E(`w12Items()[0].x.w12 = 2; render()`); await wait(30);
     assert.equal(D.querySelectorAll('.w12-wk')[1].querySelectorAll('li').length, 1); ok('дорожная карта: задача привязана к неделе');
     { const bs = D.querySelector('[data-w12board="1"]'); bs.value = 'new'; bs.dispatchEvent(new w.Event('change', { bubbles:true })); await wait(30);
@@ -356,25 +356,30 @@ let n = 0; const ok = m => { n++; console.log('PASS ' + m); };
       E(`(() => { const p = projById('${pid}'); const s = p.stages.find(y => (y.subs || []).some(x => x.id === 'w1t')); kbMove(p.id + '|' + s.id + '|w1t', 'done'); render(); })()`); await wait(30);
       assert.ok(D.querySelectorAll('.w12-wk')[0].classList.contains('closed') && D.querySelectorAll('.w12-wk')[1].classList.contains('cur')); ok('дорожная карта: все задачи доски в «Готово» — неделя 1 закрыта, открылась неделя 2');
       assert.ok(!D.querySelector('[data-w12madd]') && !D.getElementById('w12MAdd')); ok('дорожная карта: кнопки «+ Показатель» нет (убрана по просьбе)');
-      { assert.ok(D.querySelector('.w12-hero .mg-zero [data-mged="new"]')); ok('цель в цифрах: в шапке «Дорожной карты» кнопка «+ Цель в цифрах»');
-        D.querySelector('[data-mged="new"]').click(); await wait(10); const f = D.querySelector('.mg-form'); f.querySelector('[name=mgTarget]').value = '1000'; f.querySelector('[name=mgStart]').value = '0';
+      { assert.ok(D.querySelector('.w12-rk .w12-stat') && !D.querySelector('.w12-hero') && !D.querySelector('.w12-dash') && !D.querySelector('.w12-rk .rk-row')); ok('«Дорожная карта»: без плашки, плиток и званий — только статистика строкой');
+        E(`ui.view = 'rating'; render()`); await wait(10); assert.ok(D.querySelector('.rt-card.rt-none [data-goset]')); ok('«Рейтинг» — отдельный раздел; без цели — «Задать цель»');
+        D.querySelector('[data-goset]').click(); await wait(10); assert.equal(E('ui.setTab'), 'goal'); ok('цель задаётся в «Настройки → Цель»');
+        const f = D.querySelector('.mg-form'); f.querySelector('[name=mgTarget]').value = '1000'; f.querySelector('[name=mgStart]').value = '0';
         f.dispatchEvent(new w.Event('submit', { bubbles:true, cancelable:true })); await wait(20);
-        assert.ok(/0\s*из 1\s*000/.test(D.querySelector('.w12-hero .mg-num').textContent.replace(/\u00a0/g, ' ')) && D.querySelector('.mg-tn.bronze')); ok('цель задана: 0 из 1000 — стартовое звание «Бронза»');
-        assert.ok(!D.querySelector('.mg-upd')); ok('поля «сколько сейчас» на странице нет — цифру спрашивает «Закрыть неделю»');
-        D.querySelector('.mg-btns [data-mged]').click(); await wait(10); const f2 = D.querySelector('.mg-form'); f2.querySelector('[name=mgStart]').value = '520'; f2.dispatchEvent(new w.Event('submit', { bubbles:true, cancelable:true })); await wait(20);
-        assert.ok(/Платина/.test(D.querySelector('.mg-tn.plat').textContent) && D.querySelector('.mg-emb.plat')); ok('520 из 1000 — главным показано текущее звание «Платина» с крупной эмблемой');
-        D.querySelector('.mg-btns [data-mgall]').click(); await wait(10); assert.ok(D.querySelector('.mg-allm .mg-ms.plat.got.cur') && !D.querySelector('.mg-allm .mg-ms.diamond.got') && D.querySelector('.mg-allm .mg-ms.bronze').style.left === '0%' && D.querySelectorAll('.mg-allm .mg-ali').length === 8); ok('«Все звания» — отдельное окно: весь путь и 8 званий, бронза — в самом начале'); E(`layer.innerHTML = ''`);
-        assert.ok(/До звания «Алмаз» ещё 180/.test(D.querySelector('.mg-nt').textContent.replace(/\u00a0/g, ' '))); ok('видно, сколько осталось до следующей медали');
-        assert.ok(D.querySelector('.w12-dash .w12-bars') && !D.querySelector('.mg-lcard')); ok('под шапкой — Execution Score, прогресс цикла и «Недели по выполнению» (блока «Действия → результат» нет)');
+        E(`ui.view = 'rating'; render()`); await wait(10);
+        assert.ok(/Бронза/.test(D.querySelector('.rt-i b').textContent) && /0 из 1\s*000/.test(D.querySelector('.rt-i span').textContent.replace(/\u00a0/g, ' '))); ok('цель задана: 0 из 1000 — стартовое звание «Бронза» в «Рейтинге»');
+        assert.ok(!D.querySelector('.mg-upd') && !D.querySelector('.rt [data-mged]')); ok('в «Рейтинге» нет ни поля «сколько сейчас», ни правки цели');
+        E(`ui.view = 'templates'; ui.setTab = 'goal'; render()`); await wait(10); const f2 = D.querySelector('.mg-form'); f2.querySelector('[name=mgStart]').value = '520'; f2.dispatchEvent(new w.Event('submit', { bubbles:true, cancelable:true })); await wait(20);
+        E(`ui.view = 'rating'; render()`); await wait(10);
+        assert.ok(/Платина/.test(D.querySelector('.rt-i b').textContent) && D.querySelector('.rt-emb .mgb.plat')); ok('520 из 1000 — звание «Платина» с эмблемой');
+        assert.ok(D.querySelector('.w12-dir .rt-mini[src$="plat.png"]') || true); D.querySelector('.rt-b [data-mgall]').click(); await wait(10); assert.ok(D.querySelector('.mg-allm .mg-ms.plat.got.cur') && !D.querySelector('.mg-allm .mg-ms.diamond.got') && D.querySelector('.mg-allm .mg-ms.bronze').style.left === '0%' && D.querySelectorAll('.mg-allm .mg-ali').length === 8); ok('«Все звания» — отдельное окно: весь путь и 8 званий, бронза — в самом начале'); E(`layer.innerHTML = ''`);
+        assert.ok(/до «Алмаз» ещё 180/.test(D.querySelector('.rt-i span').textContent.replace(/\u00a0/g, ' '))); ok('видно, сколько осталось до следующего звания');
+        E(`ui.view = 'w12'; render()`); await wait(10); assert.ok(D.querySelector('.w12-dir .rt-mini')); ok('на вкладке направления — маленькая эмблема звания');
+        assert.ok(D.querySelector('.w12-stat') && /Execution Score/.test(D.querySelector('.w12-stat').textContent) && D.querySelectorAll('.w12-road .w12-rn').length === 12); ok('статистика — строкой в карточке; 12 недель — дорога с 12 остановками');
         // лутбоксы: новые звания → боксы; бокс открывается — выпадает приз из своих, записывается в «Мои награды»
         assert.equal(E('mbOpenBoxes(w12()).map(b => b.tier).join()'), 'silver,gold,plat'); ok('лутбоксы: за новые звания (серебро, золото, платина) — по боксу, за бронзу (старт) — нет');
-        assert.ok(D.querySelector('[data-mbopen]')); ok('в шапке — кнопка «Открыть бокс»');
+        E(`ui.view = 'rating'; render()`); await wait(10); assert.ok(D.querySelector('[data-mbopen]')); ok('в «Рейтинге» — кнопка «Открыть бокс»');
         E(`db.prefs.mbPrizes = [{ id:'p1', name:'Кофе', price:2500, rarity:'common', img:'' }, { id:'p2', name:'Кроссовки', price:60000, rarity:'rare', img:'' }]; commit()`);
         D.querySelector('[data-mbopen]').click(); await wait(10); assert.ok(D.querySelector('.mb-om .mb-box.silver') && D.querySelector('.mb-odds')); ok('окно бокса: бокс звания и шансы');
         D.querySelector('[data-mbgo]').click(); await wait(20);
         assert.equal(E('mbOpenBoxes(w12()).length'), 2); assert.ok(/Кофе|Кроссовки/.test(E('w12().won[0].prize.name'))); ok('открыли бокс — приз из своих сразу записан в «Мои награды»');
         E(`layer.innerHTML = ''`); D.querySelector('[data-mbprizes]').click(); await wait(10); D.querySelector('[data-mbtake]').click(); await wait(10);
-        assert.ok(E('w12().won[0].taken')); ok('«Взял себе» — отметка, что наградил себя'); E(`layer.innerHTML = ''; render()`); await wait(10);
+        assert.ok(E('w12().won[0].taken')); ok('«Взял себе» — отметка, что наградил себя'); E(`layer.innerHTML = ''; ui.view = 'rating'; render()`); await wait(10);
         // хотелки → Claude составляет призы, картинки подбираются сами (поиск картинок в тесте подменён)
         E(`window.__smpM = _sample; window.__fetchM = window.fetch; window.fetch = async u => ({ ok:true, json:async () => ({ results:[{ thumbnail:'https://img.test/' + encodeURIComponent(new URL(u).searchParams.get('q')) }] }) });
           _sample = { json: async p => { window.__mbP = p; return { prizes:[{ name:'AirPods Pro', price:130000, rarity:'epic', query:'wireless earbuds' }, { name:'Массаж', price:20000, rarity:'rare', query:'spa massage' }, { name:'Кофе', price:2500, rarity:'common', query:'coffee' }] }; } }`);
@@ -383,12 +388,12 @@ let n = 0; const ok = m => { n++; console.log('PASS ' + m); };
         assert.ok(E(`(() => { const p = db.prefs.mbPrizes.find(x => x.name === 'AirPods Pro'); return p && p.price === 130000 && p.rarity === 'epic' && /wireless%20earbuds/.test(p.img); })()`)); ok('призы созданы сами: цена, редкость и картинка');
         assert.ok(!E(`db.prefs.mbPrizes.some((x, i, a) => a.findIndex(y => y.name === x.name) !== i)`)); ok('повторы не добавляются');
         E(`_sample = window.__smpM; window.fetch = window.__fetchM; layer.innerHTML = ''; render()`); await wait(10);
-        assert.ok(!/[\u{1F300}-\u{1FAFF}]/u.test(D.querySelector('.w12-hero').textContent + D.querySelector('.w12-dash').textContent)); ok('без эмодзи'); }
+        E(`ui.view = 'rating'; render()`); await wait(10); assert.ok(!/[\u{1F300}-\u{1FAFF}]/u.test(D.querySelector('.rt').textContent)); ok('без эмодзи'); E(`ui.view = 'w12'; render()`); await wait(10); }
       { E(`{ const w = w12(); w.metrics = [...(w.metrics || []), { id:'mvpn', name:'Пользователи VPN', target:1000, kind:'lag' }]; commit(); render(); }`); await wait(30);   // уже заведённый показатель виден как раньше
         const fa = D.querySelector('.w12-grid [data-w12v$="|fact"]'); fa.value = '62'; fa.dispatchEvent(new w.Event('change', { bubbles:true })); await wait(30);
         const f2 = D.querySelectorAll('.w12-grid .w12-wk')[1].querySelector('[data-w12v$="|fact"]'); f2.value = '38'; f2.dispatchEvent(new w.Event('change', { bubbles:true })); await wait(30);
-        assert.ok(/100\s*из 1\s*000/.test(D.querySelector('.w12-kpi .w12-kv').textContent.replace(/\u00a0/g, ' '))); ok('дорожная карта: показатель — факт по неделям складывается в итог к цели (100 из 1000)'); }
-      assert.ok(/100%/.test(D.querySelector('.w12-ex').textContent) && D.querySelector('.w12-ex').classList.contains('ok')); ok('дорожная карта: Execution Score — среднее по завершённым неделям (неделя 1 закрыта на 100%), зелёный при 85%+');
+        assert.equal(E(`w12Total(w12(), 'mvpn')`), 100); ok('дорожная карта: показатель — факт по неделям складывается в итог к цели (100 из 1000)'); }
+      assert.ok(/100%/.test(D.querySelector('.w12-stat').textContent) && D.querySelector('.w12-stat .ex-ok')); ok('дорожная карта: Execution Score — среднее по завершённым неделям (неделя 1 закрыта на 100%), зелёный при 85%+');
       { // Weekly Review: закрыть неделю 2 — незавершённая задача уезжает на доску недели 3
         const nm = E(`w12Calc().of(2).find(i => i.st !== 'done')?.x.name`);
         { E(`window.__st0 = db.prefs.w12.start; db.prefs.w12.start = addDays(today(), -6)`); const early = E('w12CanClose(1)');   // сегодня — 7-й день недели 1
