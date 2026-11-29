@@ -2796,6 +2796,11 @@ button:active:not(:disabled),.ip-chip:active,.kb-dbtn:active{transform:scale(.97
   body.pro.side-pinned .top{top:0;margin-top:0;border-radius:0}
   body.pro.side-pinned #app{padding-left:24px;padding-right:24px}
 }
+
+.kb-mine{flex:none;display:inline-flex;align-items:center;gap:8px;align-self:stretch;padding:0 14px;border-radius:14px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font:inherit;font-size:13px;cursor:pointer}
+.kb-mine svg{width:16px;height:16px;color:var(--muted)}.kb-mine b{font-weight:600}.kb-mine span{font-size:11.5px;font-weight:700;min-width:20px;height:20px;border-radius:10px;display:grid;place-items:center;padding:0 6px;box-sizing:border-box;background:color-mix(in srgb,var(--ink) 8%,transparent);color:var(--muted)}
+.kb-mine.on{border-color:var(--brand);background:color-mix(in srgb,var(--brand) 12%,var(--surface))}.kb-mine.on svg,.kb-mine.on span{color:var(--brand)}
+.who-chip.me{font-weight:700}
 /* подробная карточка канбана */
 .kb-card.kbx{display:flex!important;flex-direction:column;gap:8px;padding:12px 13px 11px!important;border-radius:12px;box-shadow:0 1px 2px rgba(0,0,0,.04);transition:border-color .15s,box-shadow .15s,transform .15s}
 .kb-card.kbx:hover{border-color:var(--line-strong);box-shadow:0 6px 18px -8px rgba(0,0,0,.25)}
@@ -4219,6 +4224,15 @@ function setAssignee(p, s, id){
 // список людей для выбора ответственного; «не вошёл» — пока проект ему не откроется
 // ответственный на карточках — цветной плашкой: у каждого человека свой постоянный цвет (по id), «Не назначен» — серым пунктиром
 const whoHue = id => [...String(id || '')].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 7) % 360;
+// ответственный карточки: на общей доске (открыта по ссылке) имена берём из команды владельца (_team), «Вы» — своя запись
+function whoChipP(p, id){
+  if (!p?._ext) return whoChip(id);
+  const m = id && (p._team || []).find(x => x.id === id); if (!m || !m.name) return '<span class="who-chip none">Не назначен</span>';
+  const me = m.acc && m.acc === cloud.uid; const ini = m.name.split(/\s+/).map(w => w[0] || '').slice(0, 2).join('').toUpperCase();
+  return `<span class="who-chip${me ? ' me' : ''}" style="--h:${whoHue(id)}" title="${esc(m.name)}"><i aria-hidden="true">${esc(ini)}</i>${me ? 'Вы' : esc(m.name.split(/\s+/)[0])}</span>`;
+}
+// «Мои задачи» на доске: задача моя, если ответственный — я (своя доска) или моя запись в команде владельца (общая доска)
+const kbIsMine = i => { const id = i.x.cycle ? contentWho(i.p, i.s, i.x, taskFor(i.p.id, i.s.id, i.x.id)) : whoId(i.p, i.s, taskFor(i.p.id, i.s.id, i.x.id)); return !!id && (i.p._ext ? myTeamIds(i.p).includes(id) : id === ME); };
 function whoChip(id){
   const u = id && userById(id);
   if (!u) return '<span class="who-chip none">Не назначен</span>';
@@ -5990,7 +6004,7 @@ function pmProduction(){
   const depts = [...new Map(items.map(i => [norm(i.s.name), i.s.name])).values()];
   if (ui.kbDept && !depts.some(d => norm(d) === ui.kbDept)) ui.kbDept = '';
   const dueOk = i => { const d = pmDue(i); return !ui.kbDue || (ui.kbDue === 'none' ? !d : !!d && i.st !== 'done' && (ui.kbDue === 'late' ? d < t0 : ui.kbDue === 'today' ? d <= t0 : d <= wk)); };
-  const base = items.filter(i => (!ui.kbDept || norm(i.s.name) === ui.kbDept) && (!ui.kbType || kbTT(i.x) === ui.kbType) && dueOk(i));
+  const base = items.filter(i => (!ui.kbMine || kbIsMine(i)) && (!ui.kbDept || norm(i.s.name) === ui.kbDept) && (!ui.kbType || kbTT(i.x) === ui.kbType) && dueOk(i));
   const canIn = boards.some(p => canEditProject(p)); const inN = canIn ? inboxAll().length : 0;
   let st = ui.pmSt || 'todo'; if (st === 'in' && !canIn) st = ui.pmSt = 'todo';
   const cnt = k => base.filter(i => i.st === k).length;
@@ -5999,6 +6013,7 @@ function pmProduction(){
     ${KB_COLS.map(([k, l]) => `<button type="button" data-pmst="${k}" aria-pressed="${st === k}">${l === 'К выполнению' ? 'Сделать' : l}<span class="kb-n">${cnt(k)}</span></button>`).join('')}</span>`;
   const nF = (ui.kbType ? 1 : 0) + (ui.kbDue ? 1 : 0);
   const deptChips = `<div class="kb-depts pm-depts" role="group" aria-label="Отдел"><button type="button" class="kb-dbtn${!ui.kbDept ? ' on' : ''}" data-kbdept="" aria-pressed="${!ui.kbDept}"><span class="dept-tile kb-all" aria-hidden="true">${DEPT_SVG('<rect x="4" y="4" width="6" height="6" rx="1.5"/><rect x="14" y="4" width="6" height="6" rx="1.5"/><rect x="4" y="14" width="6" height="6" rx="1.5"/><rect x="14" y="14" width="6" height="6" rx="1.5"/>')}</span><b>Все отделы</b><small>${items.filter(i => i.st !== 'done').length} в работе</small></button>${depts.map(d => `<button type="button" class="kb-dbtn${ui.kbDept === norm(d) ? ' on' : ''}" data-kbdept="${esc(norm(d))}" aria-pressed="${ui.kbDept === norm(d)}" style="--kh:${kbHue(d)}">${deptIco(d)}<b>${esc(d)}</b><small>${items.filter(i => norm(i.s.name) === norm(d) && i.st !== 'done').length} в работе</small></button>`).join('')}
+    <button type="button" class="kb-mine${ui.kbMine ? ' on' : ''}" data-kbmine aria-pressed="${!!ui.kbMine}">${kbxI('me')}<b>Мои</b><span>${items.filter(i => i.st !== 'done' && kbIsMine(i)).length}</span></button>
     <button type="button" class="kb-fbtn${nF ? ' act' : ''}" data-pmfilter aria-label="Фильтры"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16l-6 7.5V19l-4 1.5v-8z"/></svg>${nF ? `<span>${nF}</span>` : ''}</button></div>`;
   // канбан: колонки листаются пальцем вбок, вкладки сверху — где вы сейчас
   const sortDue = (a, b) => { const da = pmDue(a), dbb = pmDue(b); return (da ? 0 : 1) - (dbb ? 0 : 1) || da.localeCompare(dbb) || (PRI_W[taskFor(a.p.id, a.s.id, a.x.id)?.priority] ?? 2) - (PRI_W[taskFor(b.p.id, b.s.id, b.x.id)?.priority] ?? 2); };
@@ -7082,7 +7097,7 @@ function kbItems(boards, vids = true){
 // карточка канбана: отдел и приоритет, название, начало описания, тип, срок, напоминание, чек-лист, файлы, прогресс, ответственный и кнопка следующего статуса
 const KBX_I = { cal:'<rect x="3" y="5" width="18" height="16" rx="2.5"/><path d="M3 10h18M8 3v4M16 3v4"/>', bell:'<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>',
   ck:'<rect x="3" y="3" width="18" height="18" rx="4"/><path d="m8 12 3 3 5-6"/>', clip:'<path d="m21.4 11-8.8 8.8a5.5 5.5 0 0 1-7.8-7.8l8.8-8.8a3.7 3.7 0 0 1 5.2 5.2l-8.8 8.8a1.8 1.8 0 0 1-2.6-2.6l8.1-8.1"/>',
-  done:'<circle cx="12" cy="12" r="9"/><path d="m8 12.5 3 3 5-6"/>' };
+  done:'<circle cx="12" cy="12" r="9"/><path d="m8 12.5 3 3 5-6"/>', me:'<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>' };
 const kbxI = k => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${KBX_I[k]}</svg>`;
 const kbxDesc = t => { const d = String(t?.description || '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim(); return d.length > 110 ? d.slice(0, 108).trim() + '…' : d; };
 function kbCardHtml({ p, s, x, st }, all, o = {}){
@@ -7103,8 +7118,10 @@ function kbCardHtml({ p, s, x, st }, all, o = {}){
       ${pr && pr.total ? chip(`kbx-ck${pr.n === pr.total ? ' full' : ''}`, 'ck', `${pr.n}/${pr.total}`, 'Чек-лист') : ''}
       ${nm ? chip('kbx-files', 'clip', nm, 'Файлы и ссылки') : ''}</span>
     ${pr && pr.total && !done ? `<span class="kbx-bar"><i style="width:${pr.pct}%"></i></span>` : ''}
-    <span class="kbx-foot">${whoChip(x.cycle ? contentWho(p, s, x, t) : whoId(p, s, t))}${done ? `<span class="kbx-ok">${kbxI('done')}Готово</span>` : mv ? `<span class="kb-next kbx-next" role="button" tabindex="0" data-kbnext="${key}|${st === 'todo' ? 'doing' : 'done'}" title="${st === 'todo' ? 'Взять в работу' : 'Отметить готовой'}">${st === 'todo' ? 'В работу →' : 'Готово ✓'}</span>` : ''}</span></button>`;
+    <span class="kbx-foot">${whoChipP(p, x.cycle ? contentWho(p, s, x, t) : whoId(p, s, t))}${done ? `<span class="kbx-ok">${kbxI('done')}Готово</span>` : mv ? `<span class="kb-next kbx-next" role="button" tabindex="0" data-kbnext="${key}|${st === 'todo' ? 'doing' : 'done'}" title="${st === 'todo' ? 'Взять в работу' : 'Отметить готовой'}">${st === 'todo' ? 'В работу →' : 'Готово ✓'}</span>` : ''}</span></button>`;
 }
+document.addEventListener('click', e => { const b = e.target.closest?.('[data-kbmine]'); if (!b) return; e.preventDefault(); e.stopPropagation(); ui.kbMine = !ui.kbMine; try { localStorage.setItem('kz-kb-mine', ui.kbMine ? '1' : ''); } catch(x) {} render(); }, true);
+try { if (localStorage.getItem('kz-kb-mine') === '1') ui.kbMine = true; } catch(x) {}
 function kanbanHtml(boards, all = false){
   const t0 = today(); const items = kbItems(boards);
   const depts = [...new Map([...items.map(i => [norm(i.s.name), i.s.name]), ...boards.flatMap(p => p.stages.filter(s => s.custom && !isMaint(s)).map(s => [norm(s.name), s.name]))]).values()];
@@ -7112,7 +7129,7 @@ function kanbanHtml(boards, all = false){
   const dueOf = i => { const t = taskFor(i.p.id, i.s.id, i.x.id); return t?.due_date || i.x.due_date || ''; };
   const wk = addDays(t0, 7);
   const dueOk = i => { const d = dueOf(i); return !ui.kbDue || (ui.kbDue === 'none' ? !d : !!d && i.st !== 'done' && (ui.kbDue === 'late' ? d < t0 : ui.kbDue === 'today' ? d <= t0 : d <= wk)); };
-  const base = items.filter(i => (!ui.kbDept || norm(i.s.name) === ui.kbDept) && (!ui.kbType || kbTT(i.x) === ui.kbType));
+  const base = items.filter(i => (!ui.kbMine || kbIsMine(i)) && (!ui.kbDept || norm(i.s.name) === ui.kbDept) && (!ui.kbType || kbTT(i.x) === ui.kbType));
   // ближайшие сроки — сверху колонки, без срока — внизу
   const shown = base.filter(dueOk).sort((a, b) => { const da = dueOf(a), db = dueOf(b); return (da ? 0 : 1) - (db ? 0 : 1) || da.localeCompare(db); });
   const cntD = k => base.filter(i => { const o = ui.kbDue; ui.kbDue = k; const r = dueOk(i); ui.kbDue = o; return r; }).length;
@@ -7125,6 +7142,7 @@ function kanbanHtml(boards, all = false){
   const filters = `<div class="kb-filters">
     <div class="kb-depts" role="group" aria-label="Отдел"><button type="button" class="kb-dbtn${!ui.kbDept ? ' on' : ''}" data-kbdept="" aria-pressed="${!ui.kbDept}"><span class="dept-tile kb-all" aria-hidden="true">${DEPT_SVG('<rect x="4" y="4" width="6" height="6" rx="1.5"/><rect x="14" y="4" width="6" height="6" rx="1.5"/><rect x="4" y="14" width="6" height="6" rx="1.5"/><rect x="14" y="14" width="6" height="6" rx="1.5"/>')}</span><b>Все отделы</b><small>${items.filter(i => i.st !== 'done').length} в работе</small></button>${depts.map(d => `<button type="button" class="kb-dbtn${ui.kbDept === norm(d) ? ' on' : ''}" data-kbdept="${esc(norm(d))}" aria-pressed="${ui.kbDept === norm(d)}" style="--kh:${kbHue(d)}">${deptIco(d)}<b>${esc(d)}</b><small>${cntDept(norm(d))} в работе</small></button>`).join('')}
       ${boards.length === 1 && canEditProject(boards[0]) && !GUEST ? `<button type="button" class="kb-dbtn kb-dnew" data-kbdeptadd="${boards[0].id}"><span class="dept-tile kb-all" aria-hidden="true">+</span><b>Отдел</b><small>добавить</small></button>` : ''}
+      <button type="button" class="kb-mine${ui.kbMine ? ' on' : ''}" data-kbmine aria-pressed="${!!ui.kbMine}" title="Показать только задачи, где ответственный — вы">${kbxI('me')}<b>Мои задачи</b><span>${items.filter(i => i.st !== 'done' && kbIsMine(i)).length}</span></button>
       <button type="button" class="kb-fbtn${ui.kbFOpen ? ' on' : ''}${nF ? ' act' : ''}" data-kbfopen aria-expanded="${!!ui.kbFOpen}" title="Фильтры: тип задачи и сроки" aria-label="Фильтры"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16l-6 7.5V19l-4 1.5v-8z"/></svg>${nF ? `<span>${nF}</span>` : ''}</button></div>
     ${ui.kbFOpen ? `<div class="kb-fpanel">
     ${boards.every(isLifeP) ? '' : `<div class="kb-frow" role="group" aria-label="Тип задачи">${chip('data-kbtype', '', 'Все задачи', !ui.kbType)}${chip('data-kbtype', 'strat', 'Стратегические', ui.kbType === 'strat', cntT('strat'))}${chip('data-kbtype', 'oper', 'Операционные', ui.kbType === 'oper', cntT('oper'))}</div>`}
@@ -12021,7 +12039,7 @@ const shareCount = p => (p?.share?.members?.length || 0) + (p?.share?.guests?.le
 const ownShared = () => db.projects.filter(p => (shareCount(p) || p.share?.links?.length) && p.state !== 'archived');
 function sharedBodies(){
   const out = new Map();
-  const team = db.users.map(u => ({ id:u.id, acc:accOf(u), name:u.name || '' })).filter(x => x.acc);
+  const team = db.users.filter(u => u.status !== 'archived' && (u.name || accOf(u))).map(u => ({ id:u.id, acc:accOf(u) || '', name:u.name || '' }));   // все с именем: исполнитель по ссылке видит, кто за что отвечает; acc — у вошедших
   const add = (p, ownerId, members) => {
     const body = { ...trimLog(p), _team:p._ext ? (p._team || []) : team };
     let json = JSON.stringify(body);
