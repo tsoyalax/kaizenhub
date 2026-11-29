@@ -3244,6 +3244,71 @@ body.pro-m .bs-p,body.pro-m .bs-p>*{min-width:0}
 body.pro-m .bs-hd{flex-wrap:wrap}body.pro-m .bs-name{flex:1 1 100%;height:46px;font-size:16px}body.pro-m .bs-hd select,body.pro-m .bs-hd button{flex:1;height:42px}
 body.pro-m .bs-d{gap:8px;padding:6px}body.pro-m .bs-d input{flex:1 1 0;width:0;min-width:0;height:40px;font-size:16px}body.pro-m .bs-d{max-width:100%;box-sizing:border-box}body.pro-m .set-panel{padding:14px}body.pro-m .bs-d small{display:none}
 body.pro-m .bs-act{gap:2px}body.pro-m .bs-act .icon-btn{width:34px;height:34px}
+
+/* ===================== KaizenHub Pro — стиль «витрина» (по примеру маркетплейса): крупные скруглённые блоки, баннеры разделов, плитки-категории ===================== */
+/* токены: тёмная — глубокий тёмно-синий, светлая — её светлый вариант */
+body.pro{--pv-r:20px;--pv-r2:16px;--pv-acc:var(--space,var(--brand));--pv-acc2:color-mix(in srgb,var(--space,var(--brand)) 60%,#7C3AED)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) body.pro{--bg:#0E1016;--surface:#171A23;--surface-2:#1E2130;--line:rgba(255,255,255,.065);--line-strong:rgba(255,255,255,.12);--arc-card:#0E1016;--arc-frame:#0B0C11}}
+:root[data-theme="dark"] body.pro{--bg:#0E1016;--surface:#171A23;--surface-2:#1E2130;--line:rgba(255,255,255,.065);--line-strong:rgba(255,255,255,.12);--arc-card:#0E1016;--arc-frame:#0B0C11}
+body.pro h1,body.pro h2,body.pro h3{letter-spacing:-.015em}
+/* шапка — парящая скруглённая панель */
+@media (min-width:761px){
+  body.pro.side-pinned .top{margin:12px 16px 0 0!important;top:12px!important;border-radius:var(--pv-r)!important;border:1px solid var(--line)!important;background:color-mix(in srgb,var(--surface) 88%,transparent)!important;min-height:64px;padding:0 14px 0 10px!important;box-shadow:0 10px 30px -18px rgba(0,0,0,.45)}
+  body.pro.side-pinned .top .crumb,body.pro.side-pinned .top .top-title{font-weight:700;font-size:16px}
+  body.pro.side-pinned #app{padding-top:16px!important}
+}
+/* вкладки направлений — крупные «таблетки» */
+body.pro .ip-row{gap:8px;margin-bottom:14px}
+body.pro .ip-chip{min-height:44px;padding:0 16px;border-radius:14px!important;font-size:14.5px;border:1px solid var(--line);background:var(--surface)}
+body.pro .ip-chip b{font-weight:700}
+body.pro .ip-chip.on{background:var(--pv-acc)!important;border-color:transparent!important;color:#fff!important;box-shadow:0 8px 20px -8px color-mix(in srgb,var(--pv-acc) 70%,transparent)}
+body.pro .ip-chip.on *{color:#fff!important}
+/* переключатели вида — сегменты с заливкой */
+body.pro .kind-seg{padding:4px;border-radius:14px;background:var(--surface);border:1px solid var(--line)}
+body.pro .kind-seg button{border-radius:10px;min-height:36px;padding:0 14px;font-weight:600}
+body.pro .kind-seg button[aria-pressed="true"]{background:var(--pv-acc)!important;color:#fff!important;box-shadow:0 6px 16px -8px color-mix(in srgb,var(--pv-acc) 70%,transparent)}
+/* шапка доски — баннер раздела */
+body.pro .pf-head{position:relative;overflow:hidden;min-height:150px;align-items:flex-end!important;padding:28px 28px 24px!important;margin-bottom:18px;border-radius:24px;border:0!important;
+  background:radial-gradient(420px 220px at 85% 20%,rgba(255,255,255,.18),transparent 70%),radial-gradient(500px 300px at 10% 120%,color-mix(in srgb,var(--pv-acc) 60%,transparent),transparent 70%),linear-gradient(120deg,color-mix(in srgb,var(--pv-acc) 78%,#0B1A5E),color-mix(in srgb,var(--pv-acc2) 80%,#1B0F4D) 62%,#141632)!important;color:#fff;box-shadow:0 20px 50px -26px color-mix(in srgb,var(--pv-acc) 80%,transparent)}
+body.pro .pf-head::before,body.pro .pf-head::after{content:'';position:absolute;border-radius:50%;pointer-events:none}
+body.pro .pf-head::before{right:9%;top:22px;width:120px;height:120px;background:radial-gradient(circle at 35% 30%,rgba(255,255,255,.55),rgba(255,255,255,.08) 60%,transparent 70%);filter:blur(.5px)}
+body.pro .pf-head::after{right:24%;bottom:-40px;width:200px;height:200px;border:28px solid rgba(255,255,255,.07)}
+body.pro .pf-head h2,body.pro .pf-head h2 *{font-size:32px!important;font-weight:800!important;color:#fff!important;letter-spacing:-.02em}
+body.pro .pf-head small{color:rgba(255,255,255,.78)!important;font-size:14px}
+body.pro .pf-head .icon-btn,body.pro .pf-head .pf-shareic{position:relative;z-index:1;background:rgba(255,255,255,.16)!important;border-color:rgba(255,255,255,.22)!important;color:#fff!important;backdrop-filter:blur(8px)}
+/* отделы — плитки-категории: крупная иконка и две строки */
+body.pro .kb-depts{gap:10px}
+body.pro .kb-dbtn{min-height:76px;padding:10px 16px 10px 10px!important;border-radius:var(--pv-r)!important;border:1px solid var(--line)!important;background:var(--surface)!important;column-gap:14px;min-width:210px;transition:transform .15s,border-color .15s,box-shadow .15s}
+body.pro .kb-dbtn:hover{transform:translateY(-2px);border-color:var(--line-strong)!important;box-shadow:0 12px 26px -18px rgba(0,0,0,.6)}
+body.pro .kb-dbtn .dept-tile{--ts:56px!important;border-radius:16px!important}
+body.pro .kb-dbtn b{font-size:16px;font-weight:700}body.pro .kb-dbtn small{font-size:13.5px}
+body.pro .kb-dbtn.on{border-color:var(--pv-acc)!important;box-shadow:0 0 0 1px var(--pv-acc) inset,0 12px 26px -16px color-mix(in srgb,var(--pv-acc) 70%,transparent)}
+body.pro .kb-mine,body.pro .kb-fbtn{border-radius:var(--pv-r2)!important;background:var(--surface)!important;border:1px solid var(--line)!important}
+/* канбан и карточки */
+body.pro .pf-col{border-radius:var(--pv-r)!important;border:1px solid var(--line)!important;background:color-mix(in srgb,var(--surface) 70%,var(--bg))!important;padding:12px!important}
+body.pro .pf-col header b{font-size:15px;font-weight:700}
+body.pro .kb-card.kbx{border-radius:var(--pv-r2)!important;background:var(--surface-2)!important;border:1px solid var(--line)!important;padding:14px 14px 12px!important}
+body.pro .kb-card.kbx:hover{transform:translateY(-1px);box-shadow:0 14px 30px -18px rgba(0,0,0,.6)}
+body.pro .kbx-t{font-size:15.5px;font-weight:700}
+body.pro .kbx-next{background:var(--pv-acc)!important;border-color:transparent!important;color:#fff!important}
+/* кнопки */
+body.pro button.primary,body.pro .primary{border-radius:12px;background:linear-gradient(135deg,var(--pv-acc),var(--pv-acc2));border:0;color:#fff;font-weight:700;box-shadow:0 8px 20px -10px color-mix(in srgb,var(--pv-acc) 80%,transparent)}
+body.pro button.ghost{border-radius:12px}
+/* «Дорожная карта»: шапка — баннер, плитки и недели скруглённые */
+body.pro .w12-hero{border-radius:24px!important;border:0!important;position:relative;overflow:hidden;color:#fff;
+  background:radial-gradient(460px 260px at 90% 10%,rgba(255,255,255,.16),transparent 70%),radial-gradient(560px 320px at 0% 120%,color-mix(in srgb,var(--pv-acc) 55%,transparent),transparent 70%),linear-gradient(120deg,color-mix(in srgb,var(--pv-acc) 70%,#0B1A5E),color-mix(in srgb,var(--pv-acc2) 75%,#1B0F4D) 60%,#121430)!important;box-shadow:0 24px 60px -30px color-mix(in srgb,var(--pv-acc) 80%,transparent)!important}
+body.pro .w12-hero :is(h2,.w12-big,.w12-stats,.w12-stats b,.mg-num,.mg-num b,.w12-kick,.mg-kick,.mg-nt,.mg-nt b){color:#fff!important}
+body.pro .w12-hero :is(.w12-kick,.mg-kick,.mg-num span,.mg-nt,.w12-left,.w12-stats){color:rgba(255,255,255,.75)!important}
+body.pro .w12-hero .w12-big{background:transparent!important;border-color:transparent!important;font-size:30px!important;font-weight:800}
+body.pro .w12-hero .mg-nbar{background:rgba(255,255,255,.18)}
+body.pro .w12-hero .ghost{background:rgba(255,255,255,.14)!important;border-color:rgba(255,255,255,.22)!important;color:#fff!important}
+body.pro .w12-hero .link{color:#fff!important;opacity:.85}
+body.pro .w12-hero .w12-ring{--rb:rgba(255,255,255,.18)}body.pro .w12-hero .w12-ring *{color:#fff!important}
+body.pro .w12-hero .mg-embw::before{background:radial-gradient(circle,rgba(255,255,255,.35),transparent 66%)}
+body.pro :is(.w12-ex,.w12-wk,.w12-now,.mg-card){border-radius:var(--pv-r)!important}
+body.pro .w12-seg{border-radius:12px!important}
+/* окна */
+body.pro .modal{border-radius:24px!important}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="/config.js"></script>
