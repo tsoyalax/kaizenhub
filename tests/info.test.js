@@ -73,6 +73,7 @@ let n = 0; const ok = m => { n++; console.log('PASS ' + m); };
   E(`ui.ctMode = 'timeline'; ui.ctAddOpen = false; render()`);
   { const n = [...D.querySelectorAll('.ct-tl .tl-lbl b')].map(b => b.textContent.trim()); assert.ok(n.includes('Рилсы') && n.includes('Сторис')); assert.equal(D.querySelectorAll('.ct-tl .tl-task').length, E('ctItems().filter(x => x.cycle && x.due_date).length')); ok('«Контент» → «Таймлайн»: публикации рилсов и сторис по строкам'); }
   E(`ui.ctMode = 'board'`);
+  E(`{ const p = infoBoard(); let s = p.stages.find(y => !isMaint(y) && !isCtStage(p, y)); if (!s){ s = addStage(p); s.name = 'Трафик'; s.custom = true; } (s.subs = s.subs || []).push({ id:'xico', name:'Задача отдела', done:false }); }`);   // пустые отделы в «По отделам» скрыты
   E(`ui.view = 'production'; ui.kbView = 'dept'; render()`);
   assert.ok(D.querySelector('.dept-h .dept-ico')); ok('у отделов — иконки'); E(`ui.kbView = 'status'`);
   // доска видео в «Контенте»: колонки SMM, «Опубликовано» = отметка на основной доске

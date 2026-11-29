@@ -11560,6 +11560,7 @@ function renderProjectFocus(mine = false){
   const cols = p.stages.filter(s => !(isInfoBoardP(p) && !mine && !ui.pfEdit && isCtStage(p, s))).map(s => {
     const h = health(s); const isCur = s.id === cur.stageId;
     const subs = sortCards(p, s, boardSubs(p, s));
+    if (isInfoBoardP(p) && !ui.pfEdit && !isMaint(s) && !subs.length) return '';   // «По отделам»: отдел без карточек не показываем
     const doneN = subs.filter(x => subDone(p, s, x)).length;
     const passed = s.status === 'done';
     const ctv = ctFold(p, s, subs);
@@ -11598,7 +11599,7 @@ function renderProjectFocus(mine = false){
           ${!mine ? `<button class="icon-btn pf-shareic${shareCount(p) ? ' on' : ''}" data-share="${p.id}" title="Поделиться проектом${shareCount(p) ? ` · доступ у ${shareCount(p)}` : ''}" aria-label="Поделиться проектом">${SHARE_ICON}${shareCount(p) ? `<span>${shareCount(p)}</span>` : ''}</button>` : ''}
         </div>
         ${!mine && !isInfoBoardP(p) ? `<div class="pf-sort">${canEdit && !GUEST ? `<button type="button" class="ghost pf-editbtn${ui.pfEdit ? ' on' : ''}" data-pfedit aria-pressed="${!!ui.pfEdit}">${ui.pfEdit ? 'Готово' : `${ICON_EDIT}${isInfoBoardP(p) ? 'Отделы' : 'Редактировать доску'}`}</button>` : ''}<label class="hint" for="pfSort">Карточки:</label><select id="pfSort" aria-label="Порядок карточек в столбиках">${Object.entries(CARD_SORT).map(([k, l]) => `<option value="${k}" ${cardSortMode() === k ? 'selected' : ''}>${l}</option>`).join('')}</select></div>` : ''}
-        <div class="pf-board">${cols}${canEdit && !mine && !GUEST && ui.pfEdit ? '<button type="button" class="col-add pf-coladd" data-pfscol><span aria-hidden="true">+</span>Столбик</button>' : ''}</div>
+        <div class="pf-board">${cols || (isInfoBoardP(p) && !ui.pfEdit ? '<p class="hint pf-noall">Задач пока нет — добавьте их в «Канбане».</p>' : '')}${canEdit && !mine && !GUEST && ui.pfEdit ? '<button type="button" class="col-add pf-coladd" data-pfscol><span aria-hidden="true">+</span>Столбик</button>' : ''}</div>
       </div>
     </div>`;
   // доска не прыгает в начало при перерисовке; при смене проекта — показываем текущий этап
