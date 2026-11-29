@@ -3493,6 +3493,15 @@ body.pro-top .pm-more{width:min(440px,calc(100vw - 32px))!important}
 .w12-bank{margin-left:auto;display:flex;align-items:center;gap:10px;padding-left:16px;border-left:1px solid var(--line);flex:none;cursor:pointer}
 .w12-bank img{width:34px;height:auto;filter:drop-shadow(0 2px 4px rgba(0,0,0,.35))}
 .w12-bank>span{display:grid;gap:4px}.w12-bank small{font-size:11.5px;font-weight:700;color:var(--muted)}.w12-bank b{font-size:12.5px;font-weight:600}.w12-bank .rt-cb{width:120px;color:var(--ink)}
+
+/* звание в шапке доски */
+.pf-rank{margin-left:auto;display:flex;align-items:center;gap:12px;padding:8px 14px 8px 8px;border-radius:14px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font:inherit;text-align:left;cursor:pointer}
+.pf-rank:hover{border-color:var(--line-strong)}
+.pf-rank img{width:46px;height:auto;filter:drop-shadow(0 3px 6px rgba(0,0,0,.35))}
+.pf-rank>span{display:grid;gap:3px;min-width:150px}.pf-rank small{font-size:11px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
+.pf-rank b{font-size:16px;font-weight:800}.pf-rank .rt-cb{width:150px;color:var(--ink)}.pf-rank em{font-style:normal;font-size:12px;color:var(--muted)}
+body.pro .pf-head{align-items:center!important;gap:12px}
+@media (max-width:760px){.pf-rank>span{min-width:0}.pf-rank .rt-cb{width:90px}}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="/config.js"></script>
@@ -3722,7 +3731,7 @@ function w12DirBoard(w){ const c = w12Calc(w); for (let n = Math.min(c.open, 12)
 function ipDirChips(all, cur){
   return w12Dirs().filter(w => w.start).map(w => { const b = w12DirBoard(w); if (!b || !all.includes(b)) return '';
     const on = !infoAllOn() && cur === b; const n = w12OfBoard(b.id)?.n;
-    return `<button class="ip-chip ip-dir${on ? ' on' : ''}" role="tab" aria-selected="${on}" data-ipsel="${b.id}" title="${esc(w12Name(w))} · актуальная доска — неделя ${n}">${rtMini(w) || boardIco(b)}<b>${esc(w12Name(w))}</b>${rtChip(w, `<small class="ip-wk">нед. ${n}</small>`)}</button>`; }).join('');
+    return `<button class="ip-chip ip-dir${on ? ' on' : ''}" role="tab" aria-selected="${on}" data-ipsel="${b.id}" title="${esc(w12Name(w))} · актуальная доска — неделя ${n}">${boardIco(b)}<b>${esc(w12Name(w))}</b><small class="ip-wk">нед. ${n}</small></button>`; }).join('');
 }
 // «Работа» и «Жизнь» — раздельно: переключатель над площадками, «Все» и список — только своей категории
 // категория — по открытой площадке; пустую категорию (ещё нет площадок) держит ui.ipCatForce, пока не создадут первую
@@ -7212,7 +7221,7 @@ function w12GoalBanner(p){
   const g = hit.w.weeks[n - 1]?.goal || '';
   const now = w12DirBoard(hit.w); const past = now && now !== p;
   if (past) return w12Locked(p) ? `<div class="w12-robar"><span><b>${esc(w12Name(hit.w))} · Неделя ${hit.n} закрыта</b> — только просмотр, править нельзя</span><button type="button" data-ipsel="${now.id}">К актуальной неделе →</button></div>` : '';
-  return `<button type="button" class="w12-banner" ${past ? `data-ipsel="${now.id}" title="Открыть актуальную неделю"` : 'data-view-go="w12" title="Открыть «Дорожную карту»"'}><span class="w12-bn">${esc(w12Name(hit.w))} · Неделя ${n} из 12${past ? ` <small class="hint">· прошлая неделя — нажмите, чтобы открыть «${esc(now.name)}»</small>` : cal > n ? ` <small class="hint">· по календарю идёт неделя ${cal}</small>` : ''}</span><div><small>Цель недели</small><b>${g ? esc(g) : '<span class="hint">не задана — впишите в «Дорожной карте»</span>'}</b></div>${(() => { const r = rtNext(hit.w); return r ? `<span class="w12-bank" data-view-go="rating" title="Рейтинг"><img src="/ranks/${r.t[1]}.png" alt=""><span><small>${r.t[3]}${r.nx ? ` → ${r.nx[3]}` : ''}</small><i class="rt-cb"><i style="width:${r.st}%"></i></i><b>${r.nx ? `ещё ${w12Fmt(r.left)} ${esc(r.u)}` : 'высшее звание'}</b></span></span>` : ''; })()}</button>`;
+  return `<button type="button" class="w12-banner" ${past ? `data-ipsel="${now.id}" title="Открыть актуальную неделю"` : 'data-view-go="w12" title="Открыть «Дорожную карту»"'}><span class="w12-bn">${esc(w12Name(hit.w))} · Неделя ${n} из 12${past ? ` <small class="hint">· прошлая неделя — нажмите, чтобы открыть «${esc(now.name)}»</small>` : cal > n ? ` <small class="hint">· по календарю идёт неделя ${cal}</small>` : ''}</span><div><small>Цель недели</small><b>${g ? esc(g) : '<span class="hint">не задана — впишите в «Дорожной карте»</span>'}</b></div></button>`;
 }
 // показатели 12 недель: w.metrics = [{ id, name, target }], по неделям w.weeks[n].vals[id] = { plan, fact }; итог — сумма фактов
 const w12Num = v => { const n = parseFloat(String(v ?? '').replace(',', '.').replace(/\s/g, '')); return isFinite(n) ? n : null; };
@@ -7243,7 +7252,7 @@ function w12MetricRows(w, n, big){
 function w12DirBar(){
   const cur = w12();
   return `<div class="w12-dirs" role="tablist" aria-label="Направления">${w12Dirs().map(w => { const id = w === db.prefs.w12 ? '' : w.id; const on = w === cur;
-    return `<button type="button" class="w12-dir${on ? ' on' : ''}" data-w12dir="${id}" aria-pressed="${on}">${rtMini(w)}${esc(w12Name(w))}${rtChip(w, w.start ? `<small>${(() => { try { const o = w12Calc(w).open; return o > 12 ? '✓' : 'нед. ' + o; } catch(e) { return ''; } })()}</small>` : '')}</button>`; }).join('')}
+    return `<button type="button" class="w12-dir${on ? ' on' : ''}" data-w12dir="${id}" aria-pressed="${on}">${rtMini(w)}${esc(w12Name(w))}${w.start ? `<small>${(() => { try { const o = w12Calc(w).open; return o > 12 ? '✓' : 'нед. ' + o; } catch(e) { return ''; } })()}</small>` : ''}</button>`; }).join('')}
     <button type="button" class="w12-dir w12-dnew" data-w12dirnew>+ Направление</button>
     <span class="w12-dact"><button type="button" class="link" data-w12dirren>Переименовать «${esc(w12Name(cur))}»</button>${cur !== db.prefs.w12 ? `<button type="button" class="link danger" data-w12dirdel>Удалить</button>` : ''}</span></div>`;
 }
@@ -7476,6 +7485,9 @@ const rtNext = w => { const g = (w.goals || [])[0]; if (!g) return null; const n
 // подпись на вкладке направления: «до Серебра 30» с тонкой полосой (нет цели — номер недели)
 const rtChip = (w, fallback) => { const r = rtNext(w); if (!r) return fallback;
   return `<small class="rt-chip"><i class="rt-cb"><i style="width:${r.st}%"></i></i>${r.nx ? `до ${MG_GEN[r.nx[1]]} ${w12Fmt(r.left)}` : r.t[3]}</small>`; };
+// звание в шапке доски: направление этой доски недели (или текущее), эмблема, название, полоса и «до … ещё N»; клик — «Рейтинг»
+const pfRankHtml = p => { const w = w12OfBoard(p.id)?.w || w12(); const r = rtNext(w); if (!r) return '';
+  return `<button type="button" class="pf-rank" data-view-go="rating" title="Рейтинг"><img src="/ranks/${r.t[1]}.png" alt=""><span><small>Звание · ${esc(w12Name(w))}</small><b>${r.t[3]}</b><i class="rt-cb"><i style="width:${r.st}%"></i></i><em>${r.nx ? `до «${r.nx[3]}» ещё ${w12Fmt(r.left)} ${esc(r.u)}` : 'высшее звание'}</em></span></button>`; };
 const rtMini = w => { const t = rtTier(w); return t ? `<img class="rt-mini" src="/ranks/${t[1]}.png" alt="" title="Звание: ${t[3]}" draggable="false">` : ''; };
 function renderRating(){
   const dirs = w12Dirs().filter(w => w.start || (w.goals || []).length);
@@ -12576,6 +12588,7 @@ function renderProjectFocus(mine = false){
             <small>${mine ? `${esc(p.client)}, ваша роль: ${ROLE_RU[role].toLowerCase()}, владелец: <span class="owner-name">…</span>` : `${p.client ? `${esc(p.client)}, ` : ''}PM ${esc(short(p.pm_id))}${execTxt(p)}${isInfoBoardP(p) ? '' : `, финиш ${fmt(plannedEnd(p))}`}`}</small>
           </div>
           
+          ${PRO && !mine && isInfoBoardP(p) ? pfRankHtml(p) : ''}
           ${!mine ? `<button class="icon-btn pf-shareic${shareCount(p) ? ' on' : ''}" data-share="${p.id}" title="Поделиться проектом${shareCount(p) ? ` · доступ у ${shareCount(p)}` : ''}" aria-label="Поделиться проектом">${SHARE_ICON}${shareCount(p) ? `<span>${shareCount(p)}</span>` : ''}</button>` : ''}
         </div>
         ${!mine && !isInfoBoardP(p) ? `<div class="pf-sort">${canEdit && !GUEST ? `<button type="button" class="ghost pf-editbtn${ui.pfEdit ? ' on' : ''}" data-pfedit aria-pressed="${!!ui.pfEdit}">${ui.pfEdit ? 'Готово' : `${ICON_EDIT}${isInfoBoardP(p) ? 'Отделы' : 'Редактировать доску'}`}</button>` : ''}<label class="hint" for="pfSort">Карточки:</label><select id="pfSort" aria-label="Порядок карточек в столбиках">${Object.entries(CARD_SORT).map(([k, l]) => `<option value="${k}" ${cardSortMode() === k ? 'selected' : ''}>${l}</option>`).join('')}</select></div>` : ''}
