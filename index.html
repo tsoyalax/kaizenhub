@@ -6922,7 +6922,9 @@ function mgHeroHtml(w){
   if (ui.mgEdit) return `<div class="mg-hero">${form(gs.find(g => g.id === ui.mgEdit) || null, ui.mgEdit)}</div>`;
   if (!gs.length) return `<div class="mg-hero mg-zero"><button type="button" class="ghost" data-mged="new">+ Цель в цифрах</button><span>Например, 1000 пользователей. Цифру будем спрашивать при закрытии каждой недели и показывать, где вы на пути к цели: 8 званий — от бронзы до легенды.</span></div>`;
   const g = gs[0]; const u = mgUnit(g); const now = mgNow(g); const pc = mgPct(g, now); const nx = mgNext(pc);
-  const pos = v => Math.max(0, Math.min(100, v / 1.2));
+  // звания стоят на дороге через равные промежутки; заливка — по участкам между порогами (0 → 15% → 30% … → 120%)
+  const pos = v => { const T = [0, ...MG_TIERS.map(t => t[0])], n = MG_TIERS.length; if (v <= 0) return 0; if (v >= T[n]) return 100;
+    const i = T.findIndex((x, j) => j > 0 && v < x); return ((i - 1) + (v - T[i - 1]) / (T[i] - T[i - 1])) / n * 100; };
   const rest = gs.slice(1).map(x => { const n = mgNow(x), q = mgPct(x, n), t = mgTier(q);
     return `<button type="button" class="mg-mini" data-mged="${x.id}" title="Изменить"><span>${(MG_TYPES[x.type] || MG_TYPES.custom)[0]}${esc(x.name)}</span><b>${w12Fmt(n)}</b><small>из ${w12Fmt(+x.target || 0)} ${esc(mgUnit(x))}</small><i><b style="width:${Math.max(0, Math.min(100, q))}%"></b></i>${t ? t[2] : ''}</button>`; }).join('');
   return `<div class="mg-hero">
