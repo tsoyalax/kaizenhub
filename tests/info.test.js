@@ -365,8 +365,8 @@ let n = 0; const ok = m => { n++; console.log('PASS ' + m); };
         assert.ok(/Платина/.test(D.querySelector('.mg-tn.plat').textContent) && D.querySelector('.mg-emb.plat')); ok('520 из 1000 — главным показано текущее звание «Платина» с крупной эмблемой');
         D.querySelector('.mg-btns [data-mgall]').click(); await wait(10); assert.ok(D.querySelector('.mg-allm .mg-ms.plat.got.cur') && !D.querySelector('.mg-allm .mg-ms.diamond.got') && D.querySelector('.mg-allm .mg-ms.bronze').style.left === '0%' && D.querySelectorAll('.mg-allm .mg-ali').length === 8); ok('«Все звания» — отдельное окно: весь путь и 8 званий, бронза — в самом начале'); E(`layer.innerHTML = ''`);
         assert.ok(/До звания «Алмаз» ещё 180/.test(D.querySelector('.mg-nt').textContent.replace(/\u00a0/g, ' '))); ok('видно, сколько осталось до следующей медали');
-        assert.ok(D.querySelector('.w12-dash2 .mg-lcard .mg-lbars') && D.querySelector('.mg-ver')); ok('рядом с Execution Score — «Действия → результат»');
-        assert.ok(!/[\u{1F300}-\u{1FAFF}]/u.test(D.querySelector('.w12-hero').textContent + D.querySelector('.w12-dash2').textContent)); ok('без эмодзи'); }
+        assert.ok(D.querySelector('.w12-dash .w12-bars') && !D.querySelector('.mg-lcard')); ok('под шапкой — Execution Score, прогресс цикла и «Недели по выполнению» (блока «Действия → результат» нет)');
+        assert.ok(!/[\u{1F300}-\u{1FAFF}]/u.test(D.querySelector('.w12-hero').textContent + D.querySelector('.w12-dash').textContent)); ok('без эмодзи'); }
       { E(`{ const w = w12(); w.metrics = [...(w.metrics || []), { id:'mvpn', name:'Пользователи VPN', target:1000, kind:'lag' }]; commit(); render(); }`); await wait(30);   // уже заведённый показатель виден как раньше
         const fa = D.querySelector('.w12-grid [data-w12v$="|fact"]'); fa.value = '62'; fa.dispatchEvent(new w.Event('change', { bubbles:true })); await wait(30);
         const f2 = D.querySelectorAll('.w12-grid .w12-wk')[1].querySelector('[data-w12v$="|fact"]'); f2.value = '38'; f2.dispatchEvent(new w.Event('change', { bubbles:true })); await wait(30);

@@ -2968,33 +2968,56 @@ button:active:not(:disabled),.ip-chip:active,.kb-dbtn:active{transform:scale(.97
 .mg-ali>span{font-size:11.5px;font-weight:700;color:var(--muted);white-space:nowrap}.mg-ali.got>span{color:var(--g)}.mg-ali.cur{border-color:var(--space,var(--brand));box-shadow:0 0 0 1px var(--space,var(--brand)) inset}.mg-ali.cur>span{color:var(--space,var(--brand))}
 @media (max-width:760px){.mg-cur{gap:10px;flex-direction:column;align-items:flex-start}.mg-ci{width:100%}.mg-emb{width:104px}.mg-tn{font-size:24px}.mg-rank .mg-num>b{font-size:22px}.mg-allm .mg-hero .mg-ms .mgb{width:34px!important}.mg-allm .mg-hero .mg-bw{height:46px}.mg-allm .mg-hero .mg-ms{top:-19px}}
 
-/* окно «Все звания» — тёмная «игровая» панель в любой теме */
-.modal.mg-allm{background:radial-gradient(900px 380px at 50% -10%,color-mix(in srgb,var(--space,var(--brand)) 34%,transparent),transparent 70%),radial-gradient(600px 300px at 100% 100%,color-mix(in srgb,var(--space,var(--brand)) 14%,transparent),transparent 70%),#0E0F14!important;color:#ECECF1;border:1px solid rgba(255,255,255,.08)!important;box-shadow:0 30px 80px -20px rgba(0,0,0,.6)!important}
-.mg-allm .mg-allh h2{color:#fff;font-size:22px;letter-spacing:-.01em}.mg-allm .lead{color:rgba(236,236,241,.6)}.mg-allm .icon-btn{color:#fff;background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.1)}
+/* звания: цвета металла (для подписей, рамок, полосы) */
+:is(.mg-ms,.mg-ali,.mg-tn,.mg-next).bronze{--t1:#F7C9A0;--t2:#B8763E;--t3:#5E3216}
+:is(.mg-ms,.mg-ali,.mg-tn,.mg-next).silver{--t1:#FFFFFF;--t2:#AEB6C2;--t3:#4F5864}
+:is(.mg-ms,.mg-ali,.mg-tn,.mg-next).gold{--t1:#FFF0A6;--t2:#E2A619;--t3:#7A5200}
+:is(.mg-ms,.mg-ali,.mg-tn,.mg-next).plat{--t1:#C9FFF0;--t2:#2FC6A2;--t3:#0C5F4E}
+:is(.mg-ms,.mg-ali,.mg-tn,.mg-next).diamond{--t1:#D6F0FF;--t2:#3FA6F5;--t3:#0B4E95}
+:is(.mg-ms,.mg-ali,.mg-tn,.mg-next).ruby{--t1:#FFC6CF;--t2:#E8334D;--t3:#7E0A1C}
+:is(.mg-ms,.mg-ali,.mg-tn,.mg-next).pearl{--t1:#7CF7FF;--t2:#A07BFF;--t3:#FF6FD6}
+:is(.mg-ms,.mg-ali,.mg-tn,.mg-next).legend{--t1:#FFF2B4;--t2:#E2A619;--t3:#A8142C}
+/* подпись звания — заглавными, металлическим градиентом */
+.mg-rk{font-weight:900!important;letter-spacing:.08em;text-transform:uppercase;background:linear-gradient(180deg,var(--t1,#fff) 0%,var(--t2,#999) 55%,var(--t3,#444) 100%);-webkit-background-clip:text;background-clip:text;color:transparent!important;filter:drop-shadow(0 1px 0 rgba(0,0,0,.35))}
+.mg-tn.mg-rk{font-size:32px;letter-spacing:.06em;filter:drop-shadow(0 2px 2px rgba(0,0,0,.25))}
+.mg-tn.pearl.mg-rk{background:linear-gradient(90deg,var(--t1),var(--t2) 50%,var(--t3));-webkit-background-clip:text;background-clip:text}
+.mg-next .mg-nbar i{background:linear-gradient(90deg,var(--t3,var(--space,var(--brand))),var(--t2,var(--space,var(--brand))) 60%,var(--t1,#fff))!important;box-shadow:0 0 10px color-mix(in srgb,var(--t2,var(--space,var(--brand))) 50%,transparent)}
+/* окно «Все звания»: светлая и тёмная тема — через переменные */
+.modal.mg-allm{--mp-ink:#15151A;--mp-mut:rgba(21,21,26,.55);--mp-card:#F6F7F9;--mp-line:rgba(0,0,0,.08);--mp-track:rgba(0,0,0,.08);--mp-tick:rgba(0,0,0,.12);
+  background:radial-gradient(900px 360px at 50% -12%,color-mix(in srgb,var(--space,var(--brand)) 16%,transparent),transparent 70%),#FFFFFF!important;color:var(--mp-ink);border:1px solid var(--mp-line)!important;box-shadow:0 30px 80px -24px rgba(16,24,40,.35)!important}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .modal.mg-allm{--mp-ink:#ECECF1;--mp-mut:rgba(236,236,241,.55);--mp-card:#17181F;--mp-line:rgba(255,255,255,.08);--mp-track:rgba(255,255,255,.1);--mp-tick:rgba(255,255,255,.14);
+  background:radial-gradient(900px 380px at 50% -10%,color-mix(in srgb,var(--space,var(--brand)) 34%,transparent),transparent 70%),radial-gradient(600px 300px at 100% 100%,color-mix(in srgb,var(--space,var(--brand)) 14%,transparent),transparent 70%),#0E0F14!important;box-shadow:0 30px 80px -20px rgba(0,0,0,.6)!important}}
+:root[data-theme="dark"] .modal.mg-allm{--mp-ink:#ECECF1;--mp-mut:rgba(236,236,241,.55);--mp-card:#17181F;--mp-line:rgba(255,255,255,.08);--mp-track:rgba(255,255,255,.1);--mp-tick:rgba(255,255,255,.14);
+  background:radial-gradient(900px 380px at 50% -10%,color-mix(in srgb,var(--space,var(--brand)) 34%,transparent),transparent 70%),radial-gradient(600px 300px at 100% 100%,color-mix(in srgb,var(--space,var(--brand)) 14%,transparent),transparent 70%),#0E0F14!important;box-shadow:0 30px 80px -20px rgba(0,0,0,.6)!important}
+.mg-allm .mg-allh h2{color:var(--mp-ink);font-size:22px;letter-spacing:-.01em}.mg-allm .lead{color:var(--mp-mut)}
 .mg-allm .mg-allroad{margin:24px 0 4px;padding:0 6px}
-.mg-allm .mg-hero .mg-road{height:8px;margin:22px 34px 74px 34px;background:rgba(255,255,255,.1)!important;box-shadow:inset 0 1px 2px rgba(0,0,0,.5)}
-.mg-allm .mg-hero .mg-fill{background:linear-gradient(90deg,color-mix(in srgb,var(--space,var(--brand)) 40%,#fff),var(--space,var(--brand)));box-shadow:0 0 16px color-mix(in srgb,var(--space,var(--brand)) 70%,transparent),0 0 4px color-mix(in srgb,var(--space,var(--brand)) 90%,transparent)}
-.mg-allm .mg-tick{position:absolute;top:-3px;bottom:-3px;width:2px;margin-left:-1px;background:rgba(255,255,255,.12);border-radius:1px}
+.mg-allm .mg-hero .mg-road{height:8px;margin:22px 34px 80px 34px;background:var(--mp-track)!important;box-shadow:inset 0 1px 2px rgba(0,0,0,.25)}
+.mg-allm .mg-hero .mg-fill{background:linear-gradient(90deg,color-mix(in srgb,var(--space,var(--brand)) 40%,#fff),var(--space,var(--brand)));box-shadow:0 0 16px color-mix(in srgb,var(--space,var(--brand)) 60%,transparent),0 0 4px color-mix(in srgb,var(--space,var(--brand)) 80%,transparent)}
+.mg-allm .mg-tick{position:absolute;top:-3px;bottom:-3px;width:2px;margin-left:-1px;background:var(--mp-tick);border-radius:1px}
 .mg-allm .mg-dot{background:#fff;box-shadow:0 0 0 4px color-mix(in srgb,var(--space,var(--brand)) 35%,transparent),0 0 14px var(--space,var(--brand))}
-.mg-allm .mg-hero .mg-ms{top:-22px;width:80px;margin-left:-40px}
+.mg-allm .mg-hero .mg-ms{top:-22px;width:84px;margin-left:-42px}
 .mg-allm .mg-hero .mg-bw{height:52px}
-.mg-allm .mg-hero .mg-ms .mgb{width:40px!important;filter:drop-shadow(0 4px 8px rgba(0,0,0,.6))}
-.mg-allm .mg-hero .mg-ms:not(.got) .mgb{filter:grayscale(.85) brightness(.85) opacity(.8) drop-shadow(0 4px 8px rgba(0,0,0,.6))!important;transform:scale(.92)}
-.mg-allm .mg-hero .mg-ms.cur .mgb{transform:scale(1.28);filter:drop-shadow(0 0 12px color-mix(in srgb,var(--space,var(--brand)) 80%,transparent)) drop-shadow(0 4px 8px rgba(0,0,0,.6))!important}
-.mg-allm .mg-hero .mg-ms.cur .mg-bw::before{top:-8px;width:64px;height:64px;margin-left:-32px;background:radial-gradient(circle,color-mix(in srgb,var(--space,var(--brand)) 45%,transparent),transparent 66%);animation:mgPulse 2.4s ease-in-out infinite}
+.mg-allm .mg-hero .mg-ms .mgb{width:40px!important;filter:drop-shadow(0 4px 8px rgba(0,0,0,.45))}
+.mg-allm .mg-hero .mg-ms:not(.got) .mgb{filter:grayscale(.85) brightness(.9) opacity(.7) drop-shadow(0 3px 6px rgba(0,0,0,.35))!important;transform:scale(.92)}
+.mg-allm .mg-hero .mg-ms.cur .mgb{transform:scale(1.28);filter:drop-shadow(0 0 12px color-mix(in srgb,var(--t2,var(--space)) 75%,transparent)) drop-shadow(0 4px 8px rgba(0,0,0,.45))!important}
+.mg-allm .mg-hero .mg-ms.cur .mg-bw::before{top:-8px;width:64px;height:64px;margin-left:-32px;background:radial-gradient(circle,color-mix(in srgb,var(--t2,var(--space)) 45%,transparent),transparent 66%);animation:mgPulse 2.4s ease-in-out infinite}
 @keyframes mgPulse{0%,100%{transform:scale(.92);opacity:.75}50%{transform:scale(1.08);opacity:1}}
-.mg-allm .mg-hero .mg-ms b{font-size:11.5px;color:rgba(236,236,241,.45);margin-top:8px}.mg-allm .mg-hero .mg-ms.got b{color:#fff}.mg-allm .mg-hero .mg-ms.cur b{color:color-mix(in srgb,var(--space,var(--brand)) 60%,#fff)}
-.mg-allm .mg-hero .mg-ms small{color:rgba(236,236,241,.4);font-size:10.5px}
-.mg-lock{position:absolute;left:50%;top:50%;width:14px;height:14px;margin:-7px 0 0 -7px;color:rgba(255,255,255,.75);filter:drop-shadow(0 1px 2px rgba(0,0,0,.8));z-index:2}
+.mg-allm .mg-hero .mg-ms b.mg-rk{font-size:10.5px;margin-top:9px}
+.mg-allm .mg-hero .mg-ms:not(.got) b.mg-rk{opacity:.45;filter:grayscale(1)}
+.mg-allm .mg-hero .mg-ms small{color:var(--mp-mut);font-size:10.5px;font-weight:600}
+.mg-lock{position:absolute;left:50%;top:50%;width:14px;height:14px;margin:-7px 0 0 -7px;color:#fff;filter:drop-shadow(0 1px 2px rgba(0,0,0,.9));z-index:2}
 .mg-allm .mg-alll{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
-.mg-allm .mg-ali{position:relative;gap:10px;padding:10px 12px;border-radius:12px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.07);color:#ECECF1}
-.mg-allm .mg-ali .mgb{width:34px;filter:drop-shadow(0 3px 6px rgba(0,0,0,.6))}.mg-allm .mg-ali:not(.got) .mgb{filter:grayscale(.85) brightness(.85) opacity(.8)!important}
-.mg-allm .mg-ali b{font-size:13.5px;color:#fff}.mg-allm .mg-ali small{color:rgba(236,236,241,.5)}.mg-allm .mg-ali>span{color:rgba(236,236,241,.55)}
-.mg-allm .mg-ali.got>span{color:#5BE39A}.mg-allm .mg-ali.cur{background:color-mix(in srgb,var(--space,var(--brand)) 16%,rgba(255,255,255,.03));border-color:color-mix(in srgb,var(--space,var(--brand)) 70%,transparent);box-shadow:0 0 22px -6px color-mix(in srgb,var(--space,var(--brand)) 70%,transparent)}
-.mg-allm .mg-ali.cur>span{color:color-mix(in srgb,var(--space,var(--brand)) 55%,#fff)}
-.mg-allm .mg-ali>.mg-lock{position:absolute;left:30px;top:30px;width:12px;height:12px;margin:0}
+/* карточки званий: металлическая рамка в цвет звания */
+.mg-allm .mg-ali{position:relative;gap:10px;padding:10px 12px;border-radius:12px;color:var(--mp-ink);border:1px solid transparent;background:linear-gradient(var(--mp-card),var(--mp-card)) padding-box,linear-gradient(135deg,var(--mp-line),var(--mp-line)) border-box}
+.mg-allm .mg-ali.got{background:linear-gradient(var(--mp-card),var(--mp-card)) padding-box,linear-gradient(135deg,color-mix(in srgb,var(--t1) 70%,transparent),color-mix(in srgb,var(--t2) 70%,transparent) 50%,color-mix(in srgb,var(--t3) 70%,transparent)) border-box}
+.mg-allm .mg-ali.cur{background:linear-gradient(color-mix(in srgb,var(--t2) 12%,var(--mp-card)),color-mix(in srgb,var(--t2) 12%,var(--mp-card))) padding-box,linear-gradient(135deg,var(--t1),var(--t2) 50%,var(--t3)) border-box;box-shadow:0 0 24px -8px var(--t2)}
+.mg-allm .mg-ali .mgb{width:36px;filter:drop-shadow(0 3px 6px rgba(0,0,0,.4))}.mg-allm .mg-ali:not(.got) .mgb{filter:grayscale(.85) brightness(.9) opacity(.75)!important}
+.mg-allm .mg-ali b.mg-rk{font-size:12.5px}.mg-allm .mg-ali:not(.got) b.mg-rk{opacity:.5;filter:grayscale(1)}
+.mg-allm .mg-ali small{color:var(--mp-mut)}.mg-allm .mg-ali>span{color:var(--mp-mut);font-weight:700;font-size:11.5px}
+.mg-allm .mg-ali.got>span{color:#1FA866}.mg-allm .mg-ali.cur>span{color:var(--t2)}
+.mg-allm .mg-ali>.mg-lock{position:absolute;left:31px;top:31px;width:12px;height:12px;margin:0}
 @media (max-width:900px){.mg-allm .mg-alll{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media (max-width:760px){.mg-allm .mg-hero .mg-road{margin:18px 18px 64px}.mg-allm .mg-hero .mg-ms{width:42px;margin-left:-21px;top:-14px}.mg-allm .mg-hero .mg-ms .mgb{width:26px!important}.mg-allm .mg-hero .mg-bw{height:34px}.mg-allm .mg-hero .mg-ms b{font-size:9.5px}.mg-allm .mg-lock{width:11px;height:11px;margin:-5.5px 0 0 -5.5px}}
+@media (max-width:760px){.mg-allm .mg-hero .mg-road{margin:18px 18px 70px}.mg-allm .mg-hero .mg-ms{width:42px;margin-left:-21px;top:-14px}.mg-allm .mg-hero .mg-ms .mgb{width:26px!important}.mg-allm .mg-hero .mg-bw{height:34px}.mg-allm .mg-hero .mg-ms b.mg-rk{font-size:7.5px;letter-spacing:.02em}.mg-allm .mg-lock{width:11px;height:11px;margin:-5.5px 0 0 -5.5px}}
 /* подробная карточка канбана */
 .kb-card.kbx{display:flex!important;flex-direction:column;gap:8px;padding:12px 13px 11px!important;border-radius:12px;box-shadow:0 1px 2px rgba(0,0,0,.04);transition:border-color .15s,box-shadow .15s,transform .15s}
 .kb-card.kbx:hover{border-color:var(--line-strong);box-shadow:0 6px 18px -8px rgba(0,0,0,.25)}
@@ -7019,9 +7042,9 @@ function mgHeroHtml(w){
       <button type="button" class="mg-embw" data-mgall="${g.id}" title="Все звания">${mgImg((tier || MG_TIERS[0])[1], 'mg-emb' + (tier ? '' : ' off'))}</button>
       <div class="mg-ci">
         <small class="mg-kick">${tier ? 'Ваше звание' : 'Пока без звания'} · ${esc(g.name)}</small>
-        <b class="mg-tn ${tier ? tier[1] : 'none'}">${tier ? tier[3] : 'Новобранец'}</b>
+        <b class="mg-tn mg-rk ${tier ? tier[1] : 'none'}">${tier ? tier[3] : 'Новобранец'}</b>
         <div class="mg-num"><b>${w12Fmt(now)}</b><span>из ${w12Fmt(+g.target || 0)} ${esc(u)} · ${Math.max(0, pc)}% цели</span></div>
-        <div class="mg-next">${nx ? `<div class="mg-nbar"><i style="width:${stepPc}%"></i></div><span class="mg-nt">${mgImg(nx[1], 'mg-nimg')}<span>До звания «${nx[3]}» ещё <b>${w12Fmt(Math.max(0, to - now))}</b> ${esc(u)}</span></span>` : '<span class="mg-nt"><b>Высшее звание получено</b></span>'}</div>
+        <div class="mg-next ${nx ? nx[1] : ''}">${nx ? `<div class="mg-nbar"><i style="width:${stepPc}%"></i></div><span class="mg-nt">${mgImg(nx[1], 'mg-nimg')}<span>До звания «${nx[3]}» ещё <b>${w12Fmt(Math.max(0, to - now))}</b> ${esc(u)}</span></span>` : '<span class="mg-nt"><b>Высшее звание получено</b></span>'}</div>
         <div class="mg-btns"><button type="button" class="ghost" data-mgall="${g.id}">Все звания</button><button type="button" class="ghost" data-mged="${g.id}">Изменить</button>${gs.length < 3 ? '<button type="button" class="link" data-mged="new">+ Ещё цель</button>' : ''}</div>
       </div></div>
     ${rest ? `<div class="mg-rest">${rest}</div>` : ''}</div>`;
@@ -7038,9 +7061,9 @@ function openMgAll(id){
     <div class="mg-hero mg-allroad"><div class="mg-road" role="img" aria-label="Пройдено ${Math.max(0, pc)}% пути">
       <i class="mg-fill" style="width:${pos(pc)}%"></i>${pc > 0 && pc < 120 ? `<i class="mg-dot" style="left:${pos(pc)}%"></i>` : ''}
       ${MG_TIERS.map((t, i) => `<i class="mg-tick" style="left:${i / (MG_TIERS.length - 1) * 100}%"></i>`).join('')}
-      ${MG_TIERS.map(t => `<span class="mg-ms ${t[1]}${pc >= t[0] ? ' got' : ''}${cur?.[1] === t[1] ? ' cur' : ''}" style="left:${pos(t[0])}%"><span class="mg-bw">${t[2]}${pc >= t[0] ? '' : MG_LOCK}</span><b>${t[3]}</b><small>${w12Fmt(mgVal(g, t[0]))}</small></span>`).join('')}</div></div>
+      ${MG_TIERS.map(t => `<span class="mg-ms ${t[1]}${pc >= t[0] ? ' got' : ''}${cur?.[1] === t[1] ? ' cur' : ''}" style="left:${pos(t[0])}%"><span class="mg-bw">${t[2]}${pc >= t[0] ? '' : MG_LOCK}</span><b class="mg-rk">${t[3]}</b><small>${w12Fmt(mgVal(g, t[0]))}</small></span>`).join('')}</div></div>
     <div class="mg-alll">${MG_TIERS.map(t => { const v = mgVal(g, t[0]); const got = pc >= t[0];
-      return `<div class="mg-ali ${got ? 'got' : ''}${cur?.[1] === t[1] ? ' cur' : ''}">${mgImg(t[1], got ? '' : 'off')}<div><b>${t[3]}</b><small>${t[0]}% цели · ${w12Fmt(v)} ${esc(u)}</small></div>
+      return `<div class="mg-ali ${t[1]} ${got ? 'got' : ''}${cur?.[1] === t[1] ? ' cur' : ''}">${mgImg(t[1], got ? '' : 'off')}<div><b class="mg-rk">${t[3]}</b><small>${t[0]}% цели · ${w12Fmt(v)} ${esc(u)}</small></div>
         <span>${cur?.[1] === t[1] ? 'Текущее' : got ? 'Получено' : `ещё ${w12Fmt(Math.max(0, v - now))}`}</span>${got ? '' : MG_LOCK}</div>`; }).join('')}</div></div>`;
 }
 document.addEventListener('click', e => { const b = e.target.closest?.('[data-mgall]'); if (!b) return; e.preventDefault(); openMgAll(b.dataset.mgall); });
@@ -7125,13 +7148,12 @@ function renderW12(){
             <small>${tg ? (tot >= tg ? 'Цель достигнута 🎉' : `${pc}% · нужно ~${w12Fmt(need)} в неделю`) : 'цель не задана'}</small></div>`; }).join('')}
           ${SHOW_W12_MADD && ui.w12MAdd ? `<form class="w12-kpi w12-kadd" id="w12MAdd"><input id="w12MName" maxlength="60" placeholder="Показатель: напр. Люди в VPN или Ролики" aria-label="Название показателя"><input id="w12MTarget" inputmode="decimal" placeholder="Цель за 12 недель" aria-label="Цель за 12 недель"><select id="w12MKind" aria-label="Тип показателя"><option value="lag">Результат (люди, продажи)</option><option value="lead">Действие (ролики, созвоны)</option></select><button class="primary">Добавить</button><button type="button" class="ghost" data-w12madd="0">Отмена</button></form>` : ""}</div></div>
       <div class="w12-side"><div class="w12-ring" style="--p:${Math.round(nClosed / 12 * 100)}"><div><b>${open > 12 ? '🎉' : cw}</b><small>${open > 12 ? 'всё закрыто' : 'неделя из 12'}</small></div></div><small class="w12-left">${left} ${plural(left, 'день остался', 'дня осталось', 'дней осталось')}</small></div></div>
-    <div class="w12-dash2">${mgLinkCard(w, of)}
-      <div class="w12-minis">
+    <div class="w12-dash">
       <div class="w12-ex ${exCls(exAvg)}" title="Как считается: ${W12_STRAT_W}% оценки — доля сделанных стратегических задач, ${100 - W12_STRAT_W}% — операционных. Сделали все стратегические и половину операционных — ${W12_STRAT_W + Math.round((100 - W12_STRAT_W) / 2)}%."><small>Execution Score</small><div><b>${exAvg == null ? '—' : exAvg + '%'}</b><span>цель 85%+</span></div>
         <i class="w12-exb"><b style="width:${exAvg || 0}%"></b><em style="left:85%"></em></i>
         <small>${fin.length ? `${good} из ${fin.length} ${plural(fin.length, 'недели', 'недель', 'недель')} на 85%+` : 'после первой закрытой недели'}</small></div>
       <div class="w12-ex"><small>Прогресс цикла</small><div><b>${cyc}%</b><span>${nClosed} из 12 недель</span></div><i class="w12-exb"><b style="width:${cyc}%"></b></i><small>стратегические ${spTxt(sp.s)} · операционные ${spTxt(sp.o)}</small></div>
-      </div></div>
+      <div class="w12-ex"><small>Недели по выполнению</small><div class="w12-bars">${scores.map((x, i) => `<span title="Неделя ${i + 1}${x != null ? ': ' + x + '%' : ''}" class="${exCls(x)}${i + 1 === wk ? ' cal' : ''}"><i style="height:${x == null ? 4 : Math.max(6, x)}%"></i></span>`).join('')}<em style="bottom:85%"></em></div><small>линия — 85%</small></div></div>
     ${behind ? `<p class="w12-warn">Отставание от календаря: ${wk - open} ${plural(wk - open, 'неделя', 'недели', 'недель')}. Закройте задачи недели ${open}, чтобы догнать.</p>` : ''}
     ${open <= 12 ? `<div class="w12-now"><div class="w12-now-l"><small>Цель этой недели · неделя ${cw}</small><b>${w.weeks[cw - 1].goal ? esc(w.weeks[cw - 1].goal) : '<span class="hint">Впишите цель недели в карточке ниже</span>'}</b>${(w.metrics || []).length ? `<div class="w12-ms">${w12MetricRows(w, cw, true)}</div>${w12Diag(w, cw)}` : ''}${w12Load(ca) ? `<p class="w12-wip ${w12Load(ca)}">⚠ Перегруз недели: ${ca} задач (норма до ${W12_WIP[0]}). Перекиньте часть в бэклог — иначе к пятнице закроется половина.</p>` : ''}</div>
       <div class="w12-now-r"><div class="w12-prog big"><i><b style="width:${wRate(cw) || 0}%"></b></i><span>${ca ? `${cd} из ${ca} задач · ${wRate(cw)}%` : 'нет задач'}</span></div>${cb ? `<button class="ghost" data-w12open="${cb.id}">Открыть доску</button>` : '<span class="hint">Привяжите доску к неделе ↓</span>'}${w12CloseBtn(cw, 'primary', `Закрыть неделю ${cw}`)}</div></div>` : ''}
