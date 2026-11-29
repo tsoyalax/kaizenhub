@@ -3309,6 +3309,43 @@ body.pro :is(.w12-ex,.w12-wk,.w12-now,.mg-card){border-radius:var(--pv-r)!import
 body.pro .w12-seg{border-radius:12px!important}
 /* окна */
 body.pro .modal{border-radius:24px!important}
+
+/* ===================== Pro: язык сайтов кейсов — лента наград, «редкость» у карточек, свечения ===================== */
+/* лента */
+.pf-feed{display:none}
+body.pro .pf-feed{display:flex;align-items:stretch;gap:0;margin:12px 16px 0 0;height:62px;border-radius:16px;border:1px solid var(--line);background:var(--surface);overflow:hidden}
+@media (min-width:641px){body.pro.side-pinned .pf-feed{margin-left:0}}
+.pf-fl{flex:none;display:flex;align-items:center;gap:8px;padding:0 16px;font-size:11.5px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);border-right:1px solid var(--line);background:color-mix(in srgb,var(--surface-2) 60%,transparent)}
+.pf-fl i{width:8px;height:8px;border-radius:50%;background:#2BD576;box-shadow:0 0 0 0 rgba(43,213,118,.6);animation:pfLive 1.6s infinite}
+@keyframes pfLive{0%{box-shadow:0 0 0 0 rgba(43,213,118,.6)}70%{box-shadow:0 0 0 8px transparent}100%{box-shadow:0 0 0 0 transparent}}
+.pf-fw{flex:1;min-width:0;overflow:hidden;mask-image:linear-gradient(90deg,transparent,#000 4%,#000 96%,transparent);-webkit-mask-image:linear-gradient(90deg,transparent,#000 4%,#000 96%,transparent)}
+.pf-ft{display:flex;height:100%;width:max-content;animation:pfRun calc(var(--n) * 6s) linear infinite}.pf-feed:hover .pf-ft{animation-play-state:paused}
+@keyframes pfRun{to{transform:translateX(-50%)}}
+.pf-fi{position:relative;flex:none;display:flex;align-items:center;gap:10px;width:220px;padding:0 14px;border-right:1px solid var(--line);background:linear-gradient(0deg,color-mix(in srgb,var(--rc) 16%,transparent),transparent 70%)}
+.pf-fi::after{content:'';position:absolute;left:10px;right:10px;bottom:0;height:3px;border-radius:3px 3px 0 0;background:var(--rc);box-shadow:0 0 10px var(--rc)}
+.pf-fic{flex:none;width:38px;height:38px;border-radius:10px;overflow:hidden;display:grid;place-items:center;background:color-mix(in srgb,var(--rc) 14%,transparent)}.pf-fic img{width:100%;height:100%;object-fit:cover}.pf-fic svg{width:20px;height:20px;color:var(--rc)}.pf-fic .dept-tile{--ts:38px}
+.pf-fi>span:last-child{min-width:0;display:grid}.pf-fi b{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.pf-fi small{font-size:11px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* боковая панель: активный пункт — светящаяся полоса цвета пространства */
+body.pro .side-nav button{position:relative;border-radius:12px!important;height:42px!important;font-weight:600}
+body.pro .side-nav button[aria-current="page"]{background:linear-gradient(90deg,color-mix(in srgb,var(--space,var(--brand)) 26%,transparent),color-mix(in srgb,var(--space,var(--brand)) 6%,transparent))!important;color:var(--ink)!important;box-shadow:none!important}
+body.pro .side-nav button[aria-current="page"]::before{content:'';position:absolute;left:-12px;top:9px;bottom:9px;width:4px;border-radius:0 4px 4px 0;background:var(--space,var(--brand));box-shadow:0 0 12px var(--space,var(--brand))}
+body.pro .side-nav button[aria-current="page"] svg{color:var(--space,var(--brand))}
+/* карточки задач — как предметы: цветная «редкость» снизу и свечение по типу */
+body.pro .kb-card.kbx{--rc:#4B9CFF;overflow:hidden}
+body.pro .kb-card.kbx.tt-strat{--rc:#F2B33D}body.pro .kb-card.kbx.tt-life{--rc:#2BD576}
+body.pro .kb-card.kbx::after{content:'';position:absolute;left:0;right:0;bottom:0;height:3px;background:var(--rc);box-shadow:0 0 14px var(--rc);opacity:.85}
+body.pro .kb-card.kbx{background:radial-gradient(120% 70% at 50% 120%,color-mix(in srgb,var(--rc) 14%,transparent),transparent 60%),var(--surface-2)!important}
+body.pro .kb-card.kbx:hover{border-color:color-mix(in srgb,var(--rc) 55%,var(--line))!important;box-shadow:0 16px 34px -18px color-mix(in srgb,var(--rc) 70%,transparent)!important}
+body.pro .kb-card.kbx.st-done{--rc:#2BD576}
+body.pro .kb-type.t-strat{background:color-mix(in srgb,#F2B33D 18%,transparent)!important;color:#E0A21F!important}
+/* заголовки колонок — заглавные с цветной точкой */
+body.pro .kb-col header b{text-transform:uppercase;letter-spacing:.06em;font-size:12.5px!important;font-weight:800!important}
+body.pro .kb-col.kb-todo header b::before,body.pro .kb-col.kb-doing header b::before,body.pro .kb-col.kb-done header b::before{content:'';display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:8px;vertical-align:1px}
+body.pro .kb-col.kb-todo header b::before{background:#9AA4B2}body.pro .kb-col.kb-doing header b::before{background:var(--space,var(--brand));box-shadow:0 0 8px var(--space,var(--brand))}body.pro .kb-col.kb-done header b::before{background:#2BD576;box-shadow:0 0 8px #2BD576}
+/* призы — как предметы в кейсе: свечение редкости за картинкой */
+.mb-card{background:radial-gradient(90% 70% at 50% 35%,color-mix(in srgb,var(--rc) 28%,transparent),transparent 70%),var(--surface)!important}
+.mb-card .mb-ci{background:transparent!important}
+.mb-card:hover{transform:translateY(-2px);box-shadow:inset 0 -3px 0 var(--rc),0 14px 30px -16px var(--rc)}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="/config.js"></script>
@@ -5106,7 +5143,7 @@ function render(){
   if (ui.open) renderDrawer();
   try { paintPage(); } catch(e) {}
   paintSelect();
-  renderMobileNav(); paintMeBtn(); try { paintProM(); } catch(e) { console.warn(e); }
+  renderMobileNav(); paintMeBtn(); try { proFeed(); } catch(e) { console.warn(e); } try { paintProM(); } catch(e) { console.warn(e); }
   if (!GUEST && !$('#spPick')) try { maybePick(); } catch(e) {}
 }
 
@@ -7188,6 +7225,22 @@ function openMgAll(id){
         <span>${cur?.[1] === t[1] ? 'Текущее' : got ? 'Получено' : `ещё ${w12Fmt(Math.max(0, v - now))}`}</span>${got ? '' : MG_LOCK}</div>`; }).join('')}</div></div>`;
 }
 document.addEventListener('click', e => { const b = e.target.closest?.('[data-mgall]'); if (!b) return; e.preventDefault(); openMgAll(b.dataset.mgall); });
+
+// ---------- Pro: «лента» сверху, как на сайтах кейсов — последние сделанные задачи и выпавшие призы бегущей строкой ----------
+function proFeed(){
+  const old = document.getElementById('proFeed');
+  if (!PRO || GUEST || (typeof proM === 'function' && proM()) || !isInfo() || !['production', 'w12', 'content', 'mytasks'].includes(ui.view)){ old?.remove(); return; }
+  const stamp = v => typeof v === 'number' ? v : Date.parse(v || '') || 0;
+  let done = []; try { done = kbItems(infoBoards().filter(p => p.state !== 'completed')).filter(i => i.st === 'done').map(i => ({ t:stamp(i.x.u || i.x.at), kind:'task', title:i.x.name, sub:i.s.name, tt:kbTT(i.x), dept:i.s.name })); } catch(e) {}
+  const won = w12Dirs().flatMap(w => (w.won || []).map(x => ({ t:stamp(x.at), kind:'prize', title:x.prize.name, sub:MB_RAR[x.prize.rarity]?.[0] + ' приз', rar:x.prize.rarity, img:x.prize.img })));
+  const list = [...won, ...done].sort((a, b) => b.t - a.t).slice(0, 16);
+  if (!list.length){ old?.remove(); return; }
+  const item = x => x.kind === 'prize'
+    ? `<span class="pf-fi r-${x.rar}" style="--rc:${MB_RAR[x.rar]?.[1] || '#9AA4B2'}"><span class="pf-fic">${x.img ? `<img src="${esc(x.img)}" alt="">` : MB_GIFT}</span><span><b>${esc(x.title)}</b><small>${esc(x.sub)}</small></span></span>`
+    : `<span class="pf-fi t-${x.tt}" style="--rc:${x.tt === 'strat' ? '#F2B33D' : '#4B9CFF'}"><span class="pf-fic">${deptIco(x.dept)}</span><span><b>${esc(x.title)}</b><small>${esc(x.sub)} · готово</small></span></span>`;
+  const html = `<div class="pf-feed" id="proFeed" aria-label="Лента: последние выполненные задачи и награды"><span class="pf-fl"><i></i>Лента</span><div class="pf-fw"><div class="pf-ft" style="--n:${list.length}">${list.map(item).join('')}${list.map(item).join('')}</div></div></div>`;
+  if (old) old.outerHTML = html; else app.insertAdjacentHTML('beforebegin', html);
+}
 // ---------- Лутбоксы: за каждое новое звание (с серебра) — бокс; внутри случайный приз из своих призов (картинка, название, цена, редкость) ----------
 // призы — общие для пространства: db.prefs.mbPrizes = [{ id, name, price, rarity, img }]; боксы и выпавшее — у направления: w.boxes = [{ id, tier, at, opened }], w.won = [{ id, box, tier, prize, at, taken }]
 const MB_RAR = { common:['Обычный', '#9AA4B2'], rare:['Редкий', '#4B9CFF'], epic:['Эпический', '#A970FF'], legend:['Легендарный', '#F2B33D'] };
@@ -7753,7 +7806,7 @@ function kbCardHtml({ p, s, x, st }, all, o = {}){
   const dueTxt = !due ? (done ? '' : 'без срока') : (start ? rangeTxt(start, due) : fmt(due)) + (days == null ? '' : late ? ` · просрочено ${-days} дн.` : days === 0 ? ' · сегодня' : days === 1 ? ' · завтра' : '');
   const desc = kbxDesc(t); const nm = (t?.mats || []).length; const rem = t?.remind?.at;
   const chip = (cls, ico, txt, title) => `<span class="kbx-c ${cls}"${title ? ` title="${esc(title)}"` : ''}>${kbxI(ico)}${txt}</span>`;
-  return `<button class="pf-card kb-card kbx st-${st}${late ? ' late' : ''}" data-tgsub="${key}" ${o.drag && mv ? `draggable="true" data-kbdrag="${key}"` : ''} aria-label="${esc(s.name)}: ${esc(x.name)}">
+  return `<button class="pf-card kb-card kbx st-${st} tt-${isLifeP(p) ? 'life' : kbTT(x)}${late ? ' late' : ''}" data-tgsub="${key}" ${o.drag && mv ? `draggable="true" data-kbdrag="${key}"` : ''} aria-label="${esc(s.name)}: ${esc(x.name)}">
     <span class="kbx-top"><span class="kb-dept" style="--kh:${kbHue(s.name)}">${deptIco(s.name)}${esc(s.name)}</span>${all ? `<span class="ab-ip"><i style="--bc:${tgColor(p)}"></i>${esc(p.name)}</span>` : ''}${t?.priority ? `<span class="kbx-pri">${priIco(t.priority)}</span>` : ''}</span>
     <b class="kbx-t">${x.cycle ? `<span class="ct-ico${x.extra ? ' x' : ''}${isStories(x) ? ' st' : ''}">${ctIco(x)}</span>` : ''}${esc(x.name)}</b>
     ${desc && !done ? `<span class="kbx-d">${esc(desc)}</span>` : ''}
