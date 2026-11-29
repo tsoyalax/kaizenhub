@@ -10,6 +10,7 @@ html = html
   .replace('<script src="/config.js"></script>', '<script>' + cfg + '</script>')
   .replace('<script src="/claude-shim.js"></script>', '<script>' + shim + '</script>');
 const wait = ms => new Promise(r => setTimeout(r, ms));
+const pickRange = async (D, a, b) => { D.querySelector('.tk-props [data-duepick]').click(); for (const d of (b ? [a, b] : [a, a])) { let el; const cur = () => D.querySelector('#dpPop [data-dpday]').dataset.dpday.slice(0, 7); for (let i = 0; i < 4 && !(el = D.querySelector(`#dpPop [data-dpday="${d}"]`)); i++) D.querySelector(`#dpPop [data-dpnav="${d.slice(0, 7) < cur() ? -1 : 1}"]`).click(); el.click(); } await new Promise(r => setTimeout(r, 20)); };
 let n = 0; const ok = m => { n++; console.log('PASS ' + m); };
 
 function openApp(backend, userId, url = 'https://kz.test/', extra, keepStorage) {
@@ -135,10 +136,10 @@ function openApp(backend, userId, url = 'https://kz.test/', extra, keepStorage) 
   // карточка задачи площадки: свойства — статус, тип, отдел, срок и напоминание быстрыми кнопками
   { const [sid, xid] = E(`(() => { const s = ig.stages.find(y => !isMaint(y) && !isCtStage(ig, y) && (y.subs || []).length); const x = s.subs[0]; tasksFromSubs(ig, { ...s, subs:[x] }); commit(); return [s.id, x.id]; })()`);
     E(`openTask(taskFor(ig.id, '${sid}', '${xid}').id)`); await wait(30);
-    assert.ok($('.tk-props') && !$('[data-tkst]') && !$('.tk-props .pri-sel, .tk-props [data-pri]') && $('[data-tktt]') && $('[data-tkdept]') && $('.tk-props input[type="date"][data-tkdate]')); ok('карточка: тип, отдел, ответственный, срок полем с календарём, напоминание — без статуса и приоритета');
+    assert.ok($('.tk-props') && !$('[data-tkst]') && !$('.tk-props .pri-sel, .tk-props [data-pri]') && $('[data-tktt]') && $('[data-tkdept]') && $('.tk-props [data-duepick]')); ok('карточка: тип, отдел, ответственный, срок кнопкой с календарём, напоминание — без статуса и приоритета');
     $(`[data-tktt="${E('ig.id')}|${sid}|${xid}|strat"]`).click(); await wait(20); assert.equal(E(`ig.stages.find(y => y.id === '${sid}').subs.find(y => y.id === '${xid}').ttype`), 'strat'); ok('тип ставится в карточке');
 
-    { const d = $('[data-tkdate]'); d.value = E('addDays(today(), 1)'); d.dispatchEvent(new w.Event('change', { bubbles:true })); await wait(20); } assert.equal(E('taskById(ui.taskId).due_date'), E('addDays(today(), 1)')); ok('срок — дата в поле с календарём');
+    await pickRange(D, E('addDays(today(), 1)')); assert.equal(E('taskById(ui.taskId).due_date'), E('addDays(today(), 1)')); ok('срок — день в календаре');
     $(`[data-tkrem="${E('ui.taskId')}|${E('today()')}T10:00"]`).click(); await wait(20); assert.equal(E('taskById(ui.taskId).remind.at'), E('today()') + 'T10:00'); ok('напоминание «За день, 10:00» от срока');
     E('closeTask()'); }
   // чек-лист двигает задачу по канбану: первая галочка — «В работе», последняя — «Готово»

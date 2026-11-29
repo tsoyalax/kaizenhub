@@ -5,6 +5,7 @@ const html = fs.readFileSync(__dirname + '/../index.html', 'utf8')
   .replace('<script src="/claude-shim.js"></script>', '').replace('<script src="/config.js"></script>', '')
   .replace(/<script src="https:\/\/cdn\.jsdelivr\.net[^>]*><\/script>/, '');
 const wait = ms => new Promise(r => setTimeout(r, ms));
+const pickRange = async (D, a, b) => { D.querySelector('.tk-props [data-duepick]').click(); for (const d of (b ? [a, b] : [a, a])) { let el; const cur = () => D.querySelector('#dpPop [data-dpday]').dataset.dpday.slice(0, 7); for (let i = 0; i < 4 && !(el = D.querySelector(`#dpPop [data-dpday="${d}"]`)); i++) D.querySelector(`#dpPop [data-dpnav="${d.slice(0, 7) < cur() ? -1 : 1}"]`).click(); el.click(); } await new Promise(r => setTimeout(r, 20)); };
 let n = 0; const ok = m => { n++; console.log('PASS ' + m); };
 (async () => {
   const errors = []; const vc = new VirtualConsole(); vc.on('jsdomError', e => errors.push(String(e.message || e)));
@@ -86,12 +87,12 @@ let n = 0; const ok = m => { n++; console.log('PASS ' + m); };
   assert.ok(E(`contentStage().subs.find(x => x.id === '${x2}').done`)); ok('«Опубликовано» отмечает видео на основной доске');
   // срок и напоминание у задачи
   E(`(() => { const p = infoBoard(), s = contentStage(p), x = s.subs[3]; tasksFromSubs(p, { ...s, subs:[x] }); openTask(taskFor(p.id, s.id, x.id).id); })()`); await wait(50);
-  // срок в карточке площадки — поле с календарём (дата)
-  { const d = D.querySelector('.tk-props [data-tkdate]'); assert.ok(d && d.type === 'date' && !D.querySelector('.tk-props [data-duepick]')); ok('срок — поле с календарём');
-    d.value = E('addDays(today(), 2)'); d.dispatchEvent(new w.Event('change', { bubbles:true })); await wait(20);
-    assert.equal(E('taskById(ui.taskId).due_date'), E('addDays(today(), 2)')); assert.ok(!E('taskById(ui.taskId).start_date')); ok('дата из поля — срок задачи'); }
-  { const f = D.querySelector('.tk-props [data-tkfrom]'); f.value = E('today()'); f.dispatchEvent(new w.Event('change', { bubbles:true })); await wait(20);
-    assert.equal(E('taskById(ui.taskId).start_date'), E('today()')); assert.equal(E('taskById(ui.taskId).due_date'), E('addDays(today(), 2)')); ok('срок «с … до …» — от и до'); }
+  // срок в карточке площадки — одна кнопка, в календаре отмечается период (начало и конец)
+  { assert.ok(D.querySelector('.tk-props [data-duepick]') && !D.querySelector('.tk-props [data-tkdate], .tk-props [data-tkfrom]')); ok('срок — одна кнопка, без двух полей');
+    await pickRange(D, E('addDays(today(), 2)'));
+    assert.equal(E('taskById(ui.taskId).due_date'), E('addDays(today(), 2)')); assert.ok(!E('taskById(ui.taskId).start_date')); ok('один и тот же день дважды — срок на день'); }
+  { await pickRange(D, E('today()'), E('addDays(today(), 2)'));
+    assert.equal(E('taskById(ui.taskId).start_date'), E('today()')); assert.equal(E('taskById(ui.taskId).due_date'), E('addDays(today(), 2)')); ok('в календаре: день начала, потом день окончания — срок «с … до …»'); }
   D.querySelector('[data-rempick]').click(); D.querySelector(`[data-dpday="${E('addDays(today(), 1)')}"]`).click();
   assert.ok(D.getElementById('dpPop')); ok('после дня для напоминания — выбор времени');
   D.querySelector('[data-dptime="10:00"]').click();

@@ -2024,12 +2024,12 @@ table.cx{border-collapse:collapse}
   --pl-r-bg:initial; --pl-r:initial; --pl-b-bg:initial; --pl-b:initial; --pl-g-bg:initial; --pl-g:initial; --pl-m-bg:initial; --pl-m:initial;
   --pl-n-bg:initial; --pl-n:initial; --pl-y-bg:initial; --pl-y:initial; --pl-d-bg:initial; --pl-d:initial}
 
-/* тёмная тема в стиле «Кабинета»: почти чёрный фон с мягким синим свечением сверху, полупрозрачная шапка, мягкие границы */
+/* тёмная тема в стиле «Кабинета»: почти чёрный фон с мягким свечением сверху в цвет пространства (--space), полупрозрачная шапка, мягкие границы */
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#0A0A0C; --surface:#131316; --surface-2:#1A1A1E; --row:#131316; --line:rgba(255,255,255,.075); --line-strong:rgba(255,255,255,.15); --fbg:#131316; --fbg-h:#1A1A1E; --n-bg:#1A1A1E; --d-bg:#141417;
-  --app-glow:radial-gradient(1000px 560px at 82% 0%,rgba(56,112,240,.30),transparent 65%),radial-gradient(900px 460px at 35% -10%,rgba(110,120,180,.14),transparent 62%);
+  --app-glow:radial-gradient(1000px 560px at 82% 0%,color-mix(in srgb,var(--space,var(--brand)) 30%,transparent),transparent 65%),radial-gradient(900px 460px at 35% -10%,color-mix(in srgb,var(--space,var(--brand)) 12%,transparent),transparent 62%);
   --panel-bg:linear-gradient(180deg,rgba(255,255,255,.04),rgba(255,255,255,.015));}}
 :root[data-theme="dark"]{--bg:#0A0A0C; --surface:#131316; --surface-2:#1A1A1E; --row:#131316; --line:rgba(255,255,255,.075); --line-strong:rgba(255,255,255,.15); --fbg:#131316; --fbg-h:#1A1A1E; --n-bg:#1A1A1E; --d-bg:#141417;
-  --app-glow:radial-gradient(1000px 560px at 82% 0%,rgba(56,112,240,.30),transparent 65%),radial-gradient(900px 460px at 35% -10%,rgba(110,120,180,.14),transparent 62%);
+  --app-glow:radial-gradient(1000px 560px at 82% 0%,color-mix(in srgb,var(--space,var(--brand)) 30%,transparent),transparent 65%),radial-gradient(900px 460px at 35% -10%,color-mix(in srgb,var(--space,var(--brand)) 12%,transparent),transparent 62%);
   --panel-bg:linear-gradient(180deg,rgba(255,255,255,.04),rgba(255,255,255,.015));}
 body{background:var(--app-glow,none),var(--bg);background-attachment:fixed}
 .modal{background:var(--panel-bg,none),var(--surface);border-radius:18px}
@@ -2801,6 +2801,10 @@ button:active:not(:disabled),.ip-chip:active,.kb-dbtn:active{transform:scale(.97
 .kb-mine svg{width:16px;height:16px;color:var(--muted)}.kb-mine b{font-weight:600}.kb-mine span{font-size:11.5px;font-weight:700;min-width:20px;height:20px;border-radius:10px;display:grid;place-items:center;padding:0 6px;box-sizing:border-box;background:color-mix(in srgb,var(--ink) 8%,transparent);color:var(--muted)}
 .kb-mine.on{border-color:var(--brand);background:color-mix(in srgb,var(--brand) 12%,var(--surface))}.kb-mine.on svg,.kb-mine.on span{color:var(--brand)}
 .who-chip.me{font-weight:700}
+
+.dp-btn.tkp-due,#itRange{display:inline-flex;align-items:center;gap:7px;min-height:34px;padding:0 12px;font-weight:600}
+.dp-btn.tkp-due svg,#itRange svg{width:14px;height:14px;flex:none}
+.dp-btn.tkp-due.late{color:var(--r);border-color:color-mix(in srgb,var(--r) 45%,var(--line))}
 /* подробная карточка канбана */
 .kb-card.kbx{display:flex!important;flex-direction:column;gap:8px;padding:12px 13px 11px!important;border-radius:12px;box-shadow:0 1px 2px rgba(0,0,0,.04);transition:border-color .15s,box-shadow .15s,transform .15s}
 .kb-card.kbx:hover{border-color:var(--line-strong);box-shadow:0 6px 18px -8px rgba(0,0,0,.25)}
@@ -10417,7 +10421,7 @@ function openItask(id, preset = {}){
       <div class="field"><label for="itDesc">Описание</label><textarea id="itDesc" rows="3" maxlength="4000" ${ro}>${esc(v.description || '')}</textarea></div>
       <div class="two">
         <div class="field"><label for="itWho">Исполнитель</label><select id="itWho" ${ro}>${GUEST ? `<option>${esc(ui.meAcc?.name || 'Вы')}</option>` : peopleOpts(v.assignee_id)}</select></div>
-        <div class="field"><label>Срок</label><div class="it-range"><label>с<input id="itStart" type="date" value="${esc(v.start_date || '')}" ${v.due_date ? `max="${esc(v.due_date)}"` : ''} ${ro}></label><label>до<input id="itDue" type="date" value="${esc(v.due_date || '')}" ${ro}></label></div></div>
+        <div class="field"><label>Срок</label><div class="it-range"><input id="itStart" type="hidden" value="${esc(v.start_date || '')}"><input id="itDue" type="hidden" value="${esc(v.due_date || '')}">${ro ? `<b>${v.due_date ? rangeTxt(v.start_date, v.due_date) : 'не задан'}</b>` : `<button type="button" class="dp-btn${v.due_date ? '' : ' empty'}" id="itRange" data-itrange title="Нажмите и отметьте в календаре день начала и день окончания">${FLAG}${v.due_date ? rangeTxt(v.start_date, v.due_date) : 'Выбрать даты'}</button>`}</div></div>
       </div>
       <div class="field"><label for="itRem">${BELL_ICO} Напоминание</label><div class="it-rem"><input id="itRem" type="datetime-local" value="${esc(v.remind?.at || '')}" ${ro}>
         ${manage ? `<button type="button" class="tkp-q" data-itremq="day">В день срока, 10:00</button><button type="button" class="tkp-q" data-itremq="before">За день, 10:00</button><button type="button" class="tkp-q x" data-itremq="" title="Убрать">✕</button>` : ''}</div></div>
@@ -10927,7 +10931,7 @@ function infoPropsHtml(p, s, x, t, can, pr){
     ${isLifeP(p) ? '' : row('', 'Тип', seg('data-tktt', kbTT(x), [['oper', 'Операционная'], ['strat', 'Стратегическая']], KB_TYPE_HINT))}
     ${row('', 'Отдел', can ? `<select class="tkp-sel" data-tkdept="${key}" aria-label="Отдел">${depts.map(y => `<option value="${y.id}" ${y.id === s.id ? 'selected' : ''}>${esc(y.name)}</option>`).join('')}</select>` : `<b>${esc(s.name)}</b>`)}
     ${row('', 'Ответственный', can ? `<select class="tkp-sel" data-tqassign="${t.id}" aria-label="Ответственный">${peopleOpts(t.assignee_id, s?.assignee_id ? `Как у отдела: ${short(s.assignee_id)}` : 'Не назначен')}</select>` : whoChip(whoId(p, s, t)))}
-    ${row(FLAG, 'Срок', `${can ? `<label class="tkp-dl">с<input type="date" class="tkp-date" data-tkfrom="${t.id}" value="${t.start_date || ''}" ${t.due_date ? `max="${t.due_date}"` : ''} aria-label="Начало"></label><label class="tkp-dl">до<input type="date" class="tkp-date${late ? ' late' : ''}" data-tkdate="${t.id}" value="${t.due_date || ''}" ${t.start_date ? `min="${t.start_date}"` : ''} aria-label="Срок — до"></label>` : `<b class="${late ? 'late' : ''}">${t.due_date ? rangeTxt(t.start_date, t.due_date) : 'не задан'}</b>`}${late ? '<span class="tkp-late">просрочено</span>' : ''}`)}
+    ${row(FLAG, 'Срок', `${can ? `<button type="button" class="dp-btn tkp-due${late ? ' late' : ''}${t.due_date ? '' : ' empty'}" data-duepick="${t.id}" title="Нажмите и отметьте в календаре день начала и день окончания">${FLAG}${t.due_date ? rangeTxt(t.start_date, t.due_date) : 'Выбрать даты'}</button>` : `<b class="${late ? 'late' : ''}">${t.due_date ? rangeTxt(t.start_date, t.due_date) : 'не задан'}</b>`}${late ? '<span class="tkp-late">просрочено</span>' : ''}`)}
     ${row(BELL_ICO, 'Напоминание', `${can ? `<button type="button" class="dp-btn${t.remind?.at ? '' : ' empty'}" data-rempick="${t.id}">${t.remind?.at ? remShort(t.remind.at) : 'Нет'}</button>` : `<b>${t.remind?.at ? remShort(t.remind.at) : 'нет'}</b>`}<span class="tkp-qs">${remQuick || (can && !t.due_date ? '<small class="hint">Поставьте срок — появятся быстрые варианты</small>' : '')}</span>`)}
     ${pr.total ? row('', 'Прогресс', `${progTiles(pr)}<small class="tkp-n">${pr.n} из ${pr.total}</small>`) : ''}
     ${can && !subDone(p, s, x) ? (() => { const mt = moveTargets(p); if (!mt.length) return ''; const quick = mt.filter(m => m.k === 'next' || m.k === 'someday'), rest = mt.filter(m => m.k.startsWith('b:'));
@@ -11462,6 +11466,12 @@ function paintDatePick(){
     pop.style.top = (r.bottom + h + 8 < innerHeight ? r.bottom + 6 : Math.max(8, r.top - h - 6)) + 'px'; }
 }
 const dpDone = v => { const f = dp.onPick; closeDatePick(); f?.(v); };
+// срок внутренней задачи: одна кнопка → календарь периода, даты пишутся в скрытые поля формы
+function itRangeSet(v){ const [a, b] = String(v || '').split('|'); const end = b || a || ''; const start = b && a !== b ? a : '';
+  const s = $('#itStart'), d = $('#itDue'), btn = $('#itRange'); if (!d) return; if (s) s.value = start; d.value = end;
+  if (btn){ btn.classList.toggle('empty', !end); btn.innerHTML = FLAG + (end ? rangeTxt(start, end) : 'Выбрать даты'); } }
+document.addEventListener('click', e => { const b = e.target.closest?.('[data-itrange]'); if (!b) return; e.preventDefault(); e.stopPropagation();
+  openDatePick(b, { mode:'range', value:$('#itDue')?.value || '', from:$('#itStart')?.value || '', onPick:itRangeSet, onClear:$('#itDue')?.value ? () => itRangeSet('') : null }); }, true);
 document.addEventListener('click', e => {
   const due = e.target.closest?.('[data-duepick]'); if (due){ const t = taskById(due.dataset.duepick); if (t) openDatePick(due, { mode:'range', value:t.due_date || '', from:t.start_date || '', onPick:v => setTaskDue(t, v), onClear:t.due_date ? () => setTaskDue(t, '') : null }); return; }
   const rem = e.target.closest?.('[data-rempick]'); if (rem){ const t = taskById(rem.dataset.rempick); if (t) openDatePick(rem, { mode:'datetime', value:t.remind?.at || '', onPick:v => setTaskRemind(t, v), onClear:t.remind?.at ? () => setTaskRemind(t, '') : null }); return; }
