@@ -2967,6 +2967,34 @@ button:active:not(:disabled),.ip-chip:active,.kb-dbtn:active{transform:scale(.97
 .mg-ali .mgb{width:44px;height:auto;flex:none;filter:drop-shadow(0 3px 5px rgba(0,0,0,.25))}.mg-ali>div{flex:1;min-width:0;display:grid}.mg-ali b{font-size:14px}.mg-ali small{font-size:11.5px;color:var(--muted)}
 .mg-ali>span{font-size:11.5px;font-weight:700;color:var(--muted);white-space:nowrap}.mg-ali.got>span{color:var(--g)}.mg-ali.cur{border-color:var(--space,var(--brand));box-shadow:0 0 0 1px var(--space,var(--brand)) inset}.mg-ali.cur>span{color:var(--space,var(--brand))}
 @media (max-width:760px){.mg-cur{gap:10px;flex-direction:column;align-items:flex-start}.mg-ci{width:100%}.mg-emb{width:104px}.mg-tn{font-size:24px}.mg-rank .mg-num>b{font-size:22px}.mg-allm .mg-hero .mg-ms .mgb{width:34px!important}.mg-allm .mg-hero .mg-bw{height:46px}.mg-allm .mg-hero .mg-ms{top:-19px}}
+
+/* окно «Все звания» — тёмная «игровая» панель в любой теме */
+.modal.mg-allm{background:radial-gradient(900px 380px at 50% -10%,color-mix(in srgb,var(--space,var(--brand)) 34%,transparent),transparent 70%),radial-gradient(600px 300px at 100% 100%,color-mix(in srgb,var(--space,var(--brand)) 14%,transparent),transparent 70%),#0E0F14!important;color:#ECECF1;border:1px solid rgba(255,255,255,.08)!important;box-shadow:0 30px 80px -20px rgba(0,0,0,.6)!important}
+.mg-allm .mg-allh h2{color:#fff;font-size:22px;letter-spacing:-.01em}.mg-allm .lead{color:rgba(236,236,241,.6)}.mg-allm .icon-btn{color:#fff;background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.1)}
+.mg-allm .mg-allroad{margin:24px 0 4px;padding:0 6px}
+.mg-allm .mg-hero .mg-road{height:8px;margin:22px 34px 74px 34px;background:rgba(255,255,255,.1)!important;box-shadow:inset 0 1px 2px rgba(0,0,0,.5)}
+.mg-allm .mg-hero .mg-fill{background:linear-gradient(90deg,color-mix(in srgb,var(--space,var(--brand)) 40%,#fff),var(--space,var(--brand)));box-shadow:0 0 16px color-mix(in srgb,var(--space,var(--brand)) 70%,transparent),0 0 4px color-mix(in srgb,var(--space,var(--brand)) 90%,transparent)}
+.mg-allm .mg-tick{position:absolute;top:-3px;bottom:-3px;width:2px;margin-left:-1px;background:rgba(255,255,255,.12);border-radius:1px}
+.mg-allm .mg-dot{background:#fff;box-shadow:0 0 0 4px color-mix(in srgb,var(--space,var(--brand)) 35%,transparent),0 0 14px var(--space,var(--brand))}
+.mg-allm .mg-hero .mg-ms{top:-22px;width:80px;margin-left:-40px}
+.mg-allm .mg-hero .mg-bw{height:52px}
+.mg-allm .mg-hero .mg-ms .mgb{width:40px!important;filter:drop-shadow(0 4px 8px rgba(0,0,0,.6))}
+.mg-allm .mg-hero .mg-ms:not(.got) .mgb{filter:grayscale(.85) brightness(.85) opacity(.8) drop-shadow(0 4px 8px rgba(0,0,0,.6))!important;transform:scale(.92)}
+.mg-allm .mg-hero .mg-ms.cur .mgb{transform:scale(1.28);filter:drop-shadow(0 0 12px color-mix(in srgb,var(--space,var(--brand)) 80%,transparent)) drop-shadow(0 4px 8px rgba(0,0,0,.6))!important}
+.mg-allm .mg-hero .mg-ms.cur .mg-bw::before{top:-8px;width:64px;height:64px;margin-left:-32px;background:radial-gradient(circle,color-mix(in srgb,var(--space,var(--brand)) 45%,transparent),transparent 66%);animation:mgPulse 2.4s ease-in-out infinite}
+@keyframes mgPulse{0%,100%{transform:scale(.92);opacity:.75}50%{transform:scale(1.08);opacity:1}}
+.mg-allm .mg-hero .mg-ms b{font-size:11.5px;color:rgba(236,236,241,.45);margin-top:8px}.mg-allm .mg-hero .mg-ms.got b{color:#fff}.mg-allm .mg-hero .mg-ms.cur b{color:color-mix(in srgb,var(--space,var(--brand)) 60%,#fff)}
+.mg-allm .mg-hero .mg-ms small{color:rgba(236,236,241,.4);font-size:10.5px}
+.mg-lock{position:absolute;left:50%;top:50%;width:14px;height:14px;margin:-7px 0 0 -7px;color:rgba(255,255,255,.75);filter:drop-shadow(0 1px 2px rgba(0,0,0,.8));z-index:2}
+.mg-allm .mg-alll{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.mg-allm .mg-ali{position:relative;gap:10px;padding:10px 12px;border-radius:12px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.07);color:#ECECF1}
+.mg-allm .mg-ali .mgb{width:34px;filter:drop-shadow(0 3px 6px rgba(0,0,0,.6))}.mg-allm .mg-ali:not(.got) .mgb{filter:grayscale(.85) brightness(.85) opacity(.8)!important}
+.mg-allm .mg-ali b{font-size:13.5px;color:#fff}.mg-allm .mg-ali small{color:rgba(236,236,241,.5)}.mg-allm .mg-ali>span{color:rgba(236,236,241,.55)}
+.mg-allm .mg-ali.got>span{color:#5BE39A}.mg-allm .mg-ali.cur{background:color-mix(in srgb,var(--space,var(--brand)) 16%,rgba(255,255,255,.03));border-color:color-mix(in srgb,var(--space,var(--brand)) 70%,transparent);box-shadow:0 0 22px -6px color-mix(in srgb,var(--space,var(--brand)) 70%,transparent)}
+.mg-allm .mg-ali.cur>span{color:color-mix(in srgb,var(--space,var(--brand)) 55%,#fff)}
+.mg-allm .mg-ali>.mg-lock{position:absolute;left:30px;top:30px;width:12px;height:12px;margin:0}
+@media (max-width:900px){.mg-allm .mg-alll{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:760px){.mg-allm .mg-hero .mg-road{margin:18px 18px 64px}.mg-allm .mg-hero .mg-ms{width:42px;margin-left:-21px;top:-14px}.mg-allm .mg-hero .mg-ms .mgb{width:26px!important}.mg-allm .mg-hero .mg-bw{height:34px}.mg-allm .mg-hero .mg-ms b{font-size:9.5px}.mg-allm .mg-lock{width:11px;height:11px;margin:-5.5px 0 0 -5.5px}}
 /* подробная карточка канбана */
 .kb-card.kbx{display:flex!important;flex-direction:column;gap:8px;padding:12px 13px 11px!important;border-radius:12px;box-shadow:0 1px 2px rgba(0,0,0,.04);transition:border-color .15s,box-shadow .15s,transform .15s}
 .kb-card.kbx:hover{border-color:var(--line-strong);box-shadow:0 6px 18px -8px rgba(0,0,0,.25)}
@@ -6997,6 +7025,7 @@ function mgHeroHtml(w){
       </div></div>
     ${rest ? `<div class="mg-rest">${rest}</div>` : ''}</div>`;
 }
+const MG_LOCK = '<svg class="mg-lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
 // окно «Все звания»: весь путь — дорога и список званий с порогами и статусом
 function openMgAll(id){
   const w = w12(); const g = (w.goals || []).find(x => x.id === id) || (w.goals || [])[0]; if (!g) return;
@@ -7007,10 +7036,11 @@ function openMgAll(id){
     <div class="mg-allh"><div><h2 id="mgAllT">Путь званий</h2><p class="lead">«${esc(g.name)}» · сейчас ${w12Fmt(now)} из ${w12Fmt(+g.target || 0)} ${esc(u)}</p></div><button class="icon-btn" data-close aria-label="Закрыть">×</button></div>
     <div class="mg-hero mg-allroad"><div class="mg-road" role="img" aria-label="Пройдено ${Math.max(0, pc)}% пути">
       <i class="mg-fill" style="width:${pos(pc)}%"></i>${pc > 0 && pc < 120 ? `<i class="mg-dot" style="left:${pos(pc)}%"></i>` : ''}
-      ${MG_TIERS.map(t => `<span class="mg-ms ${t[1]}${pc >= t[0] ? ' got' : ''}${cur?.[1] === t[1] ? ' cur' : ''}" style="left:${pos(t[0])}%"><span class="mg-bw">${t[2]}</span><b>${t[3]}</b><small>${w12Fmt(mgVal(g, t[0]))}</small></span>`).join('')}</div></div>
+      ${MG_TIERS.map((t, i) => `<i class="mg-tick" style="left:${(i + 1) / MG_TIERS.length * 100}%"></i>`).join('')}
+      ${MG_TIERS.map(t => `<span class="mg-ms ${t[1]}${pc >= t[0] ? ' got' : ''}${cur?.[1] === t[1] ? ' cur' : ''}" style="left:${pos(t[0])}%"><span class="mg-bw">${t[2]}${pc >= t[0] ? '' : MG_LOCK}</span><b>${t[3]}</b><small>${w12Fmt(mgVal(g, t[0]))}</small></span>`).join('')}</div></div>
     <div class="mg-alll">${MG_TIERS.map(t => { const v = mgVal(g, t[0]); const got = pc >= t[0];
       return `<div class="mg-ali ${got ? 'got' : ''}${cur?.[1] === t[1] ? ' cur' : ''}">${mgImg(t[1], got ? '' : 'off')}<div><b>${t[3]}</b><small>${t[0]}% цели · ${w12Fmt(v)} ${esc(u)}</small></div>
-        <span>${cur?.[1] === t[1] ? 'Текущее' : got ? 'Получено' : `ещё ${w12Fmt(Math.max(0, v - now))}`}</span></div>`; }).join('')}</div></div>`;
+        <span>${cur?.[1] === t[1] ? 'Текущее' : got ? 'Получено' : `ещё ${w12Fmt(Math.max(0, v - now))}`}</span>${got ? '' : MG_LOCK}</div>`; }).join('')}</div></div>`;
 }
 document.addEventListener('click', e => { const b = e.target.closest?.('[data-mgall]'); if (!b) return; e.preventDefault(); openMgAll(b.dataset.mgall); });
 // «Действия → результат»: карточка рядом с Execution Score
