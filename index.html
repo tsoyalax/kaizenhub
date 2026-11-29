@@ -2620,7 +2620,7 @@ svg.clip{width:14px;height:14px;flex:none}
 .w12-madd{font-size:13px;margin-left:auto}
 .kb-in .in-add{display:flex;flex-direction:column;gap:10px}
 .kb-in .in-add textarea{min-height:84px;border-radius:12px;padding:10px 12px;line-height:1.45}
-.kb-in .in-go,.kb-in .in-go:hover{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;height:40px;border-radius:12px;border:0;background:linear-gradient(135deg,#5A8CFF,#6A3CF0);color:#fff;font-weight:600;font-size:14px;letter-spacing:.01em;box-shadow:0 6px 18px rgba(90,110,255,.28);cursor:pointer}
+.kb-in .in-go,.kb-in .in-go:hover{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;height:40px;border-radius:12px;border:0;background:var(--space,var(--brand));color:#fff;font-weight:600;font-size:14px;letter-spacing:.01em;box-shadow:0 6px 18px color-mix(in srgb,var(--space,var(--brand)) 30%,transparent);cursor:pointer}
 .kb-in .in-go:hover{filter:brightness(1.08)}.kb-in .in-go:disabled{opacity:.6;cursor:progress}
 button.w12-banner{width:100%;text-align:left;font:inherit;color:inherit;cursor:pointer}button.w12-banner:hover{border-color:var(--ink)}
 .ip-cat{margin-right:8px}.ip-cat button{display:inline-flex;align-items:center;gap:6px}
@@ -2805,6 +2805,117 @@ button:active:not(:disabled),.ip-chip:active,.kb-dbtn:active{transform:scale(.97
 .dp-btn.tkp-due,#itRange{display:inline-flex;align-items:center;gap:7px;min-height:34px;padding:0 12px;font-weight:600}
 .dp-btn.tkp-due svg,#itRange svg{width:14px;height:14px;flex:none}
 .dp-btn.tkp-due.late{color:var(--r);border-color:color-mix(in srgb,var(--r) 45%,var(--line))}
+
+/* «Метрики цели» в «Дорожной карте»: дорога, медали, серия */
+.mg{display:grid;gap:12px;margin:14px 0}
+.mg-top{display:flex;align-items:center;justify-content:space-between;gap:12px}.mg-top b{font-size:16px}.mg-top small{display:block;color:var(--muted);font-size:12.5px}
+.mg-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(380px,1fr));gap:12px}
+.mg-card{position:relative;display:grid;gap:12px;padding:16px;border-radius:var(--radius,14px);background:var(--surface);border:1px solid var(--line);overflow:hidden}
+.mg-card.t-bronze{border-color:color-mix(in srgb,#CD7F32 45%,var(--line))}.mg-card.t-silver{border-color:color-mix(in srgb,#C0C7D1 55%,var(--line))}.mg-card.t-gold{border-color:color-mix(in srgb,#E9B730 55%,var(--line))}
+.mg-card.t-plat{border-color:color-mix(in srgb,#7FD3E6 55%,var(--line))}.mg-card.t-legend{border-color:color-mix(in srgb,#B98CFF 60%,var(--line));box-shadow:0 0 0 1px color-mix(in srgb,#B98CFF 30%,transparent),0 10px 40px -14px color-mix(in srgb,#B98CFF 60%,transparent)}
+.mg-hd{display:flex;align-items:center;gap:10px}.mg-hd>div{flex:1;min-width:0}.mg-hd b{display:block;font-size:15px}.mg-hd small{color:var(--muted);font-size:12px}
+.mg-ico{width:38px;height:38px;border-radius:11px;display:grid;place-items:center;font-size:19px;background:color-mix(in srgb,var(--space,var(--brand)) 14%,transparent);flex:none}
+.mg-medal{flex:none;font-size:12px;font-weight:700;padding:4px 10px;border-radius:999px;background:color-mix(in srgb,var(--ink) 7%,transparent);color:var(--muted);white-space:nowrap}
+.mg-medal.bronze{background:color-mix(in srgb,#CD7F32 18%,transparent);color:#E09A55}.mg-medal.silver{background:color-mix(in srgb,#C0C7D1 22%,transparent);color:#B9C2CE}
+.mg-medal.gold{background:color-mix(in srgb,#E9B730 20%,transparent);color:#E9B730}.mg-medal.plat{background:color-mix(in srgb,#7FD3E6 20%,transparent);color:#6CC6DA}.mg-medal.legend{background:color-mix(in srgb,#B98CFF 22%,transparent);color:#B98CFF}
+.mg-ed{flex:none;width:30px;height:30px}
+.mg-big{display:flex;align-items:baseline;flex-wrap:wrap;gap:6px 10px}.mg-big b{font-size:30px;font-weight:800;letter-spacing:-.02em}.mg-big span{color:var(--muted);font-size:13px}
+.mg-big em{font-style:normal;font-size:12px;font-weight:700;padding:2px 8px;border-radius:999px}.mg-big em.up{color:var(--g);background:color-mix(in srgb,var(--g) 12%,transparent)}.mg-big em.down{color:var(--r);background:color-mix(in srgb,var(--r) 12%,transparent)}
+.mg-road{position:relative;height:12px;margin:30px 10px 26px;border-radius:999px;background:color-mix(in srgb,var(--ink) 8%,transparent)}
+.mg-fill{position:absolute;left:0;top:0;bottom:0;border-radius:999px;background:linear-gradient(90deg,color-mix(in srgb,var(--space,var(--brand)) 55%,transparent),var(--space,var(--brand)))}
+.mg-tick{position:absolute;top:2px;width:2px;height:8px;margin-left:-1px;border-radius:1px;background:color-mix(in srgb,var(--ink) 22%,transparent)}.mg-tick.cur{background:var(--ink);height:14px;top:-1px}
+.mg-ms{position:absolute;top:-26px;transform:translateX(-50%);display:grid;justify-items:center;gap:0;transition:.2s}.mg-ms i{font-style:normal;font-size:16px;filter:grayscale(1);opacity:.45}.mg-ms small{position:absolute;top:44px;font-size:10.5px;color:var(--muted);white-space:nowrap}
+.mg-ms.got i{filter:none;opacity:1;transform:scale(1.15)}.mg-ms.got small{color:var(--ink);font-weight:600}
+.mg-plan{position:absolute;top:-4px;width:3px;height:20px;margin-left:-1.5px;border-radius:2px;background:repeating-linear-gradient(180deg,var(--muted) 0 3px,transparent 3px 5px)}
+.mg-me{position:absolute;top:50%;width:20px;height:20px;margin:-10px 0 0 -10px;border-radius:50%;background:var(--ink);border:4px solid var(--space,var(--brand));box-sizing:border-box;box-shadow:0 0 0 4px color-mix(in srgb,var(--space,var(--brand)) 25%,transparent)}
+.mg-info{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:var(--muted)}.mg-info b{color:var(--ink)}
+.mg-st{font-weight:700}.mg-st.ahead,.mg-st.ok{color:var(--g)}.mg-st.behind{color:var(--y)}.mg-streak{color:#F59E0B;font-weight:600}
+.mg-upd{display:flex;align-items:flex-end;gap:8px;flex-wrap:wrap}.mg-upd label{display:grid;gap:4px;font-size:12px;color:var(--muted);flex:1 1 160px}.mg-upd input{height:38px}.mg-upd small{color:var(--muted);font-size:11.5px}
+.mg-form{display:grid;gap:10px}.mg-types{display:flex;flex-wrap:wrap;gap:6px}.mg-type input{position:absolute;opacity:0;pointer-events:none}
+.mg-type span{display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 12px;border-radius:999px;border:1px solid var(--line);cursor:pointer;font-size:13px}.mg-type input:checked+span{border-color:var(--space,var(--brand));background:color-mix(in srgb,var(--space,var(--brand)) 14%,transparent);font-weight:600}
+.mg-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}.mg-row label{display:grid;gap:4px;font-size:12px;color:var(--muted)}.mg-row input{height:38px}
+.mg-acts{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.mg-del{margin-left:auto;color:var(--r)}
+.mg-empty{margin:0}
+.mg-l{display:grid;gap:5px;font-size:12px;color:var(--muted)}.mg-l input:not([type=radio]){height:40px}.mg-unit{height:34px!important;width:180px;border-radius:999px}
+.mg-hist{display:flex;flex-wrap:wrap;gap:5px}.mg-hist i{font-style:normal;font-size:11.5px;padding:2px 8px;border-radius:7px;background:color-mix(in srgb,var(--ink) 6%,transparent)}
+.mg-upd input{flex:1 1 200px;height:40px;border:1px solid var(--line);border-radius:10px;background:var(--surface);padding:0 12px}.mg-upd input:focus{border-color:var(--space,var(--brand));outline:0}
+.mg-wk{display:flex;flex-wrap:wrap;gap:6px}.mg-wk span{font-size:12px;padding:3px 9px;border-radius:8px;background:color-mix(in srgb,var(--ink) 6%,transparent);color:var(--muted)}.mg-wk span b{color:var(--ink)}
+.mg-wk span.ok{color:var(--g);background:color-mix(in srgb,var(--g) 10%,transparent)}.mg-wk span.bad{color:var(--y);background:color-mix(in srgb,var(--y) 10%,transparent)}
+.mg-burst{position:fixed;left:50%;top:40%;z-index:999;pointer-events:none}.mg-burst i{position:absolute;width:10px;height:10px;border-radius:3px;background:#E9B730;animation:mgB 1s ease-out forwards;transform:rotate(var(--a)) translateY(0)}
+.mg-burst.bronze i{background:#CD7F32}.mg-burst.silver i{background:#C0C7D1}.mg-burst.plat i{background:#7FD3E6}.mg-burst.legend i{background:#B98CFF}
+@keyframes mgB{to{transform:rotate(var(--a)) translateY(calc(-1 * var(--d)));opacity:0}}
+@media (max-width:760px){.mg-list{grid-template-columns:1fr}.mg-row{grid-template-columns:1fr}.mg-big b{font-size:26px}}
+
+/* KaizenHub Pro — светлая тема: светло-серая подложка, белые блоки с тонкой рамкой, панель — лёгкий оттенок цвета пространства */
+@media (min-width:641px){@media (prefers-color-scheme: light){:root:not([data-theme="dark"]) body.pro.side-pinned{background:var(--bg)!important}
+:root:not([data-theme="dark"]) body.pro.side-pinned::after{background:var(--bg)!important}
+:root:not([data-theme="dark"]) body.pro.side-pinned .side{background:color-mix(in srgb,var(--space,var(--brand)) 6%,#FFFFFF)!important;border-right:1px solid #E6E8EC!important}
+:root:not([data-theme="dark"]) body.pro.side-pinned .side .side-nav button[aria-current="page"],body.pro.side-pinned .side .side-nav button.on{background:color-mix(in srgb,var(--space,var(--brand)) 12%,#FFFFFF)!important;color:var(--ink)!important}
+:root:not([data-theme="dark"]) body.pro.side-pinned .top{background:rgba(255,255,255,.86)!important;border-bottom:1px solid #E6E8EC!important}
+:root:not([data-theme="dark"]) body.pro .w12-hero{background:#FFFFFF!important;border:1px solid #E6E8EC!important;box-shadow:0 1px 2px rgba(16,24,40,.04)}
+:root:not([data-theme="dark"]) body.pro .w12-now{background:#FFFFFF!important;border:1px solid #E6E8EC!important}
+:root:not([data-theme="dark"]) body.pro .w12-ex,body.pro .w12-wk,body.pro .mg-card,body.pro .kb-dbtn,body.pro .pf-col{background:#FFFFFF;border-color:#E6E8EC}
+:root:not([data-theme="dark"]) body.pro .w12-seg:not(.cur):not(.done){background:#FFFFFF;border:1px solid #E6E8EC}
+:root:not([data-theme="dark"]) body.pro .mg-road{background:#EEF0F3}
+:root:not([data-theme="dark"]) body.pro .ip-chip:not(.on){background:#FFFFFF;border-color:#E6E8EC}}
+:root[data-theme="light"] body.pro.side-pinned{background:var(--bg)!important}
+:root[data-theme="light"] body.pro.side-pinned::after{background:var(--bg)!important}
+:root[data-theme="light"] body.pro.side-pinned .side{background:color-mix(in srgb,var(--space,var(--brand)) 6%,#FFFFFF)!important;border-right:1px solid #E6E8EC!important}
+:root[data-theme="light"] body.pro.side-pinned .side .side-nav button[aria-current="page"],body.pro.side-pinned .side .side-nav button.on{background:color-mix(in srgb,var(--space,var(--brand)) 12%,#FFFFFF)!important;color:var(--ink)!important}
+:root[data-theme="light"] body.pro.side-pinned .top{background:rgba(255,255,255,.86)!important;border-bottom:1px solid #E6E8EC!important}
+:root[data-theme="light"] body.pro .w12-hero{background:#FFFFFF!important;border:1px solid #E6E8EC!important;box-shadow:0 1px 2px rgba(16,24,40,.04)}
+:root[data-theme="light"] body.pro .w12-now{background:#FFFFFF!important;border:1px solid #E6E8EC!important}
+:root[data-theme="light"] body.pro .w12-ex,body.pro .w12-wk,body.pro .mg-card,body.pro .kb-dbtn,body.pro .pf-col{background:#FFFFFF;border-color:#E6E8EC}
+:root[data-theme="light"] body.pro .w12-seg:not(.cur):not(.done){background:#FFFFFF;border:1px solid #E6E8EC}
+:root[data-theme="light"] body.pro .mg-road{background:#EEF0F3}
+:root[data-theme="light"] body.pro .ip-chip:not(.on){background:#FFFFFF;border-color:#E6E8EC}}
+
+.mgm{display:inline-block;width:14px;height:14px;border-radius:50%;vertical-align:-2px;box-shadow:inset 0 -2px 3px rgba(0,0,0,.25),inset 0 2px 2px rgba(255,255,255,.55),0 0 0 1px rgba(0,0,0,.12)}
+.mgm.bronze{background:radial-gradient(circle at 35% 30%,#F2B27A,#B8682E 70%)}.mgm.silver{background:radial-gradient(circle at 35% 30%,#FFFFFF,#A9B1BC 70%)}.mgm.gold{background:radial-gradient(circle at 35% 30%,#FFE38A,#D49A12 70%)}
+.mgm.plat{background:radial-gradient(circle at 35% 30%,#E9FBFF,#7FBFD0 70%)}.mgm.legend{background:radial-gradient(circle at 35% 30%,#E7D6FF,#8F5BE8 70%)}
+.mg-ms i .mgm,.mg-ms .mgm{width:18px;height:18px}.mg-ms:not(.got) .mgm{filter:grayscale(1);opacity:.5}
+.mg-medal .mgm{margin-right:4px}.mg-ico svg{width:20px;height:20px;color:var(--space,var(--brand))}.mg-type span svg{width:15px;height:15px}
+.mg-link{display:grid;gap:10px;padding:12px;border-radius:12px;background:color-mix(in srgb,var(--ink) 3%,transparent);border:1px solid var(--line)}
+.mg-lh b{font-size:13.5px}.mg-lh small{display:block;color:var(--muted);font-size:12px}
+.mg-lbars{display:flex;align-items:flex-end;gap:6px;height:70px}
+.mg-lw{flex:1;max-width:44px;display:grid;gap:4px;justify-items:center;height:100%;grid-template-rows:1fr auto}.mg-lw small{font-size:10.5px;color:var(--muted)}.mg-lw.cur small{color:var(--ink);font-weight:700}
+.mg-lc{display:flex;align-items:flex-end;gap:3px;height:100%;width:100%;justify-content:center}.mg-lc i{width:40%;max-width:12px;border-radius:3px 3px 0 0;min-height:2px}
+.mg-lc i.a,.mg-leg i.a{background:color-mix(in srgb,var(--ink) 35%,transparent)}.mg-lc i.r,.mg-leg i.r{background:var(--space,var(--brand))}.mg-lc i.r.neg{background:var(--r)}
+.mg-leg{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;font-size:12.5px;color:var(--muted)}.mg-leg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.mg-ver{font-weight:600}.mg-ver.ok{color:var(--g)}.mg-ver.mid{color:var(--y)}.mg-ver.bad{color:var(--r)}.mg-ver.none{color:var(--muted);font-weight:500}
+
+/* цель в цифрах в шапке «Дорожной карты» */
+.mg-hero{display:grid;gap:10px;margin:6px 0 4px}
+.mg-num{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 10px}.mg-num>b{font-size:40px;font-weight:800;letter-spacing:-.03em;line-height:1}.mg-num span{color:var(--muted);font-size:14px}.mg-num .mg-ed{align-self:center;width:28px;height:28px;opacity:.55}.mg-num .mg-ed:hover{opacity:1}
+.mg-hero .mg-road{margin:22px 10px 22px 0;height:8px}
+.mg-hero .mg-ms{top:-7px;transform:translateX(-50%);display:grid;justify-items:center}.mg-hero .mg-ms .mgm{width:22px;height:22px}.mg-hero .mg-ms small{position:static;margin-top:6px;font-size:11px;color:var(--muted);white-space:nowrap}
+.mg-hero .mg-ms.got small{color:var(--ink);font-weight:600}.mg-hero .mg-ms:not(.got) .mgm{filter:grayscale(1);opacity:.35}
+.mg-sub{display:flex;align-items:center;flex-wrap:wrap;gap:6px 16px;font-size:13.5px;color:var(--muted)}.mg-sub b{color:var(--ink)}.mg-sub .link{font-size:13px}
+.mg-rest{display:flex;flex-wrap:wrap;gap:8px}
+.mg-mini{display:grid;grid-template-columns:auto auto;align-items:baseline;gap:2px 8px;padding:8px 12px;border-radius:10px;border:1px solid var(--line);background:none;color:var(--ink);font:inherit;text-align:left;cursor:pointer;min-width:200px}
+.mg-mini span{grid-column:1/-1;display:flex;align-items:center;gap:6px;font-size:12px;color:var(--muted)}.mg-mini span svg{width:14px;height:14px}.mg-mini>b{font-size:18px}.mg-mini small{color:var(--muted);font-size:12px}
+.mg-mini>i{grid-column:1/-1;height:4px;border-radius:2px;background:color-mix(in srgb,var(--ink) 8%,transparent);overflow:hidden}.mg-mini>i b{display:block;height:100%;background:var(--space,var(--brand))}
+.mg-zero{display:flex;align-items:center;flex-wrap:wrap;gap:10px 14px;font-size:13px;color:var(--muted)}
+.mg-hero .mg-form{padding:14px;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
+.mg-row3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.mg-type span{gap:6px}
+.w12-left{display:block;margin-top:10px;text-align:center;color:var(--muted);font-size:12.5px}
+.w12-dash2{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:12px;margin:14px 0}
+.w12-minis{display:grid;gap:12px}.w12-minis .w12-ex{padding:14px 16px}
+.mg-lcard{padding:16px;border-radius:var(--radius,14px);border:1px solid var(--line);background:var(--surface)}.mg-lcard .mg-link{padding:0;border:0;background:none}
+.mg-lcard .mg-lbars{height:96px}
+.mg-rv{display:grid;gap:10px;margin-bottom:12px}.mg-rv .mg-l{font-size:13px;color:var(--ink)}.mg-rv .mg-l svg{width:15px;height:15px;vertical-align:-2px;margin-right:6px;color:var(--muted)}.mg-rv span{display:flex;align-items:center;gap:10px}.mg-rv input{width:160px;height:40px}.mg-rv small{color:var(--muted)}
+@media (max-width:900px){.w12-dash2{grid-template-columns:1fr}.mg-row3{grid-template-columns:1fr}}
+@media (max-width:760px){.mg-hero .mg-road{margin:30px 22px 30px 6px}.mg-hero .mg-ms .mgb{width:36px;height:27px}.mg-hero .mg-ms small{font-size:10px}.mg-num>b{font-size:34px}}
+
+/* эмблемы званий на дороге цели */
+.mgb{display:block;width:44px;height:33px;overflow:visible;filter:drop-shadow(0 2px 3px rgba(0,0,0,.25))}
+.mg-hero .mg-road{margin:34px 30px 34px 10px}
+.mg-hero .mg-ms{top:-14px}.mg-hero .mg-ms .mgb{width:46px;height:34px;transition:transform .2s}
+.mg-hero .mg-ms:not(.got) .mgb{filter:grayscale(1) brightness(1.1);opacity:.3}
+.mg-hero .mg-ms.got .mgb{transform:scale(1.12)}.mg-hero .mg-ms.got.cur .mgb{transform:scale(1.3);filter:drop-shadow(0 0 10px color-mix(in srgb,var(--space,var(--brand)) 55%,transparent)) drop-shadow(0 2px 3px rgba(0,0,0,.3))}
+.mg-hero .mg-ms small{margin-top:4px}
+.mg-mini .mgb{width:30px;height:22px;grid-row:1/3;grid-column:3}
+.mg-rank{display:inline-flex;align-items:center;gap:8px}.mg-rank .mgb{width:40px;height:30px}
 /* подробная карточка канбана */
 .kb-card.kbx{display:flex!important;flex-direction:column;gap:8px;padding:12px 13px 11px!important;border-radius:12px;box-shadow:0 1px 2px rgba(0,0,0,.04);transition:border-color .15s,box-shadow .15s,transform .15s}
 .kb-card.kbx:hover{border-color:var(--line-strong);box-shadow:0 6px 18px -8px rgba(0,0,0,.25)}
@@ -6640,11 +6751,12 @@ const w12Split = a => { const s = a.filter(i => kbTT(i.x) === 'strat'), o = a.fi
   const sr = r(s), or = r(o); const score = sr == null && or == null ? null : sr == null ? or : or == null ? sr : Math.round(sr * W12_STRAT_W / 100 + or * (100 - W12_STRAT_W) / 100);
   return { score, s:{ n:s.length, d:s.filter(i => i.st === 'done').length, r:sr }, o:{ n:o.length, d:o.filter(i => i.st === 'done').length, r:or } }; };
 const W12_WIP = [20, 30];            // задач на неделю: больше 20 — «перегруз» (жёлтый), больше 30 — красный
-// закрыть неделю можно только с её воскресенья (в любой неделе 7 дней — воскресенье в ней ровно одно)
 const w12SunOf = (n, w = db.prefs ? w12() : null) => { if (!w?.start) return ''; const ws = addDays(w.start, (n - 1) * 7); for (let i = 0; i < 7; i++){ const d = addDays(ws, i); if (parse(d).getDay() === 0) return d; } return addDays(ws, 6); };
-const w12CanClose = n => !!w12SunOf(n) && today() >= w12SunOf(n);
+// закрыть неделю можно, только когда прошли все её 7 дней — со следующего дня после конца недели (по просьбе; раньше — с воскресенья внутри недели)
+const w12CloseFrom = (n, w = db.prefs ? w12() : null) => w?.start ? addDays(w.start, n * 7) : '';
+const w12CanClose = n => !!w12CloseFrom(n) && today() >= w12CloseFrom(n);
 const w12CloseBtn = (n, cls, label) => w12CanClose(n) ? `<button class="${cls}" data-w12review="${n}" title="Weekly Review: итоги и перенос незавершённого">${label}</button>`
-  : `<button class="${cls} w12-wait" disabled title="Закрыть неделю можно в воскресенье, ${fmt(w12SunOf(n))}">${label} · с вс ${fmt(w12SunOf(n))}</button>`;
+  : `<button class="${cls} w12-wait" disabled title="Закрыть неделю можно, когда пройдут все 7 дней — с ${fmt(w12CloseFrom(n))}">${label} · с ${fmt(w12CloseFrom(n))}</button>`;
 const w12Load = k => k > W12_WIP[1] ? 'bad' : k > W12_WIP[0] ? 'mid' : '';
 // направления: у каждого свои 12 недель (цель, недели, доски, показатели). Первое — db.prefs.w12 (как раньше),
 // остальные — db.prefs.w12dirs [{ id, name, start, goal, weeks, metrics }]; открытое — ui.w12d ('' = первое)
@@ -6727,6 +6839,110 @@ function w12DirBar(){
     <span class="w12-dact"><button type="button" class="link" data-w12dirren>Переименовать «${esc(w12Name(cur))}»</button>${cur !== db.prefs.w12 ? `<button type="button" class="link danger" data-w12dirdel>Удалить</button>` : ''}</span></div>`;
 }
 const SHOW_W12_MADD = false;   // «+ Показатель» в шапке «Дорожной карты» убран по просьбе (уже заведённые показатели видны как были)
+// ---------- «Метрики цели»: цель словами и в цифрах, вводишь «сколько сейчас» в любой момент — дорога с медалями показывает, где ты ----------
+// к неделям не привязано (по просьбе): w.goals = [{ id, type, name, unit, start, target, log:[{ d:'YYYY-MM-DD', v }] }], в истории — какая это была неделя
+const MG_SVG = d => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+const MG_TYPES = { clients:[MG_SVG('<circle cx="9" cy="8" r="3.2"/><path d="M3 20a6 6 0 0 1 12 0"/><circle cx="17" cy="9" r="2.6"/><path d="M15.5 14.2A5 5 0 0 1 21 19"/>'), 'Клиенты', 'клиентов'],
+  money:[MG_SVG('<rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M16 15h2"/>'), 'Деньги', '₸'],
+  users:[MG_SVG('<path d="M4 20h16M7 16v-5M12 16V6M17 16v-8"/>'), 'Пользователи', 'пользователей'],
+  custom:[MG_SVG('<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5"/>'), 'Другое', ''] };
+// эмблемы званий (свои, в военном стиле): щит с шевронами, звёзды, крылья — сложнее с каждым уровнем; градиенты — один раз в скрытом <svg>
+const MG_GRAD = { bronze:['#F6BE8A', '#B06A33', '#5E3216'], silver:['#FFFFFF', '#B7C0CC', '#59626E'], gold:['#FFF0A8', '#E2A619', '#7A5200'], plat:['#F0FDFF', '#8FD3E3', '#2D6F80'], legend:['#F6E3FF', '#A970FF', '#3B1677'] };
+function mgDefs(){ if (document.getElementById('mgDefs')) return; document.body.insertAdjacentHTML('beforeend', `<svg id="mgDefs" width="0" height="0" style="position:absolute" aria-hidden="true"><defs>${Object.entries(MG_GRAD).map(([k, [a, b, c]]) =>
+  `<linearGradient id="mgg-${k}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${a}"/><stop offset=".55" stop-color="${b}"/><stop offset="1" stop-color="${c}"/></linearGradient><linearGradient id="mge-${k}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${b}"/><stop offset="1" stop-color="${c}"/></linearGradient>`).join('')}</defs></svg>`); }
+const MG_STAR = (x, y, r) => { let d = ''; for (let i = 0; i < 10; i++){ const a = Math.PI / 5 * i - Math.PI / 2, q = i % 2 ? r * .45 : r; d += `${i ? 'L' : 'M'}${(x + q * Math.cos(a)).toFixed(1)} ${(y + q * Math.sin(a)).toFixed(1)}`; } return `<path d="${d}Z" fill="#fff" opacity=".95"/>`; };
+function mgBadge(k){
+  const lvl = { bronze:1, silver:2, gold:3, plat:4, legend:5 }[k] || 1; const g = `url(#mgg-${k})`, e = `url(#mge-${k})`;
+  const wings = lvl >= 4 ? `<path d="M14 16 C8 14 3 16 1 20 C5 19 8 20 10 22 C6 22 3 24 2 28 C6 26 10 27 13 29 Z" fill="${g}" stroke="${e}" stroke-width=".8"/><path d="M50 16 C56 14 61 16 63 20 C59 19 56 20 54 22 C58 22 61 24 62 28 C58 26 54 27 51 29 Z" fill="${g}" stroke="${e}" stroke-width=".8"/>` : '';
+  const laurel = lvl >= 5 ? `<path d="M20 44 C14 40 12 34 13 28 M44 44 C50 40 52 34 51 28" fill="none" stroke="${g}" stroke-width="2.4" stroke-linecap="round"/>` : '';
+  const chev = n => Array.from({ length:n }, (_, i) => `<path d="M24 ${27 + i * 5} L32 ${22.5 + i * 5} L40 ${27 + i * 5}" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" opacity=".95"/>`).join('');
+  const marks = lvl === 1 ? chev(1) : lvl === 2 ? chev(2) : lvl === 3 ? chev(2) + MG_STAR(32, 15, 4.2) : lvl === 4 ? chev(2) + MG_STAR(32, 14.5, 4.6) : chev(1) + MG_STAR(25.5, 16, 3.4) + MG_STAR(32, 13, 4.4) + MG_STAR(38.5, 16, 3.4);
+  return `<svg class="mgb ${k}" viewBox="0 0 64 48" aria-hidden="true">${laurel}${wings}<path d="M32 3 L48 9 V23 C48 33 41 40 32 44 C23 40 16 33 16 23 V9 Z" fill="${g}" stroke="${e}" stroke-width="1.4"/><path d="M32 7 L44.5 11.6 V23 C44.5 31 39 36.6 32 40 C25 36.6 19.5 31 19.5 23 V11.6 Z" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="1"/>${marks}</svg>`;
+}
+const MG_TIERS = [[25, 'bronze', mgBadge('bronze'), 'Бронза'], [50, 'silver', mgBadge('silver'), 'Серебро'], [75, 'gold', mgBadge('gold'), 'Золото'], [100, 'plat', mgBadge('plat'), 'Платина'], [120, 'legend', mgBadge('legend'), 'Легенда']];
+const MG_GEN = { bronze:'бронзы', silver:'серебра', gold:'золота', plat:'платины', legend:'легенды' };
+const mgUnit = g => g.unit || MG_TYPES[g.type]?.[2] || '';
+const mgLog = g => (g.log || []).slice().sort((a, b) => a.d.localeCompare(b.d));
+const mgNow = g => { const l = mgLog(g); return l.length ? +l[l.length - 1].v : +g.start || 0; };
+const mgPct = (g, v) => { const a = +g.start || 0, b = +g.target || 0; return b === a ? (v >= b ? 100 : 0) : Math.round((v - a) / (b - a) * 100); };
+const mgTier = pc => MG_TIERS.filter(t => pc >= t[0]).pop() || null;
+const mgNext = pc => MG_TIERS.find(t => pc < t[0]) || null;
+const mgVal = (g, pc) => Math.round((+g.start || 0) + ((+g.target || 0) - (+g.start || 0)) * pc / 100);
+// действия недели (стратегические задачи доски недели) рядом с ростом результата за ту же неделю
+function mgLinkHtml(w, g, of){
+  if (!of) return ''; const wk = Math.max(1, Math.min(12, w12Week(w)));
+  const rows = Array.from({ length:wk }, (_, i) => { const n = i + 1; const a = of(n) || []; const sp = w12Split(a);
+    const endV = mgAt(g, addDays(w.start, n * 7 - 1)); const first = mgLog(g)[0]; const begV = mgAt(g, addDays(w.start, (n - 1) * 7 - 1)) ?? (first && first.d <= addDays(w.start, n * 7 - 1) ? +first.v : null);   // начало недели — значение на конец прошлой, иначе первое введённое (это точка старта, не рост)
+    const delta = endV != null && begV != null ? endV - begV : null; return { n, sd:sp.s.d, sn:sp.s.n, delta }; });
+  const maxA = Math.max(1, ...rows.map(r => r.sn)), maxR = Math.max(1, ...rows.map(r => Math.abs(r.delta || 0)));
+  const cur = rows[rows.length - 1], prev = rows.length > 1 ? rows[rows.length - 2] : null;
+  const look = prev && prev.sn ? prev : cur;   // вывод — по последней прошедшей неделе (или текущей, если она первая)
+  const did = look.sn ? look.sd / look.sn : 0;
+  const verdict = !look.sn ? ['none', 'На неделе нет стратегических задач — поставьте действия, которые двигают эту цифру']
+    : look.delta == null ? ['none', 'Обновите цифру — увидите, дают ли действия результат']
+    : did >= .7 && look.delta <= 0 ? ['bad', 'Действия сделаны, а результата нет — меняйте подход, а не наращивайте объём']
+    : did < .5 && look.delta <= 0 ? ['mid', 'Стратегические задачи не сделаны — результата нет. Сначала доделайте их']
+    : look.delta > 0 && did >= .5 ? ['ok', 'Работает: действия дают результат — продолжайте']
+    : ['mid', 'Результат растёт, но стратегических действий сделано мало — проверьте, что их двигает'];
+  return `<div class="mg-link"><div class="mg-lh"><b>Действия → Результат</b><small>стратегические задачи недели и рост цифры за ту же неделю</small></div>
+    <div class="mg-lbars">${rows.map(r => `<div class="mg-lw${r.n === wk ? ' cur' : ''}" title="Неделя ${r.n}: стратегических ${r.sd} из ${r.sn} · результат ${r.delta == null ? 'не обновляли' : (r.delta >= 0 ? '+' : '') + w12Fmt(r.delta)}">
+      <div class="mg-lc"><i class="a" style="height:${Math.round(r.sd / maxA * 100)}%"></i><i class="r${(r.delta || 0) < 0 ? ' neg' : ''}" style="height:${r.delta == null ? 0 : Math.max(4, Math.round(Math.abs(r.delta) / maxR * 100))}%"></i></div>
+      <small>${r.n}</small></div>`).join('')}</div>
+    <div class="mg-leg"><span><i class="a"></i>действия: ${look.sd} из ${look.sn}</span><span><i class="r"></i>результат: ${look.delta == null ? '—' : (look.delta >= 0 ? '+' : '') + w12Fmt(look.delta)}</span><span class="mg-ver ${verdict[0]}">${verdict[1]}</span></div></div>`;
+}
+const mgAt = (g, d) => { const l = (g.log || []).filter(x => x.d <= d).sort((a, b) => a.d.localeCompare(b.d)); return l.length ? +l[l.length - 1].v : null; };
+// цель в цифрах — в шапке «Дорожной карты»: большое число, дорога с медалями, «до следующей медали»; цифру спрашивает «Закрыть неделю»
+function mgHeroHtml(w){
+  mgDefs(); const gs = w.goals || [];
+  const form = (g, id) => `<form class="mg-form" data-mgform="${id || ''}">
+      <div class="mg-l">Что считаем<div class="mg-types">${Object.entries(MG_TYPES).map(([k, [ico, l]]) => `<label class="mg-type"><input type="radio" name="mgType" value="${k}" ${(g?.type || 'users') === k ? 'checked' : ''}><span>${ico}${l}</span></label>`).join('')}</div></div>
+      <div class="mg-row3"><label class="mg-l">Цель в цифрах<input name="mgTarget" inputmode="decimal" placeholder="1000" value="${g ? esc(String(g.target ?? '')) : ''}" required></label>
+        <label class="mg-l">Сколько сейчас<input name="mgStart" inputmode="decimal" placeholder="0" value="${g ? esc(String(mgNow(g))) : ''}"></label>
+        <label class="mg-l">Название<input name="mgName" maxlength="40" placeholder="${g ? '' : 'Пользователи VPN'}" value="${esc(g?.name || '')}"></label></div>
+      <div class="mg-acts"><button class="primary">${g ? 'Сохранить' : 'Задать цель'}</button><button type="button" class="ghost" data-mgcancel>Отмена</button>${g ? `<button type="button" class="link mg-del" data-mgdel="${g.id}">Удалить</button>` : ''}</div></form>`;
+  if (ui.mgEdit) return `<div class="mg-hero">${form(gs.find(g => g.id === ui.mgEdit) || null, ui.mgEdit)}</div>`;
+  if (!gs.length) return `<div class="mg-hero mg-zero"><button type="button" class="ghost" data-mged="new">+ Цель в цифрах</button><span>Например, 1000 пользователей. Цифру будем спрашивать при закрытии каждой недели — и показывать, где вы на пути к цели.</span></div>`;
+  const g = gs[0]; const u = mgUnit(g); const now = mgNow(g); const pc = mgPct(g, now); const nx = mgNext(pc);
+  const pos = v => Math.max(0, Math.min(100, v / 1.2));
+  const rest = gs.slice(1).map(x => { const n = mgNow(x), q = mgPct(x, n), t = mgTier(q);
+    return `<button type="button" class="mg-mini" data-mged="${x.id}" title="Изменить"><span>${(MG_TYPES[x.type] || MG_TYPES.custom)[0]}${esc(x.name)}</span><b>${w12Fmt(n)}</b><small>из ${w12Fmt(+x.target || 0)} ${esc(mgUnit(x))}</small><i><b style="width:${Math.max(0, Math.min(100, q))}%"></b></i>${t ? t[2] : ''}</button>`; }).join('');
+  return `<div class="mg-hero">
+    <div class="mg-num"><b>${w12Fmt(now)}</b><span>из ${w12Fmt(+g.target || 0)} ${esc(u)} · ${Math.max(0, pc)}%</span><button type="button" class="icon-btn mg-ed" data-mged="${g.id}" title="Изменить цель в цифрах" aria-label="Изменить цель в цифрах">✎</button></div>
+    <div class="mg-road" role="img" aria-label="Пройдено ${Math.max(0, pc)}% пути к цели">
+      <i class="mg-fill" style="width:${pos(pc)}%"></i>
+      ${MG_TIERS.map(t => `<span class="mg-ms ${t[1]}${pc >= t[0] ? ' got' : ''}${mgTier(pc)?.[1] === t[1] ? ' cur' : ''}" style="left:${pos(t[0])}%" title="${t[3]}: ${w12Fmt(mgVal(g, t[0]))} ${esc(u)}">${t[2]}<small>${t[3]}</small></span>`).join('')}</div>
+    <div class="mg-sub"><span>${nx ? `До ${MG_GEN[nx[1]]} ещё <b>${w12Fmt(Math.max(0, mgVal(g, nx[0]) - now))}</b> ${esc(u)}` : '<b>Все медали собраны</b>'}</span>${gs.length < 3 ? '<button type="button" class="link" data-mged="new">+ Ещё цель</button>' : ''}</div>
+    ${rest ? `<div class="mg-rest">${rest}</div>` : ''}</div>`;
+}
+// «Действия → результат»: карточка рядом с Execution Score
+function mgLinkCard(w, of){
+  const g = (w.goals || [])[0];
+  if (!g) return `<div class="mg-lcard"><div class="mg-lh"><b>Действия → результат</b><small>Задайте цель в цифрах — здесь будет видно, дают ли стратегические задачи результат</small></div></div>`;
+  return `<div class="mg-lcard">${mgLinkHtml(w, g, of)}</div>`;
+}
+const w12GoalWeek = () => '';   // к неделям цели не привязаны
+document.addEventListener('click', e => {
+  const ed = e.target.closest?.('[data-mged]'); if (ed){ ui.mgEdit = ed.dataset.mged; render(); setTimeout(() => $('.mg-form [name="mgName"]')?.focus(), 0); return; }
+  if (e.target.closest?.('[data-mgcancel]')){ ui.mgEdit = null; render(); return; }
+  const del = e.target.closest?.('[data-mgdel]'); if (del){ const w = w12(); const g = (w.goals || []).find(x => x.id === del.dataset.mgdel); if (!g) return;
+    askConfirm({ title:'Удалить цель?', text:`«${g.name}» и вся история значений будут удалены.`, ok:'Удалить' }).then(y => { if (!y) return; w.goals = w.goals.filter(x => x !== g); ui.mgEdit = null; commit(); render(); }); }
+});
+document.addEventListener('submit', e => {
+  const f = e.target.closest?.('[data-mgform]'); if (f){ e.preventDefault(); const w = w12(); const fd = new FormData(f); const name = String(fd.get('mgName') || '').trim(); const target = w12Num(fd.get('mgTarget'));
+    if (target == null){ f.mgTarget?.focus(); return; }
+    const now = w12Num(fd.get('mgStart')) ?? 0; const type = fd.get('mgType') || 'users'; const v = { type, name:name || MG_TYPES[type][1], unit:String(fd.get('mgUnit') || '').trim(), target };
+    w.goals = w.goals || []; const id = f.dataset.mgform; const d = today();
+    if (id && id !== 'new'){ const g = w.goals.find(x => x.id === id); if (g){ Object.assign(g, v); if (now !== mgNow(g)){ g.log = (g.log || []).filter(x => x.d !== d); g.log.push({ d, v:now }); } } }
+    else w.goals.push({ id:'g' + uid(), ...v, start:0, log:[{ d, v:now }] });   // путь — от нуля до цели
+    ui.mgEdit = null; commit(); render(); toast(id && id !== 'new' ? 'Цель сохранена' : 'Цель добавлена'); return; }
+  const u = e.target.closest?.('[data-mgupd]'); if (u){ e.preventDefault(); const w = w12(); const g = (w.goals || []).find(x => x.id === u.dataset.mgupd); const v = w12Num(u.v?.value); if (!g || v == null){ u.v?.focus(); return; }
+    const before = mgTier(mgPct(g, mgNow(g))); const d = today(); g.log = (g.log || []).filter(x => x.d !== d); g.log.push({ d, v }); g.log = g.log.slice(-200);
+    const after = mgTier(mgPct(g, v)); commit(); render();
+    if (after && (!before || after[0] > before[0])){ toast(`Новая медаль — ${after[3]}! «${g.name}»: ${w12Fmt(v)} ${mgUnit(g)}`); mgBurst(after[1]); }
+    else toast(`«${g.name}»: ${w12Fmt(v)} ${mgUnit(g)}`); }
+});
+// вспышка при новой медали
+function mgBurst(cls){ const el = document.createElement('div'); el.className = 'mg-burst ' + cls; el.innerHTML = Array.from({ length:18 }, (_, i) => `<i style="--a:${i * 20}deg;--d:${60 + (i % 3) * 30}px"></i>`).join(''); document.body.append(el); setTimeout(() => el.remove(), 1200); }
 function renderW12(){
   if (w12().start && w12EnsureBoard()) commit();
   const { w, items, brd, of, doneOf, closed, open, wRate } = w12Calc(); const t0 = today();
@@ -6760,7 +6976,7 @@ function renderW12(){
       <header><span class="w12-num">${closed(n) ? '✓' : n}</span><div><b>Неделя ${n}</b><small>${fmt(ws)} – ${fmt(we)}</small></div>
         <span class="w12-tag">${closed(n) ? 'закрыта' : cur ? 'сейчас' : lock ? 'впереди' : ''}</span>${scores[n - 1] != null ? `<span class="w12-sc ${exCls(scores[n - 1])}" title="Execution Score недели">${scores[n - 1]}%</span>` : ''}</header>
       ${ro ? `<p class="w12-goal ro">${w.weeks[n - 1].goal ? esc(w.weeks[n - 1].goal) : '<span class="hint">Цель не задана</span>'}</p>` : `<textarea class="w12-goal" data-w12goal="${n}" rows="2" maxlength="200" placeholder="Цель недели…" aria-label="Цель недели ${n}">${esc(w.weeks[n - 1].goal || '')}</textarea>`}
-      ${(w.metrics || []).length ? `<div class="w12-ms">${w12MetricRows(w, n)}</div>` : ''}
+      ${(w.metrics || []).length ? `<div class="w12-ms">${w12MetricRows(w, n)}</div>` : ''}${w12GoalWeek(w, n)}
       <div class="w12-prog"><i><b style="width:${r || 0}%"></b></i><span>${a.length ? `${doneOf(n)}/${a.length} · ${r}%` : 'нет задач'}</span></div>
       ${w12Load(a.length) && !closed(n) ? `<p class="w12-wip ${w12Load(a.length)}">⚠ Перегруз недели: ${a.length} ${plural(a.length, 'задача', 'задачи', 'задач')} (норма до ${W12_WIP[0]}). Часть лучше перекинуть в бэклог.</p>` : ''}
       ${lst.length ? `<ul>${lst.map(i => `<li class="${i.st === 'done' ? 'done' : ''}"><span class="w12-chk ${i.st}">${i.st === 'done' ? '✓' : ''}</span>${ro ? `<span class="link">${esc(i.x.name)}</span>` : `<button class="link" data-tgsub="${i.p.id}|${i.s.id}|${i.x.id}">${esc(i.x.name)}</button>`}${+i.x.w12 === n && !ro ? `<button class="icon-btn w12-un" data-w12un="${i.p.id}|${i.s.id}|${i.x.id}" title="Отвязать от недели" aria-label="Отвязать">${ICON_X}</button>` : ''}</li>`).join('')}${a.length > lst.length ? `<li class="hint">и ещё ${a.length - lst.length}</li>` : ''}</ul>` : ''}
@@ -6770,22 +6986,22 @@ function renderW12(){
   app.innerHTML = `<div class="w12">${w12DirBar()}
     <div class="w12-hero"><div class="w12-hl"><small class="w12-kick">${esc(w12Name(w))} · 12 недель · ${fmt(w.start)} – ${fmt(end)}</small>
         <input class="w12-big" id="w12GoalEd" maxlength="200" placeholder="Главная цель на 12 недель" value="${esc(w.goal)}" aria-label="Главная цель на 12 недель">
+        ${mgHeroHtml(w)}
         <div class="w12-stats"><span><b>${day}</b> ${plural(day, 'день прошёл', 'дня прошло', 'дней прошло')}</span><span><b>${left}</b> ${plural(left, 'день остался', 'дня осталось', 'дней осталось')}</span><span><b>${nClosed}</b> из 12 недель закрыто</span><span>по календарю — неделя <b>${wk < 1 ? 0 : Math.min(wk, 12)}</b></span>${SHOW_W12_MADD && !ui.w12MAdd ? '<button type="button" class="link w12-madd" data-w12madd="1">+ Показатель</button>' : ''}</div>
-        <div class="w12-bar" title="${pct}% срока"><i style="width:${pct}%"></i></div>
         <div class="w12-kpis">${(w.metrics || []).map(m => { const tot = w12Total(w, m.id); const tg = w12Num(m.target); const pc = tg ? Math.min(100, Math.round(tot / tg * 100)) : 0;
           const wl = Math.max(1, 12 - Math.max(0, Math.min(12, wk)) + (wk >= 1 && wk <= 12 ? 1 : 0)); const need = tg && tot < tg ? Math.ceil((tg - tot) / wl) : 0;
           return `<div class="w12-kpi ${w12Kind(m)}"><div class="w12-kh"><i class="w12-kt ${w12Kind(m)}">${w12Kind(m) === 'lead' ? 'Действие' : 'Результат'}</i><b>${esc(m.name)}</b><button class="icon-btn w12-mdel" data-w12mdel="${m.id}" title="Убрать показатель" aria-label="Убрать показатель ${esc(m.name)}">${ICON_X}</button></div>
             <div class="w12-kv"><b>${w12Fmt(tot)}</b><span>из ${w12Fmt(tg)}</span></div><i class="w12-kb"><b style="width:${pc}%"></b></i>
             <small>${tg ? (tot >= tg ? 'Цель достигнута 🎉' : `${pc}% · нужно ~${w12Fmt(need)} в неделю`) : 'цель не задана'}</small></div>`; }).join('')}
           ${SHOW_W12_MADD && ui.w12MAdd ? `<form class="w12-kpi w12-kadd" id="w12MAdd"><input id="w12MName" maxlength="60" placeholder="Показатель: напр. Люди в VPN или Ролики" aria-label="Название показателя"><input id="w12MTarget" inputmode="decimal" placeholder="Цель за 12 недель" aria-label="Цель за 12 недель"><select id="w12MKind" aria-label="Тип показателя"><option value="lag">Результат (люди, продажи)</option><option value="lead">Действие (ролики, созвоны)</option></select><button class="primary">Добавить</button><button type="button" class="ghost" data-w12madd="0">Отмена</button></form>` : ""}</div></div>
-      <div class="w12-side"><div class="w12-ring" style="--p:${Math.round(nClosed / 12 * 100)}"><div><b>${open > 12 ? '🎉' : cw}</b><small>${open > 12 ? 'всё закрыто' : 'неделя из 12'}</small></div></div></div></div>
-    <div class="w12-dash">
-      <div class="w12-ex ${exCls(exAvg)}"><small>Execution Score · среднее по завершённым неделям</small><div><b>${exAvg == null ? '—' : exAvg + '%'}</b><span>цель 85%+</span></div>
+      <div class="w12-side"><div class="w12-ring" style="--p:${Math.round(nClosed / 12 * 100)}"><div><b>${open > 12 ? '🎉' : cw}</b><small>${open > 12 ? 'всё закрыто' : 'неделя из 12'}</small></div></div><small class="w12-left">${left} ${plural(left, 'день остался', 'дня осталось', 'дней осталось')}</small></div></div>
+    <div class="w12-dash2">${mgLinkCard(w, of)}
+      <div class="w12-minis">
+      <div class="w12-ex ${exCls(exAvg)}" title="Как считается: ${W12_STRAT_W}% оценки — доля сделанных стратегических задач, ${100 - W12_STRAT_W}% — операционных. Сделали все стратегические и половину операционных — ${W12_STRAT_W + Math.round((100 - W12_STRAT_W) / 2)}%."><small>Execution Score</small><div><b>${exAvg == null ? '—' : exAvg + '%'}</b><span>цель 85%+</span></div>
         <i class="w12-exb"><b style="width:${exAvg || 0}%"></b><em style="left:85%"></em></i>
-        <small>${fin.length ? `${good} из ${fin.length} ${plural(fin.length, 'недели', 'недель', 'недель')} на 85%+${exAvg != null && exAvg < 85 ? ' · держите дисциплину: закрывайте задачи недели в её срок' : ''}` : 'Появится после первой завершённой недели'}</small></div>
-      <div class="w12-ex"><small>Прогресс цикла</small><div><b>${cyc}%</b><span>стратегические ${spTxt(sp.s)} · операционные ${spTxt(sp.o)}</span></div><i class="w12-exb"><b style="width:${cyc}%"></b></i><small>${nClosed} из 12 недель закрыто · прошло ${pct}% срока</small></div>
-      <div class="w12-ex"><small>Недели по выполнению</small><div class="w12-bars">${scores.map((x, i) => `<span title="Неделя ${i + 1}${x != null ? ': ' + x + '%' : ''}" class="${exCls(x)}${i + 1 === wk ? ' cal' : ''}"><i style="height:${x == null ? 4 : Math.max(6, x)}%"></i></span>`).join('')}<em style="bottom:85%"></em></div><small>линия — 85%</small></div></div>
-    <p class="w12-legend">Как считается: ${W12_STRAT_W}% оценки — доля сделанных стратегических задач, ${100 - W12_STRAT_W}% — операционных. Сделали все стратегические и половину операционных — ${W12_STRAT_W + Math.round((100 - W12_STRAT_W) / 2)}%. Если задач одного вида нет — оценка по другому.</p>
+        <small>${fin.length ? `${good} из ${fin.length} ${plural(fin.length, 'недели', 'недель', 'недель')} на 85%+` : 'после первой закрытой недели'}</small></div>
+      <div class="w12-ex"><small>Прогресс цикла</small><div><b>${cyc}%</b><span>${nClosed} из 12 недель</span></div><i class="w12-exb"><b style="width:${cyc}%"></b></i><small>стратегические ${spTxt(sp.s)} · операционные ${spTxt(sp.o)}</small></div>
+      </div></div>
     ${behind ? `<p class="w12-warn">Отставание от календаря: ${wk - open} ${plural(wk - open, 'неделя', 'недели', 'недель')}. Закройте задачи недели ${open}, чтобы догнать.</p>` : ''}
     ${open <= 12 ? `<div class="w12-now"><div class="w12-now-l"><small>Цель этой недели · неделя ${cw}</small><b>${w.weeks[cw - 1].goal ? esc(w.weeks[cw - 1].goal) : '<span class="hint">Впишите цель недели в карточке ниже</span>'}</b>${(w.metrics || []).length ? `<div class="w12-ms">${w12MetricRows(w, cw, true)}</div>${w12Diag(w, cw)}` : ''}${w12Load(ca) ? `<p class="w12-wip ${w12Load(ca)}">⚠ Перегруз недели: ${ca} задач (норма до ${W12_WIP[0]}). Перекиньте часть в бэклог — иначе к пятнице закроется половина.</p>` : ''}</div>
       <div class="w12-now-r"><div class="w12-prog big"><i><b style="width:${wRate(cw) || 0}%"></b></i><span>${ca ? `${cd} из ${ca} задач · ${wRate(cw)}%` : 'нет задач'}</span></div>${cb ? `<button class="ghost" data-w12open="${cb.id}">Открыть доску</button>` : '<span class="hint">Привяжите доску к неделе ↓</span>'}${w12CloseBtn(cw, 'primary', `Закрыть неделю ${cw}`)}</div></div>` : ''}
@@ -6860,22 +7076,28 @@ function openW12Review(n){
       <ul class="w12-rvl">${open.map(i => `<li><span class="w12-chk ${i.st}"></span><div><b>${esc(i.x.name)}</b><small>${esc(i.s.name)}${i.st === 'doing' ? ' · в работе' : ''}</small></div>
         <select data-rvact="${key(i)}" aria-label="Что сделать с «${esc(i.x.name)}»">${nx ? `<option value="next">→ На неделю ${nx}</option>` : ''}<option value="back">→ В «Когда-нибудь»</option><option value="keep">Оставить на этой доске</option></select></li>`).join('')}</ul>`
       : '<p class="hint">Все задачи недели выполнены 🎉</p>'}
+    ${(c.w.goals || []).length ? `<h3 class="sh-h">Результат на конец недели</h3><div class="mg-rv">${c.w.goals.map(g => `<label class="mg-l">${(MG_TYPES[g.type] || MG_TYPES.custom)[0]}${esc(g.name)} — сколько сейчас всего?<span><input data-rvgoal="${g.id}" inputmode="decimal" placeholder="было ${w12Fmt(mgNow(g))}"><small>из ${w12Fmt(+g.target || 0)} ${esc(mgUnit(g))}</small></span></label>`).join('')}</div>` : ''}
     <div class="field"><label for="rvNote">Итог недели / причина отклонения <small class="hint">— пишется один раз, после закрытия не меняется</small></label><textarea id="rvNote" rows="3" maxlength="1000" placeholder="Например: просели по трафику, потому что поздно наняли ассистентов">${esc(c.w.weeks[n - 1].note || '')}</textarea></div>
     <div class="actions"><button class="ghost" data-close>Отмена</button><button class="primary" data-rvdo="${n}">Закрыть неделю${open.length ? ' и разнести задачи' : ''}</button></div></div>`;
 }
 document.addEventListener('click', e => {
-  const r = e.target.closest?.('[data-w12review]'); if (r){ if (!w12CanClose(+r.dataset.w12review)){ toast(`Закрыть неделю можно в воскресенье, ${fmt(w12SunOf(+r.dataset.w12review))}`); return; } openW12Review(+r.dataset.w12review); return; }
+  const r = e.target.closest?.('[data-w12review]'); if (r){ if (!w12CanClose(+r.dataset.w12review)){ toast(`Закрыть неделю можно, когда пройдут все 7 дней — с ${fmt(w12CloseFrom(+r.dataset.w12review))}`); return; } openW12Review(+r.dataset.w12review); return; }
   const a = e.target.closest?.('[data-rvall]'); if (a){ layer.querySelectorAll('[data-rvact]').forEach(s => { s.value = a.dataset.rvall; }); return; }
   const d = e.target.closest?.('[data-rvdo]'); if (!d) return;
-  const n = +d.dataset.rvdo; if (!w12CanClose(n)){ toast(`Закрыть неделю можно в воскресенье, ${fmt(w12SunOf(n))}`); return; } const c = w12Calc(); const all = c.of(n); let moved = 0, back = 0;
+  const n = +d.dataset.rvdo; if (!w12CanClose(n)){ toast(`Закрыть неделю можно, когда пройдут все 7 дней — с ${fmt(w12CloseFrom(n))}`); return; } const c = w12Calc(); const all = c.of(n); let moved = 0, back = 0;
   const done = all.filter(i => i.st === 'done').length;
   layer.querySelectorAll('[data-rvact]').forEach(sel => { const i = all.find(i => `${i.p.id}|${i.s.id}|${i.x.id}` === sel.dataset.rvact); if (!i) return;
     if (sel.value === 'next'){ w12MoveSub(i.p, i.s, i.x, w12NextBoard(n + 1)); moved++; }
     else if (sel.value === 'back'){ w12MoveSub(i.p, i.s, i.x, w12Backlog()); back++; } });
   const wk = w12().weeks[n - 1]; const note = ($('#rvNote')?.value || '').trim();
+  // цифры целей на конец недели: дата — конец недели (или сегодня, если раньше), медаль — с поздравлением
+  let medal = null; layer.querySelectorAll('[data-rvgoal]').forEach(inp => { const v = w12Num(inp.value); const g = (w12().goals || []).find(x => x.id === inp.dataset.rvgoal); if (!g || v == null) return;
+    const before = mgTier(mgPct(g, mgNow(g))); const end = addDays(w12().start, n * 7 - 1); const d = today() < end ? today() : end;
+    g.log = (g.log || []).filter(x => x.d !== d); g.log.push({ d, v }); g.log = g.log.slice(-200); const after = mgTier(mgPct(g, mgNow(g))); if (after && (!before || after[0] > before[0])) medal = [after, g]; });
   wk.review = { at:new Date().toISOString(), done, moved, backlog:back, total:all.length, score:w12Split(all).score || 0, note }; if (note) wk.note = note;
   const nb = w12EnsureBoard(w12()); if (nb && !moved) toast(`Доска «${nb.name}» создана`);
   layer.innerHTML = ''; commit(); render(); toast(`Неделя ${n} закрыта · сделано ${done}${moved ? `, перенесено ${moved}` : ''}${back ? `, в бэклог ${back}` : ''}`);
+  if (medal){ setTimeout(() => { toast(`Новая медаль — ${medal[0][3]}! «${medal[1].name}»: ${w12Fmt(mgNow(medal[1]))} ${mgUnit(medal[1])}`); mgBurst(medal[0][1]); }, 600); }
 });
 document.addEventListener('click', e => {
   const d = e.target.closest?.('[data-w12dir]'); if (d){ ui.w12d = d.dataset.w12dir; render(); return; }
