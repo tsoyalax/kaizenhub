@@ -3549,6 +3549,49 @@ body.pro-top .ip-row .ip-new{flex:none}
 .kb-whodd{align-self:stretch}.kb-whodd .pf-vbtn{height:100%;min-height:42px;border-radius:14px}.kb-whodd .pf-vbtn svg:first-child{color:var(--muted)}
 .kb-whodd .pf-vbtn.act{border-color:var(--ink)}.kb-whodd .pf-vmenu{left:0;right:auto;max-height:360px;overflow:auto;min-width:220px}
 .pf-vmenu small{margin-left:auto;font-size:12px;color:var(--muted)}.pf-vsep{height:1px;background:var(--line);margin:4px 6px}
+
+/* ===== Pro: цвета и стиль «графит» (по примеру пользователя): почти чёрный фон с лёгким сине-серым светом, графитовые блоки
+   с тонкой рамкой, подписи разделов заглавными в приглушённом сине-сером, основные кнопки — белые. Структура не меняется. ===== */
+body.pro{--bg:#0B0B0D!important;--surface:#151517!important;--surface-2:#1B1B1F!important;--line:#25252A!important;--line-strong:#36363D!important;
+  --ink:#ECECEF!important;--muted:#8A8A93!important;--pv-lab:#8FA3D3;--pv-hi1:#1A2134;--pv-hi2:#12151F;--pv-hib:rgba(130,150,200,.32);--arc-card:#0B0B0D;--arc-frame:#0B0B0D}
+body.pro #app{background:transparent!important}
+html:has(body.pro){background:#0B0B0D}
+body.pro{min-height:100vh;background:radial-gradient(1100px 560px at 88% -8%,rgba(72,92,140,.16),transparent 62%),radial-gradient(800px 500px at 0% 100%,rgba(60,70,100,.08),transparent 60%),#0B0B0D!important;background-attachment:fixed!important}
+body.pro .top{background:rgba(11,11,13,.82)!important;border:0!important;border-bottom:1px solid var(--line)!important;border-radius:0!important;box-shadow:none!important;backdrop-filter:blur(14px)}
+/* колонки канбана без точек, подписи заглавными */
+body.pro .kb-col header b::before,body.pro .pf-col header b::before{display:none!important;content:none!important}
+body.pro .kb-col header b,body.pro .pf-col header b{color:var(--pv-lab)!important;font-size:12px!important;font-weight:600!important;letter-spacing:.09em!important;text-transform:uppercase}
+body.pro .kb-col header .kb-n{background:transparent!important;border:1px solid var(--line);color:var(--muted)}
+body.pro .pf-col,body.pro .kb-col{background:var(--surface)!important;border:1px solid var(--line)!important;border-radius:18px!important;box-shadow:none!important}
+body.pro .kb-col header{border-bottom:1px solid var(--line);padding-bottom:10px}
+/* карточки */
+body.pro .kb-card{background:var(--surface-2)!important;border:1px solid var(--line)!important;border-radius:14px!important;box-shadow:none!important}
+body.pro .kb-card:hover{border-color:var(--line-strong)!important;background:#1F1F24!important}
+/* плитки отделов — мягче */
+body.pro .kb-dbtn{border-radius:16px!important}
+body.pro .kb-dbtn:not([style*="--kh"]){background:var(--surface)!important;border:1px solid var(--line)!important}
+body.pro .kb-dbtn:not([style*="--kh"]).on{background:var(--surface-2)!important;border-color:var(--line-strong)!important}
+body.pro .kb-dbtn[style*="--kh"]{background:linear-gradient(135deg,hsl(var(--kh) 30% 14%),#151517 75%)!important;border-color:hsl(var(--kh) 25% 22%)!important}
+body.pro .kb-dbtn[style*="--kh"].on{background:linear-gradient(135deg,hsl(var(--kh) 40% 20%),#17171B 80%)!important;border-color:hsl(var(--kh) 45% 45%)!important}
+/* основные кнопки — белые, как в примере */
+body.pro .primary,body.pro button.primary,body.pro .in-go,body.pro .kb-in .in-go{background:#F2F2F4!important;color:#0E0E10!important;border:0!important;border-radius:12px!important;box-shadow:none!important;background-image:none!important;font-weight:600}
+body.pro .primary:hover,body.pro .in-go:hover{background:#FFFFFF!important;filter:none!important}
+body.pro .ghost{border-color:var(--line)!important;background:transparent!important}
+/* выделенные плашки (звание, цель недели) — сине-графитовые, как блок «Срок кабинета» */
+body.pro .pf-rank,body.pro .pf-goal{background:linear-gradient(160deg,var(--pv-hi1),var(--pv-hi2))!important;border:1px solid var(--pv-hib)!important}
+body.pro .pf-rank small,body.pro .pf-goal small{color:var(--pv-lab)!important;letter-spacing:.09em}
+/* вид, фильтры, меню */
+body.pro .pf-vbtn,body.pro .kb-fbtn,body.pro .icon-btn{background:var(--surface)!important;border:1px solid var(--line)!important;color:var(--ink)}
+body.pro .pf-vmenu{background:#17171A!important;border-color:var(--line-strong)!important}
+/* вкладки направлений внизу и «Входящие» */
+body.pro-top .ip-row{background:rgba(21,21,23,.9)!important;border-color:var(--line)!important}
+body.pro-top .ip-row .ip-chip.on{background:#F2F2F4!important;color:#0E0E10!important}
+body.pro .in-fab,body.pro .in-drawer{background:#151517!important;border-color:var(--line)!important}
+body.pro .in-fab i{background:#F2F2F4;color:#0E0E10}
+/* модалки и поповеры */
+body.pro .modal,body.pro .pop{background:#151517!important;border:1px solid var(--line)!important;border-radius:18px!important}
+/* «Регулярные» в «Мои задачи» */
+.td-rep{margin-top:18px}.td-rep .pf-col{max-width:520px}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="/config.js"></script>
@@ -3769,7 +3812,7 @@ const infoBoard = () => { const all = infoBoards(); let cur = all.find(p => p.id
   if (cur) return cur;   // по умолчанию — основная площадка (первая), а не последняя запущенная
   const live = all.filter(p => p.state !== 'completed'); return live.find(p => p.id === INFO_BOARD_ID) || live[0] || all[0]; };
 // «Все» в строке инфоповодов: просроченные и ближайшие задачи всех инфоповодов и общий таймлайн (ui.infoAll)
-const infoAllOn = () => !!ui.infoAll && ui.view === 'production' && (typeof catBoards === 'function' ? catBoards() : infoBoards()).length > 1;
+const infoAllOn = () => !PRO && !!ui.infoAll && ui.view === 'production' && (typeof catBoards === 'function' ? catBoards() : infoBoards()).length > 1;
 // состояние инфоповода словами — в шапке воронки (на вкладках инфоповодов плашек нет)
 const ipState = p => { const t0 = today(); return p.state === 'completed' ? 'завершён' : (p.start_date || '') > t0 ? `старт ${fmt(p.start_date)}` : p.start_date ? `идёт с ${fmt(p.start_date)}` : 'идёт'; };
 // направление «12 недель» — одной кнопкой в ряду площадок: открывает доску актуальной недели (первой незакрытой),
@@ -3789,7 +3832,7 @@ function infoTabsHtml(){
   const all = catBoards(); const cur = infoBoard(); const t0 = today(); const hasLife = infoBoards().some(isLifeP);
   const seg = `<span class="ip-cat kind-seg" role="group" aria-label="Работа или жизнь"><button type="button" data-ipcat="work" aria-pressed="${ipCat() === 'work'}">${IP_KIND_SVG('work')}Работа</button><button type="button" data-ipcat="life" aria-pressed="${ipCat() === 'life'}">${IP_KIND_SVG('life')}Жизнь</button></span>`;
   return `<div class="ip-row" role="tablist" aria-label="Направления"><span class="ip-l">Направления</span>
-    ${all.length > 1 && ui.view === 'production' ? `<button class="ip-chip ip-all${infoAllOn() ? ' on' : ''}" role="tab" aria-selected="${infoAllOn()}" data-ipall><b>Все</b></button>` : ''}
+    ${all.length > 1 && ui.view === 'production' && !PRO ? `<button class="ip-chip ip-all${infoAllOn() ? ' on' : ''}" role="tab" aria-selected="${infoAllOn()}" data-ipall><b>Все</b></button>` : ''}
     ${ipDirChips(all, cur)}${all.filter(p => !w12OfBoard(p.id)).map(p => { const on = p === cur && !infoAllOn(); return `<button class="ip-chip${on ? ' on' : ''}${isLifeP(p) ? ' life' : ''}" role="tab" aria-selected="${on}" data-ipsel="${p.id}" title="${isLifeP(p) ? 'Жизнь' : 'Работа'}">${boardIco(p)}<b>${esc(p.name)}</b></button>`; }).join('')}
     ${ui.ipNew ? `<form class="ip-new" id="ipNew"><input type="hidden" id="ipKind" value="${db.prefs?.life ? 'life' : 'work'}"><input id="ipName" placeholder="${db.prefs?.life ? 'Например, Здоровье' : 'Например, AntiSyllabus'}" aria-label="Название направления" required><input type="date" id="ipStart" value="${addDays(plannedEnd(cur) || t0, 1) > t0 ? addDays(plannedEnd(cur) || t0, 1) : t0}" aria-label="Старт"><button class="primary">Добавить</button><button type="button" class="ghost" data-ipcancel>Отмена</button></form>`
       : `<button class="icon-btn ip-add" data-ipnew title="Новое направление" aria-label="Новое направление">+</button>`}
@@ -8238,7 +8281,7 @@ function kanbanHtml(boards, all = false){
       <button class="ghost" aria-label="Добавить">+</button></div></form>` : '';
   const LIM = 40;
   // слева одной колонкой — «Входящие» и под ними «Регулярные»; три рабочие колонки делят остальную ширину и не уезжают за край
-  const sideHtml = (PRO && !GUEST && !(typeof proM === 'function' && proM()) ? '' : inboxColHtml(boards.filter(p => canEditProject(p)))) + (p0 && !GUEST && (canEditProject(p0) || p0.is_maintenance) ? repColHtml(p0) : '');
+  const sideHtml = (PRO && !GUEST && !(typeof proM === 'function' && proM()) ? '' : inboxColHtml(boards.filter(p => canEditProject(p)))) + (!PRO && p0 && !GUEST && (canEditProject(p0) || p0.is_maintenance) ? repColHtml(p0) : '');
   return filters + `<div class="pf-board kb-board">${sideHtml ? `<div class="kb-side">${sideHtml}</div>` : ''}${KB_COLS.map(([k, label]) => { const list = shown.filter(i => i.st === k);
     const open = ui.kbOpen === k; const vis = k === 'done' && !open ? list.slice(0, LIM) : list;
     return `<section class="pf-col kb-col kb-${k}" data-kbcol="${k}" aria-label="${label}"><header><div><b>${label}</b>${(() => { const sub = list.reduce((m, i) => m + (taskFor(i.p.id, i.s.id, i.x.id)?.checklist || []).filter(c => k === 'done' || !c.done).length, 0); return `<span class="kb-n" title="Задач: ${list.length}, подзадач: ${sub}">${list.length + sub}</span>`; })()}</div></header>
@@ -11381,7 +11424,8 @@ function renderTodo(who){
       <label class="inl hint"><input type="checkbox" id="dayDone" ${showDone ? 'checked' : ''}> Выполненные${doneN ? ` (${doneN})` : ''}</label></div>
     ${asU ? `<div class="as-note">Так видит свои задачи <b>${esc(asU.name || 'сотрудник')}</b>${asU.account_id ? '' : ' (ещё не вошёл в приложение)'}. <button class="link" data-dayas="">Вернуться к моим</button></div>` : ''}
     <p class="fn-sum">${mtab ? 'Регулярные задачи проектов на ведении. Отметьте галочкой — задача уйдёт на следующий цикл.' : list.filter(i => !i.done).length ? `Задач: ${list.filter(i => !i.done).length}${overN ? `, просрочено: ${overN}` : ''}. Отметьте галочкой, когда сделано.` : 'Все задачи выполнены.'}</p>
-    ${mtab ? (list.length ? `<ul class="td-list">${list.map(row).join('')}</ul>` : '<div class="empty">Задач нет.</div>') : tdSplitHtml(list, row)}`;
+    ${mtab ? (list.length ? `<ul class="td-list">${list.map(row).join('')}</ul>` : '<div class="empty">Задач нет.</div>') : tdSplitHtml(list, row)}
+    ${PRO && isInfo() && !GUEST && infoBoard() && !mtab ? `<div class="td-rep">${repColHtml(infoBoard())}</div>` : ''}`;
 }
 // «Мои задачи» двумя блоками — «Операционные» и «Стратегические»; в каждом поле «Новая задача» (своя внутренняя задача с этим типом)
 const tdType = i => i.kind === 'i' ? (i.it.ttype === 'strat' ? 'strat' : 'oper') : i.x ? kbTT(i.x) : 'oper';
