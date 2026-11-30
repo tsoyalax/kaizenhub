@@ -3597,6 +3597,68 @@ body.pro .modal,body.pro .pop{background:#151517!important;border:1px solid var(
 .pf-wgoal small{display:block;font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--pv-lab,var(--muted));margin-bottom:2px}
 .pf-wgoal>i{flex:none;width:38px;height:38px;border-radius:11px;display:grid;place-items:center;background:linear-gradient(160deg,var(--pv-hi1,#1A2134),var(--pv-hi2,#12151F));border:1px solid var(--pv-hib,var(--line));color:var(--pv-lab,var(--ink))}.pf-wgoal>i svg{width:20px;height:20px}
 .pf-wgoal:hover{text-decoration:underline;text-decoration-color:var(--line-strong);text-underline-offset:4px}
+
+/* ===== Pro: большая плашка доски, нейтральные цвета без синевы, карточки и колонки заново, «Входящие» светло-синие ===== */
+body.pro{--pv-lab:#9C9CA5;--pv-hi1:#1E1E22;--pv-hi2:#151517;--pv-hib:#2C2C32}
+body.pro{background:radial-gradient(1100px 520px at 85% -10%,rgba(255,255,255,.035),transparent 60%),#0B0B0D!important;background-attachment:fixed!important}
+body.pro::after{background:#0B0B0D!important;box-shadow:none!important}
+body.pro{--app-glow:none!important}
+body.pro .pf-head.pf-hero{position:relative;overflow:hidden!important;min-height:200px!important;display:flex;align-items:flex-end!important;padding:26px 28px!important;margin:4px 0 18px!important;border-radius:22px!important;border:1px solid var(--line)!important;background:var(--cov) center/cover no-repeat!important}
+body.pro .pf-head.pf-hero::before{content:''!important;display:block!important;position:absolute;inset:0;width:auto;height:auto;border-radius:0;background:linear-gradient(180deg,rgba(0,0,0,.05) 0%,rgba(0,0,0,.55) 100%)!important;filter:none;pointer-events:none}
+body.pro .pf-head.pf-hero::after{display:none!important}
+body.pro .pf-hero>*{position:relative;z-index:1}
+body.pro .pf-hero h2,body.pro .pf-hero h2 *{font-size:34px!important;font-weight:700!important;color:#fff!important;letter-spacing:-.02em}
+body.pro .pf-hero .pf-kick{display:block;font-size:11.5px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:rgba(255,255,255,.7)!important;margin-bottom:6px}
+body.pro .pf-hero>div>small:not(.pf-kick){display:none}
+body.pro .pf-hero .pf-wgoal{color:#fff;font-size:16px;margin-top:12px}body.pro .pf-hero .pf-wgoal small{color:rgba(255,255,255,.65)}
+body.pro .pf-hero .pf-wgoal>i{background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.18);color:#fff;backdrop-filter:blur(8px)}
+body.pro .pf-hero .pf-hr{align-self:flex-start}
+body.pro .pf-hero .pf-vbtn,body.pro .pf-hero .icon-btn,body.pro .pf-hero .pf-covbtn{background:rgba(0,0,0,.35)!important;border:1px solid rgba(255,255,255,.16)!important;color:#fff!important;backdrop-filter:blur(10px)}
+.pf-covbtn{display:inline-flex;align-items:center;gap:7px;height:42px;padding:0 12px;border-radius:12px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font:inherit;font-size:13px;font-weight:600;cursor:pointer}.pf-covbtn svg{width:17px;height:17px}
+.cov-m{max-width:560px}.cov-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:14px 0}
+.cov-o{height:72px;border-radius:14px;border:2px solid transparent;cursor:pointer;display:flex;align-items:flex-end;padding:8px 10px;color:rgba(255,255,255,.85);font:inherit;font-size:12.5px;font-weight:600}
+.cov-o.on{border-color:#fff}.cov-act{display:flex;gap:8px;justify-content:flex-end;align-items:center}.cov-up{display:inline-flex;align-items:center;cursor:pointer;height:38px;padding:0 14px;border-radius:12px;border:1px solid var(--line)}
+/* колонки — спокойные, без коробок */
+body.pro .kb-board{gap:14px!important}
+body.pro .kb-col{background:rgba(255,255,255,.018)!important;border:1px solid #1E1E22!important;border-radius:18px!important;padding:12px!important}
+body.pro .kb-col header{border-bottom:0!important;padding:2px 4px 10px!important}
+body.pro .kb-col header b{color:#A3A3AC!important;font-size:11.5px!important}
+body.pro .kb-col header .kb-n{border:0!important;background:rgba(255,255,255,.06)!important;color:#A3A3AC;font-weight:600}
+/* форма добавления: строка, выбор отдела и типа — только когда пишешь */
+body.pro .kb-add{background:transparent!important;border:1px dashed #2A2A30!important;border-radius:12px!important;padding:4px!important;margin-bottom:10px}
+body.pro .kb-add input{background:transparent!important;border:0!important;height:36px;padding:0 10px!important;font-size:13.5px}
+body.pro .kb-add .kb-add-row{display:none!important}
+body.pro .kb-add:focus-within{border-style:solid!important;border-color:#3A3A42!important;background:#151518!important}
+body.pro .kb-add:focus-within .kb-add-row{display:flex!important;gap:6px;padding:4px}
+body.pro .kb-add .kb-add-row select{background:#1C1C20!important;border:1px solid #2A2A30!important;border-radius:9px;height:32px;font-size:12.5px}
+/* карточка */
+body.pro .kb-card.kbx{display:flex;flex-direction:column;gap:8px;padding:14px 14px 12px!important;background:#18181B!important;border:1px solid #232328!important;border-radius:14px!important;transition:border-color .15s,transform .15s,background .15s}
+body.pro .kb-card.kbx:hover{background:#1C1C20!important;border-color:#33333A!important;transform:translateY(-1px)}
+body.pro .kb-card.kbx.late{box-shadow:inset 3px 0 0 #E5484D!important}
+body.pro .kbx-top .kb-dept{background:none!important;border:0!important;padding:0!important;gap:7px;font-size:12px;font-weight:500;color:#9C9CA5!important}
+body.pro .kbx-top .kb-dept .dept-tile{--ts:20px;border-radius:6px}
+body.pro .kbx-t{font-size:14.5px!important;font-weight:600!important;line-height:1.35;color:#F1F1F3}
+body.pro .kbx-d{font-size:12.5px;line-height:1.45;color:#8A8A93}
+body.pro .kbx-meta{gap:10px!important}
+body.pro .kbx-c{background:none!important;border:0!important;padding:0!important;font-size:12px;color:#8A8A93}
+body.pro .kbx-c.late{color:#F2777A!important}body.pro .kbx-c.soon{color:#E8B35A!important}body.pro .kbx-c.none{color:#6E6E76!important}
+body.pro .kb-type{background:rgba(255,255,255,.06)!important;color:#A3A3AC!important;border:0!important;border-radius:6px;padding:2px 7px;font-size:11px;font-weight:600}
+body.pro .kb-type.t-strat{background:rgba(232,179,90,.12)!important;color:#E8B35A!important}
+body.pro .kbx-bar{height:3px!important;background:rgba(255,255,255,.07)!important;border-radius:2px}body.pro .kbx-bar>i{background:#D9D9DE!important}
+body.pro .kbx-foot{border-top:1px solid #232328;padding-top:10px;margin-top:2px}
+body.pro .kbx-next{opacity:0;transition:opacity .15s;background:#F2F2F4!important;color:#0E0E10!important;border:0!important;border-radius:8px!important;font-weight:600}
+body.pro .kb-card:hover .kbx-next,body.pro .kb-card:focus-within .kbx-next{opacity:1}
+@media (hover:none){body.pro .kbx-next{opacity:1}}
+body.pro .kbx-ok{color:#5BD68A}
+/* «Входящие» — светло-синие */
+body.pro .in-fab{background:#BFD8FF!important;color:#0D1B33!important;border-color:transparent!important}
+body.pro .in-fab .in-ico{color:#0D1B33}body.pro .in-fab i{background:#0D1B33!important;color:#BFD8FF!important}
+body.pro .in-drawer{border-color:#3B5A86!important;background:#121821!important}
+body.pro .in-drawer .kb-in header b{color:#BFD8FF!important}body.pro .in-drawer .in-go{background:#BFD8FF!important;color:#0D1B33!important}
+
+/* Pro: шапка-меню — фиксированная во всю ширину, прижата к самому верху */
+body.pro-top .top{position:sticky!important;top:0!important;margin:0!important;width:100%!important;max-width:none!important;left:0;right:0;border-radius:0!important;border:0!important;border-bottom:1px solid #1E1E22!important;background:rgba(11,11,13,.88)!important;backdrop-filter:blur(16px);z-index:50;box-shadow:none!important}
+.cov-m{max-height:calc(100vh - 60px);overflow:auto}.cov-o{text-shadow:0 1px 3px rgba(0,0,0,.6)}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="/config.js"></script>
@@ -7623,6 +7685,59 @@ const rtChip = (w, fallback) => { const r = rtNext(w); if (!r) return fallback;
 // звание в шапке доски: направление этой доски недели (или текущее), эмблема, название, полоса и «до … ещё N»; клик — «Рейтинг»
 const pfRankHtml = p => { const w = w12OfBoard(p.id)?.w || w12(); const t = rtTier(w); if (!t) return '';
   return `<button type="button" class="pf-rank" data-view-go="rating" title="Прогресс и очки — в «Рейтинге»"><img src="/ranks/${t[1]}.png" alt=""><span><small>Звание</small><b>${t[3]}</b></span></button>`; };
+// обложка большой плашки доски (Pro): p.cover = { g: ключ градиента } или { img: dataURL }; выбирается окном openCoverPick
+const COVERS = [['graphite', 'Графит', '#34343B', '#121214'], ['night', 'Ночь', '#2A3350', '#0F1118'], ['forest', 'Лес', '#1F4430', '#0C1510'],
+  ['ember', 'Угли', '#5A2C1C', '#150C09'], ['plum', 'Слива', '#4A2B57', '#120C16'], ['sand', 'Песок', '#5A4A2A', '#16130C'], ['ocean', 'Океан', '#1C4A55', '#0A1417'], ['wine', 'Вино', '#5A2230', '#150A0D']];
+// иллюстрации обложки — свои SVG-рисунки (не картинки из сети): горы, волны, рассвет, звёзды, город, дюны, лес, геометрия
+const COVER_ART = (() => {
+  const W = 1600, H = 400, svg = (defs, body) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid slice"><defs>${defs}</defs>${body}</svg>`;
+  const lg = (id, a, b, v = true) => `<linearGradient id="${id}" x1="0" y1="0" x2="${v ? 0 : 1}" y2="${v ? 1 : 0}"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient>`;
+  const rnd = (n, seed) => { let x = seed; return Array.from({ length:n }, () => (x = (x * 9301 + 49297) % 233280) / 233280); };
+  const stars = (n, seed, h = H) => { const r = rnd(n * 3, seed); return Array.from({ length:n }, (_, i) => `<circle cx="${(r[i * 3] * W).toFixed(0)}" cy="${(r[i * 3 + 1] * h).toFixed(0)}" r="${(0.6 + r[i * 3 + 2] * 1.6).toFixed(1)}" fill="#fff" opacity="${(0.3 + r[i * 3 + 2] * 0.6).toFixed(2)}"/>`).join(''); };
+  return {
+    mountains:['Горы', svg(lg('a', '#1B2A44', '#3E5A73'), `<rect width="${W}" height="${H}" fill="url(#a)"/><circle cx="1240" cy="110" r="46" fill="#F3E9D2" opacity=".9"/>${stars(40, 3, 200)}
+      <path d="M0 300 L220 170 L380 260 L560 120 L760 280 L940 160 L1140 290 L1320 150 L1600 270 V400 H0Z" fill="#2B3F57"/>
+      <path d="M0 340 L180 250 L360 320 L520 230 L720 330 L900 240 L1100 340 L1300 250 L1600 330 V400 H0Z" fill="#1F2E42"/>
+      <path d="M0 380 L240 320 L480 370 L760 310 L1040 375 L1320 320 L1600 370 V400 H0Z" fill="#131D2B"/>`)],
+    waves:['Волны', svg(lg('a', '#0E3B4A', '#0A1E28'), `<rect width="${W}" height="${H}" fill="url(#a)"/>${[0, 1, 2, 3, 4].map(i => `<path d="M0 ${150 + i * 50} C 200 ${110 + i * 50}, 400 ${190 + i * 50}, 600 ${150 + i * 50} S 1000 ${110 + i * 50}, 1200 ${150 + i * 50} S 1500 ${190 + i * 50}, 1600 ${150 + i * 50} V400 H0Z" fill="#2FA4B5" opacity="${0.1 + i * 0.07}"/>`).join('')}`)],
+    sunrise:['Рассвет', svg(lg('a', '#3B1F3F', '#D9774B'), `<rect width="${W}" height="${H}" fill="url(#a)"/><circle cx="800" cy="300" r="120" fill="#F6C177" opacity=".9"/>
+      <path d="M0 300 C 300 250, 500 330, 800 290 S 1300 250, 1600 300 V400 H0Z" fill="#5A2E3E"/><path d="M0 350 C 400 310, 700 380, 1000 340 S 1400 320, 1600 350 V400 H0Z" fill="#331A28"/>`)],
+    night:['Звёзды', svg(lg('a', '#0B0F24', '#232A52'), `<rect width="${W}" height="${H}" fill="url(#a)"/>${stars(160, 7)}<circle cx="1320" cy="120" r="54" fill="#E9E4D4"/><circle cx="1342" cy="104" r="50" fill="#141A38"/>`)],
+    city:['Город', svg(lg('a', '#1A1530', '#4B2E52'), `<rect width="${W}" height="${H}" fill="url(#a)"/>${stars(50, 11, 180)}${(() => { const r = rnd(80, 5); let x = 0, out = ''; let i = 0;
+      while (x < W){ const w = 50 + r[i % 80] * 90, h = 90 + r[(i + 7) % 80] * 210; out += `<rect x="${x.toFixed(0)}" y="${(H - h).toFixed(0)}" width="${w.toFixed(0)}" height="${h.toFixed(0)}" fill="#151225"/>`;
+        for (let wy = H - h + 14; wy < H - 10; wy += 22) for (let wx = x + 10; wx < x + w - 12; wx += 18) if (r[(Math.round(wx + wy)) % 80] > 0.55) out += `<rect x="${wx.toFixed(0)}" y="${wy.toFixed(0)}" width="7" height="9" fill="#F5C26B" opacity=".75"/>`;
+        x += w + 6; i++; } return out; })()}`)],
+    dunes:['Дюны', svg(lg('a', '#E6B983', '#B4643E'), `<rect width="${W}" height="${H}" fill="url(#a)"/><circle cx="300" cy="110" r="60" fill="#FBE3B8" opacity=".85"/>
+      <path d="M0 260 C 300 190, 600 300, 900 240 S 1400 200, 1600 250 V400 H0Z" fill="#C97B4B"/><path d="M0 320 C 350 270, 700 360, 1100 300 S 1450 290, 1600 320 V400 H0Z" fill="#A65A35"/><path d="M0 370 C 400 340, 900 400, 1600 360 V400 H0Z" fill="#7E3F26"/>`)],
+    forest:['Лес', svg(lg('a', '#16302A', '#3D6B55'), `<rect width="${W}" height="${H}" fill="url(#a)"/>${[[0.55, '#24473B', 230], [0.75, '#1A352C', 280], [1, '#10221C', 330]].map(([k, c, y], j) => { const r = rnd(60, 13 + j); let out = ''; for (let x = -20, i = 0; x < W + 40; x += 34 + r[i % 60] * 30, i++){ const h = (70 + r[(i + 3) % 60] * 90) * k; out += `<path d="M${x.toFixed(0)} ${(y - h).toFixed(0)} L${(x + h * 0.32).toFixed(0)} ${y} L${(x - h * 0.32).toFixed(0)} ${y}Z" fill="${c}"/>`; } return out + `<rect y="${y}" width="${W}" height="${H - y}" fill="${c}"/>`; }).join('')}`)],
+    geometry:['Геометрия', svg(lg('a', '#20202A', '#3A3550'), `<rect width="${W}" height="${H}" fill="url(#a)"/>${(() => { const r = rnd(200, 21); let out = ''; let i = 0; for (let y = 0; y < H; y += 80) for (let x = 0; x < W; x += 80){ const o = (0.03 + r[i++ % 200] * 0.16).toFixed(2); out += `<path d="M${x} ${y} L${x + 80} ${y} L${x} ${y + 80}Z" fill="#B8A6FF" opacity="${o}"/><path d="M${x + 80} ${y} L${x + 80} ${y + 80} L${x} ${y + 80}Z" fill="#7FD1C7" opacity="${(o * 0.7).toFixed(2)}"/>`; } return out; })()}`)],
+  };
+})();
+const coverArtUrl = k => `url('data:image/svg+xml;charset=utf-8,${encodeURIComponent(COVER_ART[k][1]).replace(/'/g, '%27')}')`;
+const coverStyle = p => { const c = p.cover || {}; if (c.img) return `--cov:url('${c.img}')`; if (c.il && COVER_ART[c.il]) return `--cov:${coverArtUrl(c.il)}`; const g = COVERS.find(x => x[0] === c.g) || COVERS[0]; return `--cov:linear-gradient(135deg,${g[2]},${g[3]})`; };
+const pfHeroKicker = p => { const hit = w12OfBoard(p.id); return hit ? `<small class="pf-kick">${esc(w12Name(hit.w))} · неделя ${hit.n} из 12</small>` : ''; };
+function coverImage(file, w = 1600, h = 400){
+  return createImageBitmap(file).then(src => { const r = Math.max(w / src.width, h / src.height); const c = document.createElement('canvas'); c.width = w; c.height = h;
+    c.getContext('2d').drawImage(src, (w - src.width * r) / 2, (h - src.height * r) / 2, src.width * r, src.height * r);
+    let q = 0.8, url = c.toDataURL('image/jpeg', q); while (url.length > 180000 && q > 0.35){ q -= 0.1; url = c.toDataURL('image/jpeg', q); } return url; }); }
+function openCoverPick(pid){
+  const p = projById(pid); if (!p) return; const c = p.cover || {};
+  layer.innerHTML = `<div class="backdrop" data-close></div><div class="modal cov-m" role="dialog" aria-modal="true" aria-labelledby="covT">
+    <div class="mg-allh"><div><h2 id="covT">Обложка плашки</h2><p class="lead">Иллюстрация, цвет или своё фото — для доски «${esc(p.name)}»</p></div><button class="icon-btn" data-close aria-label="Закрыть">×</button></div>
+    <b class="dl-h">Иллюстрации</b><div class="cov-grid">${Object.entries(COVER_ART).map(([k, a]) => `<button type="button" class="cov-o${c.il === k ? ' on' : ''}" data-covil="${k}" style="background:${coverArtUrl(k)} center/cover"><span>${a[0]}</span></button>`).join('')}</div>
+    <b class="dl-h">Цвет</b><div class="cov-grid">${COVERS.map(g => `<button type="button" class="cov-o${!c.img && !c.il && (c.g || 'graphite') === g[0] ? ' on' : ''}" data-covg="${g[0]}" style="background:linear-gradient(135deg,${g[2]},${g[3]})"><span>${g[1]}</span></button>`).join('')}</div>
+    <div class="cov-act"><label class="ghost cov-up">Загрузить фото<input type="file" accept="image/*" data-covfile hidden></label>${c.img ? '<button type="button" class="ghost" data-covg="graphite">Убрать фото</button>' : ''}<button type="button" class="primary" data-close>Готово</button></div></div>`;
+  layer.querySelector('.cov-m').dataset.pid = pid;
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest?.('[data-cover]'); if (b){ e.preventDefault(); openCoverPick(b.dataset.cover); return; }
+  const il = e.target.closest?.('[data-covil]'); if (il){ const p = projById(il.closest('.cov-m')?.dataset.pid); if (!p) return; p.cover = { il:il.dataset.covil }; commit(); render(); openCoverPick(p.id); return; }
+  const g = e.target.closest?.('[data-covg]'); if (g){ const p = projById(g.closest('.cov-m')?.dataset.pid); if (!p) return; p.cover = { g:g.dataset.covg }; commit(); render(); openCoverPick(p.id); }
+});
+document.addEventListener('change', async e => {
+  if (!e.target.matches?.('[data-covfile]')) return; const p = projById(e.target.closest('.cov-m')?.dataset.pid); const f = e.target.files?.[0]; if (!p || !f) return;
+  try { p.cover = { img:await coverImage(f) }; commit(); render(); openCoverPick(p.id); } catch(x) { toast('Не получилось загрузить фото'); }
+});
 // цель недели — коротко справа в шапке доски (Pro); клик — «Дорожная карта»
 const pfGoalHtml = p => { const hit = w12OfBoard(p.id); if (!hit) return ''; const g = hit.w.weeks[hit.n - 1]?.goal || '';
   return `<button type="button" class="pf-wgoal" data-view-go="w12" title="Открыть «Дорожную карту»"><i aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.4" fill="currentColor"/></svg></i><span><small>Цель недели</small>${g ? esc(g) : '<span class="hint">не задана — впишите в «Дорожной карте»</span>'}</span></button>`; };
@@ -12786,12 +12901,12 @@ function renderProjectFocus(mine = false){
     <div class="pf">
       <aside class="pf-list"><input type="search" id="pfQ" placeholder="Найти проект" value="${esc(ui.pfQ || '')}" aria-label="Поиск проекта"><div class="pf-items">${listHtml || '<p class="hint">Ничего не найдено</p>'}</div></aside>
       <div class="pf-main">
-        <div class="pf-head">
-          <div><h2>${mine ? esc(p.name) : `<button class="link-plain" data-open="${p.id}">${esc(p.name)}</button>`}</h2>
+        <div class="pf-head${PRO && !mine && isInfoBoardP(p) ? ' pf-hero' : ''}"${PRO && !mine && isInfoBoardP(p) ? ` style="${coverStyle(p)}"` : ''}>
+          <div>${PRO && !mine && isInfoBoardP(p) ? pfHeroKicker(p) : ''}<h2>${mine ? esc(p.name) : `<button class="link-plain" data-open="${p.id}">${esc(p.name)}</button>`}</h2>
             <small>${mine ? `${esc(p.client)}, ваша роль: ${ROLE_RU[role].toLowerCase()}, владелец: <span class="owner-name">…</span>` : `${p.client ? `${esc(p.client)}, ` : ''}${PRO ? '' : `PM ${esc(short(p.pm_id))}`}${execTxt(p)}${isInfoBoardP(p) ? '' : `, финиш ${fmt(plannedEnd(p))}`}`}</small>${PRO && !mine && isInfoBoardP(p) ? pfGoalHtml(p) : ''}
           </div>
           
-          ${PRO && !mine && isInfoBoardP(p) ? `<span class="pf-hr">${kbViewIcons(ui.infoMode === 'timeline' || ui.infoMode === 'together' ? 'timeline' : 'board')}</span>` : ''}
+          ${PRO && !mine && isInfoBoardP(p) ? `<span class="pf-hr">${canEditProject(p) && !GUEST ? `<button type="button" class="pf-covbtn" data-cover="${p.id}" title="Обложка плашки" aria-label="Обложка плашки"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="m21 16-5-5-8 8"/></svg>Обложка</button>` : ''}${kbViewIcons(ui.infoMode === 'timeline' || ui.infoMode === 'together' ? 'timeline' : 'board')}</span>` : ''}
           ${!mine ? `<button class="icon-btn pf-shareic${shareCount(p) ? ' on' : ''}" data-share="${p.id}" title="Поделиться проектом${shareCount(p) ? ` · доступ у ${shareCount(p)}` : ''}" aria-label="Поделиться проектом">${SHARE_ICON}${shareCount(p) ? `<span>${shareCount(p)}</span>` : ''}</button>` : ''}
         </div>
         ${!mine && !isInfoBoardP(p) ? `<div class="pf-sort">${canEdit && !GUEST ? `<button type="button" class="ghost pf-editbtn${ui.pfEdit ? ' on' : ''}" data-pfedit aria-pressed="${!!ui.pfEdit}">${ui.pfEdit ? 'Готово' : `${ICON_EDIT}${isInfoBoardP(p) ? 'Отделы' : 'Редактировать доску'}`}</button>` : ''}<label class="hint" for="pfSort">Карточки:</label><select id="pfSort" aria-label="Порядок карточек в столбиках">${Object.entries(CARD_SORT).map(([k, l]) => `<option value="${k}" ${cardSortMode() === k ? 'selected' : ''}>${l}</option>`).join('')}</select></div>` : ''}
