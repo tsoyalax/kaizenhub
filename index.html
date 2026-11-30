@@ -7522,7 +7522,7 @@ function w12DirBar(){
   return `<div class="w12-dirs" role="tablist" aria-label="Направления">${w12Dirs().map(w => { const id = w === db.prefs.w12 ? '' : w.id; const on = w === cur;
     return `<button type="button" class="w12-dir${on ? ' on' : ''}" data-w12dir="${id}" aria-pressed="${on}">${rtMini(w)}${esc(w12Name(w))}${w.start ? `<small>${(() => { try { const o = w12Calc(w).open; return o > 12 ? '✓' : 'нед. ' + o; } catch(e) { return ''; } })()}</small>` : ''}</button>`; }).join('')}
     <button type="button" class="w12-dir w12-dnew" data-w12dirnew>+ Направление</button>
-    <span class="w12-dact"><button type="button" class="link" data-w12dirren>Переименовать «${esc(w12Name(cur))}»</button>${cur !== db.prefs.w12 ? `<button type="button" class="link danger" data-w12dirdel>Удалить</button>` : ''}</span></div>`;
+    <span class="w12-dact">${cur !== db.prefs.w12 ? `<button type="button" class="link danger" data-w12dirdel>Удалить</button>` : ''}</span></div>`;
 }
 const SHOW_W12_MADD = false;   // «+ Показатель» в шапке «Дорожной карты» убран по просьбе (уже заведённые показатели видны как были)
 // ---------- «Метрики цели»: цель словами и в цифрах, вводишь «сколько сейчас» в любой момент — дорога с медалями показывает, где ты ----------
@@ -8136,7 +8136,7 @@ function renderW12(){
         <span><small>Неделя</small><b>${open > 12 ? 'все закрыты' : `${cw} из 12`}</b></span>
         <span><small>Осталось</small><b>${left} ${plural(left, 'день', 'дня', 'дней')}</b></span>
         <span title="Как считается: ${W12_STRAT_W}% оценки — доля сделанных стратегических задач, ${100 - W12_STRAT_W}% — операционных"><small>Execution Score</small><b class="ex-${exCls(exAvg) || 'none'}">${exAvg == null ? '—' : exAvg + '%'}</b></span>
-        <span title="стратегические ${spTxt(sp.s)} · операционные ${spTxt(sp.o)}"><small>Прогресс цикла</small><b>${cyc}%</b></span>
+        <span title="стратегические ${spTxt(sp.s)} · операционные ${spTxt(sp.o)}"><small>Общий прогресс</small><b>${cyc}%</b></span>
       </div>
     </div>
     ${behind ? `<p class="w12-warn">Отставание от календаря: ${wk - open} ${plural(wk - open, 'неделя', 'недели', 'недель')}. Закройте задачи недели ${open}, чтобы догнать.</p>` : ''}
