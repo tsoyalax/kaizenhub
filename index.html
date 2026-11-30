@@ -3495,19 +3495,25 @@ body.pro-top .pm-more{width:min(440px,calc(100vw - 32px))!important}
 .w12-bank>span{display:grid;gap:4px}.w12-bank small{font-size:11.5px;font-weight:700;color:var(--muted)}.w12-bank b{font-size:12.5px;font-weight:600}.w12-bank .rt-cb{width:120px;color:var(--ink)}
 
 /* звание в шапке доски */
-.pf-rank{width:100%;display:grid;grid-template-columns:auto minmax(150px,auto) minmax(0,1fr) auto;align-items:center;gap:28px;margin:0 0 18px;padding:18px 24px;border-radius:18px;border:1px solid var(--line);background:linear-gradient(135deg,color-mix(in srgb,var(--ink) 6%,var(--surface)),var(--surface) 60%);color:var(--ink);font:inherit;text-align:left;cursor:pointer;transition:border-color .15s}
+.pf-rank{margin-left:auto;display:flex;align-items:center;gap:10px;padding:6px 14px 6px 6px;border-radius:12px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font:inherit;text-align:left;cursor:pointer}
 .pf-rank:hover{border-color:var(--line-strong)}
-.pf-rank small{display:block;font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.07em}
-.pf-rank em{display:block;font-style:normal;font-size:12.5px;color:var(--muted)}
-.pr-em{width:92px;height:auto;filter:drop-shadow(0 6px 14px rgba(0,0,0,.45))}
-.pr-main{display:grid;gap:4px}.pr-main b{font-size:28px;font-weight:800;letter-spacing:-.02em;line-height:1.1}
-.pr-track{display:grid;gap:10px;margin:0 8px}
-.pr-line{height:10px;border-radius:5px;background:color-mix(in srgb,var(--ink) 12%,transparent);overflow:hidden}.pr-line>i{display:block;height:100%;border-radius:5px;background:var(--ink)}
-.pr-ends{display:flex;justify-content:space-between;align-items:baseline;gap:12px}.pr-ends small{letter-spacing:.04em}.pr-ends b{font-size:15px;font-weight:800}
-.pr-next{display:flex;align-items:center;gap:12px;padding-left:24px;border-left:1px solid var(--line)}.pr-next img{width:60px;height:auto;filter:grayscale(.5);opacity:.9}.pr-next b{display:block;font-size:16px;font-weight:700}
+.pf-rank img{width:40px;height:auto;filter:drop-shadow(0 3px 6px rgba(0,0,0,.35))}
+.pf-rank>span{display:grid;gap:1px}.pf-rank small{font-size:10.5px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}.pf-rank b{font-size:15px;font-weight:800}
 body.pro .pf-head{align-items:center!important;gap:12px}
-@media (max-width:1100px){.pf-rank{grid-template-columns:auto 1fr auto;gap:18px}.pr-track{grid-column:1/-1;grid-row:2;margin:0}}
-@media (max-width:760px){.pf-rank{grid-template-columns:auto 1fr;padding:14px 16px}.pr-em{width:64px}.pr-main b{font-size:22px}.pr-next{grid-column:1/-1;border-left:0;padding-left:0}.pr-track{grid-row:auto}}
+
+/* отделы — цветные плитки; окно выбора цвета и иконки */
+body.pro .kb-dbtn[style*="--kh"]{background:linear-gradient(135deg,hsl(var(--kh) 45% 16%),hsl(var(--kh) 30% 11%))!important;border-color:hsl(var(--kh) 40% 24%)!important}
+body.pro .kb-dbtn[style*="--kh"]:hover{border-color:hsl(var(--kh) 50% 36%)!important}
+body.pro .kb-dbtn[style*="--kh"].on{background:linear-gradient(135deg,hsl(var(--kh) 55% 24%),hsl(var(--kh) 40% 15%))!important;border-color:hsl(var(--kh) 65% 55%)!important}
+body.pro .kb-dbtn[style*="--kh"] small{color:hsl(var(--kh) 30% 72%)}
+.kb-dbtn.on .it-dact{display:flex}.it-dact i{color:var(--ink)}
+.dl-m{max-width:560px}.dl-m h2{display:flex;align-items:center;gap:10px}.dl-m h2 .dept-tile{--ts:34px}
+.dl-h{display:block;font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin:16px 0 8px}
+.dl-hues{display:flex;flex-wrap:wrap;gap:8px}.dl-hue{width:32px;height:32px;border-radius:10px;border:2px solid transparent;background:hsl(var(--kh) 60% 50%);cursor:pointer}.dl-hue.on{border-color:var(--ink);box-shadow:0 0 0 2px var(--surface) inset}
+.dl-icons{display:grid;grid-template-columns:repeat(auto-fill,minmax(78px,1fr));gap:6px;max-height:300px;overflow:auto}
+.dl-ic{display:grid;justify-items:center;gap:4px;padding:8px 4px;border-radius:12px;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer;font:inherit}.dl-ic .dept-tile{--ts:34px}.dl-ic small{font-size:11px;color:var(--muted)}
+.dl-ic:hover{border-color:var(--line-strong)}.dl-ic.on{border-color:var(--ink);box-shadow:0 0 0 1px var(--ink)}
+.dl-act{display:flex;justify-content:space-between;margin-top:16px}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="/config.js"></script>
@@ -6550,7 +6556,7 @@ function pmProduction(){
     ${canIn ? `<button type="button" data-pmst="in" aria-pressed="${st === 'in'}">Входящие${inN ? `<span class="kb-n">${inN}</span>` : ''}</button>` : ''}
     ${KB_COLS.map(([k, l]) => `<button type="button" data-pmst="${k}" aria-pressed="${st === k}">${l === 'К выполнению' ? 'Сделать' : l}<span class="kb-n">${cnt(k)}</span></button>`).join('')}</span>`;
   const nF = (ui.kbType ? 1 : 0) + (ui.kbDue ? 1 : 0);
-  const deptChips = `<div class="kb-depts pm-depts" role="group" aria-label="Отдел"><button type="button" class="kb-dbtn${!ui.kbDept ? ' on' : ''}" data-kbdept="" aria-pressed="${!ui.kbDept}"><span class="dept-tile kb-all" aria-hidden="true">${DEPT_SVG('<rect x="4" y="4" width="6" height="6" rx="1.5"/><rect x="14" y="4" width="6" height="6" rx="1.5"/><rect x="4" y="14" width="6" height="6" rx="1.5"/><rect x="14" y="14" width="6" height="6" rx="1.5"/>')}</span><b>Все отделы</b><small>${items.filter(i => i.st !== 'done').length} в работе</small></button>${depts.map(d => `<button type="button" class="kb-dbtn${ui.kbDept === norm(d) ? ' on' : ''}" data-kbdept="${esc(norm(d))}" aria-pressed="${ui.kbDept === norm(d)}" style="--kh:${kbHue(d)}">${deptIco(d)}<b>${esc(d)}</b><small>${items.filter(i => norm(i.s.name) === norm(d) && i.st !== 'done').length} в работе</small></button>`).join('')}
+  const deptChips = `<div class="kb-depts pm-depts" role="group" aria-label="Отдел"><button type="button" class="kb-dbtn${!ui.kbDept ? ' on' : ''}" data-kbdept="" aria-pressed="${!ui.kbDept}"><span class="dept-tile kb-all" aria-hidden="true">${DEPT_SVG('<rect x="4" y="4" width="6" height="6" rx="1.5"/><rect x="14" y="4" width="6" height="6" rx="1.5"/><rect x="4" y="14" width="6" height="6" rx="1.5"/><rect x="14" y="14" width="6" height="6" rx="1.5"/>')}</span><b>Все отделы</b><small>${items.filter(i => i.st !== 'done').length} в работе</small></button>${depts.map(d => `<button type="button" class="kb-dbtn${ui.kbDept === norm(d) ? ' on' : ''}" data-kbdept="${esc(norm(d))}" aria-pressed="${ui.kbDept === norm(d)}" style="--kh:${kbHue(d)}">${deptIco(d)}<b>${esc(d)}</b><small>${items.filter(i => norm(i.s.name) === norm(d) && i.st !== 'done').length} в работе</small>${dLookBtn(d)}</button>`).join('')}
     <button type="button" class="kb-mine${ui.kbMine ? ' on' : ''}" data-kbmine aria-pressed="${!!ui.kbMine}">${kbxI('me')}<b>Мои</b><span>${items.filter(i => i.st !== 'done' && kbIsMine(i)).length}</span></button>
     <button type="button" class="kb-fbtn${nF ? ' act' : ''}" data-pmfilter aria-label="Фильтры"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16l-6 7.5V19l-4 1.5v-8z"/></svg>${nF ? `<span>${nF}</span>` : ''}</button></div>`;
   // канбан: колонки листаются пальцем вбок, вкладки сверху — где вы сейчас
@@ -7492,15 +7498,8 @@ const rtNext = w => { const g = (w.goals || [])[0]; if (!g) return null; const n
 const rtChip = (w, fallback) => { const r = rtNext(w); if (!r) return fallback;
   return `<small class="rt-chip"><i class="rt-cb"><i style="width:${r.st}%"></i></i>${r.nx ? `до ${MG_GEN[r.nx[1]]} ${w12Fmt(r.left)}` : r.t[3]}</small>`; };
 // звание в шапке доски: направление этой доски недели (или текущее), эмблема, название, полоса и «до … ещё N»; клик — «Рейтинг»
-const pfRankHtml = p => { const w = w12OfBoard(p.id)?.w || w12(); const g = (w.goals || [])[0]; const r = rtNext(w); if (!r || !g) return '';
-  const now = mgNow(g);
-  const from = mgVal(g, r.t[0]), to = r.nx ? mgVal(g, r.nx[0]) : from;
-  return `<button type="button" class="pf-rank" data-view-go="rating" title="Открыть «Рейтинг»">
-    <img class="pr-em" src="/ranks/${r.t[1]}.png" alt="">
-    <span class="pr-main"><small>Звание · ${esc(w12Name(w))}</small><b>${r.t[3]}</b><em>${w12Fmt(now)} из ${w12Fmt(+g.target || 0)} ${esc(r.u)} · ${Math.max(0, mgPct(g, now))}% цели</em></span>
-    <span class="pr-track"><span class="pr-line"><i style="width:${r.st}%"></i></span><span class="pr-ends"><small>${r.t[3]} · ${w12Fmt(from)}</small><b>${r.st}%</b><small>${r.nx ? `${r.nx[3]} · ${w12Fmt(to)}` : 'максимум'}</small></span></span>
-    <span class="pr-next">${r.nx ? `<img src="/ranks/${r.nx[1]}.png" alt=""><span><small>Следующее</small><b>${r.nx[3]}</b><em>ещё ${w12Fmt(r.left)} ${esc(r.u)}</em></span>` : `<span><small>Высшее звание</small><b>${r.t[3]}</b></span>`}</span>
-  </button>`; };
+const pfRankHtml = p => { const w = w12OfBoard(p.id)?.w || w12(); const t = rtTier(w); if (!t) return '';
+  return `<button type="button" class="pf-rank" data-view-go="rating" title="Прогресс и очки — в «Рейтинге»"><img src="/ranks/${t[1]}.png" alt=""><span><small>Звание</small><b>${t[3]}</b></span></button>`; };
 const rtMini = w => { const t = rtTier(w); return t ? `<img class="rt-mini" src="/ranks/${t[1]}.png" alt="" title="Звание: ${t[3]}" draggable="false">` : ''; };
 function renderRating(){
   const dirs = w12Dirs().filter(w => w.start || (w.goals || []).length);
@@ -8055,7 +8054,34 @@ const DEPT_ICONS = [
   [/аналит|цифр|метрик/, '<path d="M4 20h16M7 16v-5M12 16V6M17 16v-8"/>'],
   [/сопровожд|поддержк|после оплат/, '<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/>'],
 ];
-const deptIco = name => { const n = norm(name || ''); const hit = DEPT_ICONS.find(([rx]) => rx.test(n)); return `<span class="dept-tile" style="--kh:${kbHue(name)}" aria-hidden="true">${DEPT_SVG(hit ? hit[1] : '<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>')}</span>`; };   // квадратная плитка с иконкой в цвете отдела
+// выбранные вручную цвет и иконка отдела: db.prefs.deptLook = { 'имя отдела (norm)': { h:оттенок 0–359, i:ключ иконки } }
+const DEPT_PICK = [
+  ['folder', 'Папка', '<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>'],
+  ['product', 'Продукт', DEPT_ICONS[15][1]], ['content', 'Видео', DEPT_ICONS[6][1]], ['fire', 'Прогрев', DEPT_ICONS[16][1]],
+  ['ads', 'Реклама', DEPT_ICONS[8][1]], ['sales', 'Продажи', DEPT_ICONS[12][1]], ['money', 'Финансы', DEPT_ICONS[3][1]],
+  ['team', 'Команда', DEPT_ICONS[7][1]], ['chart', 'Аналитика', DEPT_ICONS[17][1]], ['text', 'Тексты', DEPT_ICONS[10][1]],
+  ['tg', 'Telegram', DEPT_ICONS[11][1]], ['mic', 'Эфиры', DEPT_ICONS[13][1]], ['globe', 'Рынки', DEPT_ICONS[14][1]],
+  ['play', 'VSL', DEPT_ICONS[9][1]], ['heart', 'Поддержка', DEPT_ICONS[18][1]], ['book', 'Обучение', DEPT_ICONS[5][1]],
+  ['rocket', 'Запуск', '<path d="M5 15c-1.5 1.5-2 5-2 5s3.5-.5 5-2"/><path d="M9 15l-3-3c1.5-4 5-9 12-9 0 7-5 10.5-9 12z"/><circle cx="14.5" cy="9.5" r="1.5"/>'],
+  ['target', 'Цель', '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5"/>'],
+  ['star', 'Звезда', '<path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/>'],
+  ['bolt', 'Срочное', '<path d="M13 2 4 14h7l-1 8 9-12h-7z"/>'],
+  ['code', 'Разработка', '<path d="m8 8-4 4 4 4M16 8l4 4-4 4M14 5l-4 14"/>'],
+  ['pen', 'Дизайн', '<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/>'],
+  ['camera', 'Съёмка', '<path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.5" r="3.5"/>'],
+  ['chat', 'Общение', '<path d="M4 5h16v11H9l-5 4z"/>'],
+  ['mail', 'Рассылки', '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/>'],
+  ['phone', 'Звонки', '<path d="M5 3h4l2 5-2.5 1.5a11 11 0 0 0 6 6L16 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 5a2 2 0 0 1 2-2z"/>'],
+  ['calendar', 'План', '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>'],
+  ['gift', 'Бонусы', '<rect x="3" y="8" width="18" height="5" rx="1"/><path d="M5 13v8h14v-8M12 8v13M12 8S10.5 3 8 4.5 10 8 12 8zm0 0s1.5-5 4-3.5S14 8 12 8z"/>'],
+  ['music', 'Музыка', '<path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/>'],
+  ['home', 'Дом', DEPT_ICONS[2][1]], ['health', 'Здоровье', DEPT_ICONS[0][1]],
+];
+const DEPT_HUES = [0, 22, 38, 52, 95, 145, 172, 195, 215, 240, 265, 290, 320, 340];
+const DLOOK_ICO = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><circle cx="8" cy="10" r="1.3"/><circle cx="12" cy="7.5" r="1.3"/><circle cx="16" cy="10" r="1.3"/></svg>';
+const dLookBtn = (name, can = !GUEST) => can ? `<span class="it-dact"><i data-dlook="${esc(name)}" title="Цвет и иконка" role="button" aria-label="Цвет и иконка отдела «${esc(name)}»">${DLOOK_ICO}</i></span>` : '';
+const deptLook = name => { const m = typeof db !== 'undefined' && db?.prefs?.deptLook; return (m && m[norm(name || '')]) || null; };
+const deptIco = name => { const n = norm(name || ''); const lk = deptLook(name), own = lk?.i && DEPT_PICK.find(x => x[0] === lk.i); const hit = own ? [0, own[2]] : DEPT_ICONS.find(([rx]) => rx.test(n)); return `<span class="dept-tile" style="--kh:${kbHue(name)}" aria-hidden="true">${DEPT_SVG(hit ? hit[1] : '<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>')}</span>`; };   // квадратная плитка с иконкой в цвете отдела
 // отдел «Контент» живёт в своём разделе: на канбане и в «По отделам» его нет
 const isCtStage = (p, s) => s === contentStage(p) || /контент/i.test(s?.name || '');
 // прогресс задачи плитками: одна плитка — один пункт чек-листа (больше 24 — полосой)
@@ -8066,7 +8092,7 @@ const KB_TYPES = { oper:'Операционная', strat:'Стратегиче�
 const KB_TYPE_HINT = { oper:'Операционная — рутина, которую можно отдать ассистенту: создать, прогреть, выложить, опубликовать', strat:'Стратегическая — напрямую влияет на деньги: переговоры, созвоны, продажи, цены, продукт — то, что делаете лично вы' };
 const kbTT = x => x?.ttype === 'strat' ? 'strat' : 'oper';   // тип по умолчанию — операционная
 const kbStatus = (p, s, x) => subDone(p, s, x) ? 'done' : x.kst === 'doing' || (x.cycle && x.vst && vidCols()[0]?.id !== x.vst) ? 'doing' : 'todo';
-const kbHue = name => { let h = 0; for (const ch of norm(name)) h = (h * 31 + ch.charCodeAt(0)) % 360; return h; };
+const kbHue = name => { const lk = deptLook(name); if (lk && lk.h != null) return lk.h; let h = 0; for (const ch of norm(name)) h = (h * 31 + ch.charCodeAt(0)) % 360; return h; };
 function kbItems(boards, vids = true){
   return boards.flatMap(p => p.stages.filter(s => !isMaint(s)).flatMap(s => sortCards(p, s, boardSubs(p, s)).filter(x => vids || !x.cycle).map(x => ({ p, s, x, st:kbStatus(p, s, x) }))));   // рилсы из «Контента» тоже на канбане (в отделе «Контент»); в счёт 12 недель — без них
 }
@@ -8116,7 +8142,7 @@ function kanbanHtml(boards, all = false){
   const nF = (ui.kbType ? 1 : 0) + (ui.kbDue ? 1 : 0);
   // отделы — большими кнопками-плитками; тип задачи и сроки — за иконкой «Фильтры»
   const filters = `<div class="kb-filters">
-    <div class="kb-depts" role="group" aria-label="Отдел"><button type="button" class="kb-dbtn${!ui.kbDept ? ' on' : ''}" data-kbdept="" aria-pressed="${!ui.kbDept}"><span class="dept-tile kb-all" aria-hidden="true">${DEPT_SVG('<rect x="4" y="4" width="6" height="6" rx="1.5"/><rect x="14" y="4" width="6" height="6" rx="1.5"/><rect x="4" y="14" width="6" height="6" rx="1.5"/><rect x="14" y="14" width="6" height="6" rx="1.5"/>')}</span><b>Все отделы</b><small>${items.filter(i => i.st !== 'done').length} в работе</small></button>${depts.map(d => `<button type="button" class="kb-dbtn${ui.kbDept === norm(d) ? ' on' : ''}" data-kbdept="${esc(norm(d))}" aria-pressed="${ui.kbDept === norm(d)}" style="--kh:${kbHue(d)}">${deptIco(d)}<b>${esc(d)}</b><small>${cntDept(norm(d))} в работе</small></button>`).join('')}
+    <div class="kb-depts" role="group" aria-label="Отдел"><button type="button" class="kb-dbtn${!ui.kbDept ? ' on' : ''}" data-kbdept="" aria-pressed="${!ui.kbDept}"><span class="dept-tile kb-all" aria-hidden="true">${DEPT_SVG('<rect x="4" y="4" width="6" height="6" rx="1.5"/><rect x="14" y="4" width="6" height="6" rx="1.5"/><rect x="4" y="14" width="6" height="6" rx="1.5"/><rect x="14" y="14" width="6" height="6" rx="1.5"/>')}</span><b>Все отделы</b><small>${items.filter(i => i.st !== 'done').length} в работе</small></button>${depts.map(d => `<button type="button" class="kb-dbtn${ui.kbDept === norm(d) ? ' on' : ''}" data-kbdept="${esc(norm(d))}" aria-pressed="${ui.kbDept === norm(d)}" style="--kh:${kbHue(d)}">${deptIco(d)}<b>${esc(d)}</b><small>${cntDept(norm(d))} в работе</small>${dLookBtn(d)}</button>`).join('')}
       ${boards.length === 1 && canEditProject(boards[0]) && !GUEST ? `<button type="button" class="kb-dbtn kb-dnew" data-kbdeptadd="${boards[0].id}"><span class="dept-tile kb-all" aria-hidden="true">+</span><b>Отдел</b><small>добавить</small></button>` : ''}
       <button type="button" class="kb-mine${ui.kbMine ? ' on' : ''}" data-kbmine aria-pressed="${!!ui.kbMine}" title="Показать только задачи, где ответственный — вы">${kbxI('me')}<b>Мои задачи</b><span>${items.filter(i => i.st !== 'done' && kbIsMine(i)).length}</span></button>
       <button type="button" class="kb-fbtn${ui.kbFOpen ? ' on' : ''}${nF ? ' act' : ''}" data-kbfopen aria-expanded="${!!ui.kbFOpen}" title="Фильтры: тип задачи и сроки" aria-label="Фильтры"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16l-6 7.5V19l-4 1.5v-8z"/></svg>${nF ? `<span>${nF}</span>` : ''}</button></div>
@@ -8142,6 +8168,24 @@ function kanbanHtml(boards, all = false){
 document.addEventListener('click', e => { const a = e.target.closest?.('[data-kbdeptadd]'); if (!a) return; const p = projById(a.dataset.kbdeptadd); if (!p || !canEditProject(p)) return;
   askText('Новый отдел', '', v => { const nm = v.trim().slice(0, 40); if (!nm) return; let s = p.stages.find(y => !isMaint(y) && norm(y.name) === norm(nm));
     if (!s){ s = addStage(p); s.name = nm; } s.custom = true; addLog(p, `Добавлен отдел «${nm}»`); ui.kbDept = norm(nm); ui.kbAddDept = s.id; commit(); render(); toast(`Отдел «${nm}» добавлен`); }); });
+// окно «Цвет и иконка» отдела: оттенок и иконка сохраняются в db.prefs.deptLook и применяются везде, где показан отдел
+function openDeptLook(name){
+  const lk = deptLook(name) || {}; const h = kbHue(name); const cur = lk.i || '';
+  layer.innerHTML = `<div class="backdrop" data-close></div><div class="modal dl-m" role="dialog" aria-modal="true" aria-labelledby="dlT" data-dlname="${esc(name)}">
+    <div class="mg-allh"><div><h2 id="dlT">${deptIco(name)} ${esc(name)}</h2><p class="lead">Цвет и иконка отдела</p></div><button class="icon-btn" data-close aria-label="Закрыть">×</button></div>
+    <b class="dl-h">Цвет</b><div class="dl-hues">${DEPT_HUES.map(x => `<button type="button" class="dl-hue${x === h ? ' on' : ''}" data-dlhue="${x}" style="--kh:${x}" aria-label="Оттенок ${x}" aria-pressed="${x === h}"></button>`).join('')}</div>
+    <b class="dl-h">Иконка</b><div class="dl-icons">${DEPT_PICK.map(([k, l, pth]) => `<button type="button" class="dl-ic${k === cur ? ' on' : ''}" data-dlic="${k}" title="${l}" aria-label="${l}" aria-pressed="${k === cur}" style="--kh:${h}"><span class="dept-tile">${DEPT_SVG(pth)}</span><small>${l}</small></button>`).join('')}</div>
+    <div class="dl-act">${lk.h != null || lk.i ? '<button type="button" class="ghost" data-dlreset>Как было</button>' : '<span></span>'}<button type="button" class="primary" data-close>Готово</button></div></div>`;
+}
+function setDeptLook(name, patch){ db.prefs = db.prefs || {}; const m = { ...(db.prefs.deptLook || {}) }; const k = norm(name);
+  const v = patch ? { ...(m[k] || {}), ...patch } : null; if (v) m[k] = v; else delete m[k]; db.prefs.deptLook = m; commit(); render(); openDeptLook(name); }
+document.addEventListener('click', e => {
+  const b = e.target.closest?.('[data-dlook]'); if (b){ e.preventDefault(); e.stopPropagation(); openDeptLook(b.dataset.dlook); return; }
+  const m = e.target.closest?.('.dl-m'); if (!m) return; const name = m.dataset.dlname;
+  const hu = e.target.closest('[data-dlhue]'); if (hu){ setDeptLook(name, { h:+hu.dataset.dlhue }); return; }
+  const ic = e.target.closest('[data-dlic]'); if (ic){ setDeptLook(name, { i:ic.dataset.dlic }); return; }
+  if (e.target.closest('[data-dlreset]')) setDeptLook(name, null);
+}, true);
 function kbMove(key, st){
   const [pid, sid, xid] = key.split('|'); const p = projById(pid); const s = p?.stages.find(y => y.id === sid); const x = s?.subs?.find(y => y.id === xid);
   if (!x || !canMoveKb(p)) return; const was = kbStatus(p, s, x); if (was === st) return;
@@ -11497,7 +11541,7 @@ function internalBoardHtml(p){
     ${inApproveBar(inbox, 'itin')}<div class="pf-cards">${inbox.map(inCard).join('') || '<p class="hint kb-empty">Всё разобрано</p>'}</div></section>` : '';
   const nOpen = id => base.filter(t => t.status !== 'done' && (id === '-' ? !t.dept || !deps.some(d => d.id === t.dept) : t.dept === id)).length;
   const deptBtns = `<div class="kb-depts"><button type="button" class="kb-dbtn${!ui.itDept ? ' on' : ''}" data-itdeptf=""><span class="dept-tile kb-all" aria-hidden="true">${DEPT_SVG('<rect x="4" y="4" width="6" height="6" rx="1.5"/><rect x="14" y="4" width="6" height="6" rx="1.5"/><rect x="4" y="14" width="6" height="6" rx="1.5"/><rect x="14" y="14" width="6" height="6" rx="1.5"/>')}</span><b>Все отделы</b><small>${base.filter(t => t.status !== 'done').length} в работе</small></button>
-    ${deps.map(d => `<button type="button" class="kb-dbtn${ui.itDept === d.id ? ' on' : ''}" data-itdeptf="${d.id}" style="--kh:${kbHue(d.name)}">${deptIco(d.name)}<b>${esc(d.name)}</b><small>${nOpen(d.id)} в работе</small>${can ? `<span class="it-dact"><i data-itdeptren="${d.id}" title="Переименовать">${PEN_ICO}</i><i data-itdeptdel="${d.id}" title="Удалить отдел">${ICON_X}</i></span>` : ''}</button>`).join('')}
+    ${deps.map(d => `<button type="button" class="kb-dbtn${ui.itDept === d.id ? ' on' : ''}" data-itdeptf="${d.id}" style="--kh:${kbHue(d.name)}">${deptIco(d.name)}<b>${esc(d.name)}</b><small>${nOpen(d.id)} в работе</small>${can ? `<span class="it-dact"><i data-dlook="${esc(d.name)}" title="Цвет и иконка">${DLOOK_ICO}</i><i data-itdeptren="${d.id}" title="Переименовать">${PEN_ICO}</i><i data-itdeptdel="${d.id}" title="Удалить отдел">${ICON_X}</i></span>` : ''}</button>`).join('')}
     ${can ? '<button type="button" class="kb-dbtn kb-dnew" data-itdeptadd><span class="dept-tile kb-all" aria-hidden="true">+</span><b>Отдел</b><small>добавить</small></button>' : ''}</div>`;
   const curD = deps.find(d => d.id === ui.itDept);
   return `<div class="it-wrap" data-itproj="${p.id}"><div class="it-top">
@@ -12581,9 +12625,9 @@ function renderProjectFocus(mine = false){
             <small>${mine ? `${esc(p.client)}, ваша роль: ${ROLE_RU[role].toLowerCase()}, владелец: <span class="owner-name">…</span>` : `${p.client ? `${esc(p.client)}, ` : ''}${PRO ? '' : `PM ${esc(short(p.pm_id))}`}${execTxt(p)}${isInfoBoardP(p) ? '' : `, финиш ${fmt(plannedEnd(p))}`}`}</small>
           </div>
           
+          ${PRO && !mine && isInfoBoardP(p) ? pfRankHtml(p) : ''}
           ${!mine ? `<button class="icon-btn pf-shareic${shareCount(p) ? ' on' : ''}" data-share="${p.id}" title="Поделиться проектом${shareCount(p) ? ` · доступ у ${shareCount(p)}` : ''}" aria-label="Поделиться проектом">${SHARE_ICON}${shareCount(p) ? `<span>${shareCount(p)}</span>` : ''}</button>` : ''}
         </div>
-        ${PRO && !mine && isInfoBoardP(p) ? pfRankHtml(p) : ''}
         ${!mine && !isInfoBoardP(p) ? `<div class="pf-sort">${canEdit && !GUEST ? `<button type="button" class="ghost pf-editbtn${ui.pfEdit ? ' on' : ''}" data-pfedit aria-pressed="${!!ui.pfEdit}">${ui.pfEdit ? 'Готово' : `${ICON_EDIT}${isInfoBoardP(p) ? 'Отделы' : 'Редактировать доску'}`}</button>` : ''}<label class="hint" for="pfSort">Карточки:</label><select id="pfSort" aria-label="Порядок карточек в столбиках">${Object.entries(CARD_SORT).map(([k, l]) => `<option value="${k}" ${cardSortMode() === k ? 'selected' : ''}>${l}</option>`).join('')}</select></div>` : ''}
         <div class="pf-board">${cols || (isInfoBoardP(p) && !ui.pfEdit ? '<p class="hint pf-noall">Задач пока нет — добавьте их в «Канбане».</p>' : '')}${canEdit && !mine && !GUEST && ui.pfEdit ? '<button type="button" class="col-add pf-coladd" data-pfscol><span aria-hidden="true">+</span>Столбик</button>' : ''}</div>
       </div>
