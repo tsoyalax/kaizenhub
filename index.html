@@ -3592,6 +3592,11 @@ body.pro .in-fab i{background:#F2F2F4;color:#0E0E10}
 body.pro .modal,body.pro .pop{background:#151517!important;border:1px solid var(--line)!important;border-radius:18px!important}
 /* «Регулярные» в «Мои задачи» */
 .td-rep{margin-top:18px}.td-rep .pf-col{max-width:520px}
+
+.pf-wgoal{display:flex;align-items:center;gap:12px;margin-top:8px;padding:0;border:0;background:none;color:var(--ink);font:inherit;font-size:15px;font-weight:500;text-align:left;cursor:pointer;max-width:720px}
+.pf-wgoal small{display:block;font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--pv-lab,var(--muted));margin-bottom:2px}
+.pf-wgoal>i{flex:none;width:38px;height:38px;border-radius:11px;display:grid;place-items:center;background:linear-gradient(160deg,var(--pv-hi1,#1A2134),var(--pv-hi2,#12151F));border:1px solid var(--pv-hib,var(--line));color:var(--pv-lab,var(--ink))}.pf-wgoal>i svg{width:20px;height:20px}
+.pf-wgoal:hover{text-decoration:underline;text-decoration-color:var(--line-strong);text-underline-offset:4px}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="/config.js"></script>
@@ -7620,7 +7625,7 @@ const pfRankHtml = p => { const w = w12OfBoard(p.id)?.w || w12(); const t = rtTi
   return `<button type="button" class="pf-rank" data-view-go="rating" title="Прогресс и очки — в «Рейтинге»"><img src="/ranks/${t[1]}.png" alt=""><span><small>Звание</small><b>${t[3]}</b></span></button>`; };
 // цель недели — коротко справа в шапке доски (Pro); клик — «Дорожная карта»
 const pfGoalHtml = p => { const hit = w12OfBoard(p.id); if (!hit) return ''; const g = hit.w.weeks[hit.n - 1]?.goal || '';
-  return `<button type="button" class="pf-goal" data-view-go="w12" title="${g ? esc(g) : 'Цель недели не задана'} — открыть «Дорожную карту»"><small>Цель · неделя ${hit.n}</small><b>${g ? esc(g) : '<span class="hint">не задана</span>'}</b></button>`; };
+  return `<button type="button" class="pf-wgoal" data-view-go="w12" title="Открыть «Дорожную карту»"><i aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.4" fill="currentColor"/></svg></i><span><small>Цель недели</small>${g ? esc(g) : '<span class="hint">не задана — впишите в «Дорожной карте»</span>'}</span></button>`; };
 const rtMini = w => { const t = rtTier(w); return t ? `<img class="rt-mini" src="/ranks/${t[1]}.png" alt="" title="Звание: ${t[3]}" draggable="false">` : ''; };
 function renderRating(){
   const dirs = w12Dirs().filter(w => w.start || (w.goals || []).length);
@@ -12783,10 +12788,10 @@ function renderProjectFocus(mine = false){
       <div class="pf-main">
         <div class="pf-head">
           <div><h2>${mine ? esc(p.name) : `<button class="link-plain" data-open="${p.id}">${esc(p.name)}</button>`}</h2>
-            <small>${mine ? `${esc(p.client)}, ваша роль: ${ROLE_RU[role].toLowerCase()}, владелец: <span class="owner-name">…</span>` : `${p.client ? `${esc(p.client)}, ` : ''}${PRO ? '' : `PM ${esc(short(p.pm_id))}`}${execTxt(p)}${isInfoBoardP(p) ? '' : `, финиш ${fmt(plannedEnd(p))}`}`}</small>
+            <small>${mine ? `${esc(p.client)}, ваша роль: ${ROLE_RU[role].toLowerCase()}, владелец: <span class="owner-name">…</span>` : `${p.client ? `${esc(p.client)}, ` : ''}${PRO ? '' : `PM ${esc(short(p.pm_id))}`}${execTxt(p)}${isInfoBoardP(p) ? '' : `, финиш ${fmt(plannedEnd(p))}`}`}</small>${PRO && !mine && isInfoBoardP(p) ? pfGoalHtml(p) : ''}
           </div>
           
-          ${PRO && !mine && isInfoBoardP(p) ? `<span class="pf-hr">${pfGoalHtml(p)}${pfRankHtml(p)}${kbViewIcons(ui.infoMode === 'timeline' || ui.infoMode === 'together' ? 'timeline' : 'board')}</span>` : ''}
+          ${PRO && !mine && isInfoBoardP(p) ? `<span class="pf-hr">${kbViewIcons(ui.infoMode === 'timeline' || ui.infoMode === 'together' ? 'timeline' : 'board')}</span>` : ''}
           ${!mine ? `<button class="icon-btn pf-shareic${shareCount(p) ? ' on' : ''}" data-share="${p.id}" title="Поделиться проектом${shareCount(p) ? ` · доступ у ${shareCount(p)}` : ''}" aria-label="Поделиться проектом">${SHARE_ICON}${shareCount(p) ? `<span>${shareCount(p)}</span>` : ''}</button>` : ''}
         </div>
         ${!mine && !isInfoBoardP(p) ? `<div class="pf-sort">${canEdit && !GUEST ? `<button type="button" class="ghost pf-editbtn${ui.pfEdit ? ' on' : ''}" data-pfedit aria-pressed="${!!ui.pfEdit}">${ui.pfEdit ? 'Готово' : `${ICON_EDIT}${isInfoBoardP(p) ? 'Отделы' : 'Редактировать доску'}`}</button>` : ''}<label class="hint" for="pfSort">Карточки:</label><select id="pfSort" aria-label="Порядок карточек в столбиках">${Object.entries(CARD_SORT).map(([k, l]) => `<option value="${k}" ${cardSortMode() === k ? 'selected' : ''}>${l}</option>`).join('')}</select></div>` : ''}
