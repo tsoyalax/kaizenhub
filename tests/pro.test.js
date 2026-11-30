@@ -45,7 +45,7 @@ function openApp(backend, userId, url = 'https://kz.test/', extra, keepStorage) 
   const reloads = [];
   const o2 = openApp(be, A, 'https://kz.test/pro', {}, store); o2.w.kzReloadHook = () => reloads.push(1); await wait(5000);
   const w2 = o2.w, E2 = x => w2.eval(x);
-  assert.ok(E2('PRO') && /KaizenHub Pro/.test(w2.document.title)); ok('/pro узнаёт себя, вкладка — «KaizenHub Pro»');
+  assert.ok(E2('PRO') && /Launch PRO/.test(w2.document.title)); ok('/pro узнаёт себя, вкладка — «Launch PRO»');
   assert.ok(!w2.document.getElementById('spPick')); ok('без экрана «Где работаем?»');
   const info = E2(`spaces.list.filter(x => x.kind === 'info').map(x => x.id)`);
   assert.equal(info.length, 1); assert.equal(E2(`localStorage.getItem('kz-space-pro')`), info[0]); assert.ok(reloads.length >= 1); ok('нет инфо-пространства — создаётся «Инфобизнес» и сразу открывается');
