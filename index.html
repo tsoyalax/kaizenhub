@@ -3675,6 +3675,8 @@ body.pro-top .ip-row .ip-chip.on{background:#232328!important;color:#F1F1F3!impo
 body.pro-top .ip-row .ip-chip.on .ip-wk{color:#A3A3AC!important}
 body.pro-top .ip-row .ip-add{display:grid!important;place-items:center;flex:none;width:38px!important;height:38px!important;border-radius:12px!important;border:1px dashed #3A3A42!important;background:transparent!important;color:#D6D6DB!important;font-size:18px;margin-left:4px}
 body.pro-top .ip-row .ip-add:hover{border-style:solid!important;background:#1C1C20!important}
+
+.td-day{margin-left:4px}.td-nodue{margin-top:14px}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="/config.js"></script>
@@ -8400,9 +8402,11 @@ function kbCardHtml({ p, s, x, st }, all, o = {}){
     ${pr && pr.total && !done ? `<span class="kbx-bar"><i style="width:${pr.pct}%"></i></span>` : ''}
     <span class="kbx-foot">${whoChipP(p, x.cycle ? contentWho(p, s, x, t) : whoId(p, s, t))}${done ? `<span class="kbx-ok">${kbxI('done')}Готово</span>` : mv ? `<span class="kb-next kbx-next" role="button" tabindex="0" data-kbnext="${key}|${st === 'todo' ? 'doing' : 'done'}" title="${st === 'todo' ? 'Взять в работу' : 'Отметить готовой'}">${st === 'todo' ? 'В работу →' : 'Готово ✓'}</span>` : ''}</span></button>`;
 }
+document.addEventListener('click', e => { const d = e.target.closest?.('[data-tdday]'); if (!d) return; ui.tdDay = d.dataset.tdday; try { localStorage.setItem('kz-td-day', ui.tdDay); } catch(x) {} render(); });
 document.addEventListener('click', e => { const b = e.target.closest?.('[data-kbmine]'); if (!b) return; e.preventDefault(); e.stopPropagation(); ui.kbMine = !ui.kbMine; try { localStorage.setItem('kz-kb-mine', ui.kbMine ? '1' : ''); } catch(x) {} render(); }, true);
 try { if (localStorage.getItem('kz-kb-mine') === '1') ui.kbMine = true; } catch(x) {}
 try { ui.kbWho = localStorage.getItem('kz-kb-who') || ''; } catch(x) {}
+try { ui.tdDay = localStorage.getItem('kz-td-day') || 'today'; } catch(x) {}
 function kanbanHtml(boards, all = false){
   const t0 = today(); const items = kbItems(boards);
   const depts = [...new Map([...items.map(i => [norm(i.s.name), i.s.name]), ...boards.flatMap(p => p.stages.filter(s => s.custom && !isMaint(s)).map(s => [norm(s.name), s.name]))]).values()];
@@ -11535,7 +11539,7 @@ function dayProjectItems(who){
       else if (who && w !== who) return;
       const pr = t ? taskProgress(t) : null;
       const done = t ? (pr.total ? pr.done : !!x?.done) : !!x?.done;
-      out.push({ kind:'p', id:t ? t.id : `${p.id}|${c.id}|${x.id}`, p, s:c, x, t, who:w, done, own:(t?.due_date || x?.due_date || ''), due:(t?.due_date || x?.due_date || c.due_date), title:t ? t.title : x.name });
+      out.push({ kind:'p', id:t ? t.id : `${p.id}|${c.id}|${x.id}`, p, s:c, x, t, who:w, done, own:(t?.due_date || x?.due_date || ''), due:(t?.due_date || x?.due_date || (isInfoBoardP(p) ? '' : c.due_date)), title:t ? t.title : x.name });   // у досок инфобизнеса — только свой срок задачи (срок отдела расчётный)
     });
     });
   });
@@ -11599,7 +11603,12 @@ function renderTodo(who){
   const showDone = !!ui.dayDone; const t0 = today();
   const proj = dayProjectItems(who); const maintN = proj.filter(i => i.r).length;
   const mtab = maintN && ui.todoTab === 'm';
-  const all = mtab ? proj.filter(i => i.r) : [...proj.filter(i => !i.r), ...dayInternalItems(who)];
+  let all = mtab ? proj.filter(i => i.r) : [...proj.filter(i => !i.r), ...dayInternalItems(who)];
+  // Launch PRO: в «Мои задачи» — только задачи со сроком (своим, не расчётным); вкладки «Сегодня» / «Все со сроком»
+  const tStart = i => i.t?.start_date || i.it?.start_date || i.x?.start || '';
+  const isToday = i => !i.done && ((i.due && i.due <= t0) || (tStart(i) && tStart(i) <= t0));
+  let noDue = 0;
+  if (PRO && !mtab){ noDue = all.filter(i => !i.done && !i.due && !tStart(i)).length; all = all.filter(i => i.due || tStart(i)); if (ui.tdDay !== 'all') all = all.filter(i => isToday(i) || (i.done && (i.due === t0))); }
   const doneN = all.filter(i => i.done).length;
   const list = (showDone ? all : all.filter(i => !i.done)).sort(byDue);
   const overN = list.filter(i => !i.done && i.due && i.due < t0).length;
@@ -11615,13 +11624,16 @@ function renderTodo(who){
       <button class="td-main" data-tdopen="${key}"><b>${esc(i.title)}${i.t ? msgIcon(i.p, i.t) : ''}</b><small>${sub}</small></button>
       ${i.due ? dueTxt(i.due) : '<span class="dt-due td-nodue">без срока</span>'}</li>`;
   };
+  const dayN = PRO ? [...proj.filter(i => !i.r), ...dayInternalItems(who)].filter(isToday).length : 0;
   app.innerHTML = `<div class="fn-head-row"><h2 class="td-title">Мои задачи</h2>
+      ${PRO && !mtab ? `<div class="seg-toggle td-day" role="group" aria-label="Какие задачи"><button data-tdday="today" aria-pressed="${ui.tdDay !== 'all'}">Сегодня${dayN ? ` <span class="seg-n">${dayN}</span>` : ''}</button><button data-tdday="all" aria-pressed="${ui.tdDay === 'all'}">Все со сроком</button></div>` : ''}
       ${maintN ? `<div class="seg-toggle" role="group" aria-label="Задачи или ведение"><button data-todotab="t" aria-pressed="${!mtab}">Задачи</button><button data-todotab="m" aria-pressed="${!!mtab}">Ведение <span class="seg-n">${maintN}</span></button></div>` : ''}
       ${GUEST ? '' : `<select id="dayAs" aria-label="Смотреть как"><option value="">Смотреть как: я</option>${db.users.filter(u => u.id !== ME).map(u => `<option value="${u.id}" ${u.id === ui.dayAs ? 'selected' : ''}>Как видит: ${esc(u.name || 'Без имени')}</option>`).join('')}</select>`}
       <label class="inl hint"><input type="checkbox" id="dayDone" ${showDone ? 'checked' : ''}> Выполненные${doneN ? ` (${doneN})` : ''}</label></div>
     ${asU ? `<div class="as-note">Так видит свои задачи <b>${esc(asU.name || 'сотрудник')}</b>${asU.account_id ? '' : ' (ещё не вошёл в приложение)'}. <button class="link" data-dayas="">Вернуться к моим</button></div>` : ''}
     <p class="fn-sum">${mtab ? 'Регулярные задачи проектов на ведении. Отметьте галочкой — задача уйдёт на следующий цикл.' : list.filter(i => !i.done).length ? `Задач: ${list.filter(i => !i.done).length}${overN ? `, просрочено: ${overN}` : ''}. Отметьте галочкой, когда сделано.` : 'Все задачи выполнены.'}</p>
     ${mtab ? (list.length ? `<ul class="td-list">${list.map(row).join('')}</ul>` : '<div class="empty">Задач нет.</div>') : tdSplitHtml(list, row)}
+    ${PRO && !mtab && noDue ? `<p class="hint td-nodue">Ещё ${noDue} ${plural(noDue, 'задача', 'задачи', 'задач')} без срока — их видно на «Главной». Поставьте срок, чтобы задача попала сюда.</p>` : ''}
     ${PRO && isInfo() && !GUEST && infoBoard() && !mtab ? `<div class="td-rep">${repColHtml(infoBoard())}</div>` : ''}`;
 }
 // «Мои задачи» двумя блоками — «Операционные» и «Стратегические»; в каждом поле «Новая задача» (своя внутренняя задача с этим типом)

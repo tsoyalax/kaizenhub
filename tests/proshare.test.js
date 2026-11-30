@@ -27,11 +27,11 @@ const dump = w => { const o = {}; for (let i = 0; i < w.localStorage.length; i++
   assert.ok(G(`!!app.querySelector('.kb-board .kb-card [data-kbnext]')`)); ok('видит канбан и может двигать карточки');
   assert.deepEqual(g.errors.filter(e => !/Not implemented/.test(e)), []);
   await wait(2500);
-  E(`{ const p = infoBoard(); const s = p.stages[0]; const u = db.users.find(u => u.account_id === '${B}') || db.users.find(u=>u.name==='Аня Исполнитель'); u.account_id = '${B}'; const t = makeTask({ project_id:p.id, stage_id:s.id, substage_id:'x1', title:'Задача Ани', assignee_id:u.id }); db.tasks.push(t); commit(); }`); await wait(3500);
+  E(`{ const p = infoBoard(); const s = p.stages[0]; const u = db.users.find(u => u.account_id === '${B}') || db.users.find(u=>u.name==='Аня Исполнитель'); u.account_id = '${B}'; const t = makeTask({ project_id:p.id, stage_id:s.id, substage_id:'x1', title:'Задача Ани', assignee_id:u.id }); t.due_date = addDays(today(), 3); db.tasks.push(t); commit(); }`); await wait(3500);
   const keepG = dump(g.w); g.w.close();
   const g2 = openApp(be, B, 'https://kz.test/pro', { name:'Аня Исполнитель' }, keepG); await wait(6000); const H = x => g2.w.eval(x);
 
-  H(`ui.view='mytasks'; render()`); await wait(300);
+  H(`ui.view='mytasks'; ui.tdDay='all'; render()`); await wait(300);
   assert.ok(/Задача Ани/.test(H('app.textContent')) && !/Чужая задача/.test(H('app.textContent'))); ok('«Мои задачи»: только назначенные ему');
   H(`ui.view='mine'; render()`); await wait(300);
   { const w = H(`[...app.querySelectorAll('.kb-card')].map(c=>c.querySelector('.kbx-t').textContent+'|'+(c.querySelector('.who-chip')?.textContent||'')).join(';')`); assert.ok(/Задача Ани\|АИВы/.test(w)); } ok('на общей доске видно ответственного: своя задача — «Вы»');
