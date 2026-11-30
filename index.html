@@ -3754,6 +3754,10 @@ body.pro .kb-card.kbx.st-done .kbx-foot{border-top-color:color-mix(in srgb,#2BD5
 .bs-dr{display:flex;align-items:center;gap:12px;padding:8px 10px;border-radius:12px;border:1px solid var(--line);background:var(--surface-2)}
 .bs-dr input{flex:1;min-width:0;height:38px;padding:0 12px;border-radius:9px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font:inherit;font-size:14px}
 .bs-dr small{color:var(--muted);font-size:12.5px;white-space:nowrap}.bs-dr .danger{color:var(--r)}
+
+/* Telegram Mini App: окно Telegram уже со своей шапкой — без лишних отступов сверху, свайп вниз не закрывает доску при прокрутке */
+html.tg-app,html.tg-app body{overscroll-behavior:none}
+html.tg-app body.pro-m{padding-top:0!important}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="/config.js"></script>
@@ -3847,6 +3851,13 @@ body.pro .kb-card.kbx.st-done .kbx-foot{border-top-color:color-mix(in srgb,#2BD5
 // KaizenHub Pro (/pro): та же база и аккаунт, но видно только пространства инфобизнеса; новичку сразу создаётся своё.
 // Открытое пространство помнится отдельно от основного сайта.
 const PRO = (() => { try { return /^\/pro\/?$/.test(location.pathname) || new URLSearchParams(location.search).has('pro'); } catch(e) { return false; } })();
+// Telegram Mini App (бот Kaizen AI → кнопка «Доска»): открыто внутри Telegram. Команды окну Telegram — без их библиотеки:
+// postEvent у мобильных приложений, postMessage у Telegram Web / Desktop
+const TG_APP = (() => { try { return !!(window.kzTgInit && window.kzTgInit()) || new URLSearchParams(location.search).has('tg'); } catch(e) { return false; } })();
+function tgPost(ev, data){ try { const d = data ? JSON.stringify(data) : '';
+  if (window.TelegramWebviewProxy?.postEvent) window.TelegramWebviewProxy.postEvent(ev, d);
+  else if (window.parent && window.parent !== window) window.parent.postMessage(JSON.stringify({ eventType:ev, eventData:data || '' }), '*'); } catch(e) {} }
+if (TG_APP){ document.documentElement.classList.add('tg-app'); tgPost('web_app_ready'); tgPost('web_app_expand'); tgPost('web_app_set_header_color', { color:'#0B0B0D' }); tgPost('web_app_set_background_color', { color:'#0B0B0D' }); }
 const SPACE_KEY = PRO ? 'kz-space-pro' : 'kz-space';
 // Руководитель в чужой команде работает в основном пространстве владельца (data/users/<владелец>).
 // Какое открыто — помнит браузер (kz-org); «свои проекты» выбраны явно — kz-org-own.

@@ -187,6 +187,30 @@
     });
   }
 
+  // Telegram Mini App: Telegram кладёт подписанные данные в адрес (#tgWebAppData=…). Запоминаем их на вкладку
+  // (после перезагрузки адрес уже без них) и убираем из адреса. Вход — через /api/tgapp (проверка подписи на сервере).
+  function tgInitData() {
+    var d = '';
+    try { d = (window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.initData) || ''; } catch (e) { /* нет */ }
+    if (!d) { try { var h = new URLSearchParams(String(location.hash || '').replace(/^#/, '')); d = h.get('tgWebAppData') || ''; } catch (e) { /* нет */ } }
+    try {
+      if (d) { sessionStorage.setItem('kz-tg-init', d); if (/tgWebAppData=/.test(location.hash)) history.replaceState(null, '', location.pathname + location.search); }
+      else d = sessionStorage.getItem('kz-tg-init') || '';
+    } catch (e) { /* без хранилища — только из адреса */ }
+    return d;
+  }
+  async function tgAutoLogin() {
+    var d = tgInitData(); if (!d) return { session: null };
+    try {
+      var r = await fetch('/api/tgapp', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ initData: d }) });
+      var b = null; try { b = await r.json(); } catch (e) { /* пусто */ }
+      if (!r.ok || !b || !b.token_hash) return { session: null, note: (b && b.error && b.error.message) || 'Не получилось войти через Telegram — войдите почтой и паролем' };
+      var v = await sb.auth.verifyOtp({ token_hash: b.token_hash, type: 'magiclink' });
+      if (v.error || !v.data || !v.data.session) return { session: null, note: 'Не получилось войти через Telegram — войдите почтой и паролем' };
+      return { session: v.data.session };
+    } catch (e) { return { session: null, note: 'Нет связи с сервером — проверьте интернет' }; }
+  }
+  window.kzTgInit = tgInitData;
   function ensureSession() {
     if (readyP) return readyP;
     readyP = (async function () {
@@ -197,6 +221,7 @@
         session = s;
         if (ev === 'SIGNED_OUT' && !gating) location.href = location.pathname;
       });
+      if (!session) { var tga = await tgAutoLogin(); if (tga.session) session = tga.session; else if (tga.note) note = tga.note; }
       for (;;) {
         if (!session) session = await loginScreen(note, gateWho ? { who: gateWho } : null);
         // вкладка «Руководитель» открывается только аккаунтам с доступом руководителя

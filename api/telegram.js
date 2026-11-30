@@ -349,7 +349,9 @@ module.exports = async (req, res) => {
         const host = req.headers['x-forwarded-host'] || req.headers.host;
         await tg('setMyDescription', { description: 'Kaizen AI — голосовой помощник KaizenHub. Наговорите или напишите задачи: бот разберёт их, определит ответственных, сроки и тип задачи и после вашего подтверждения отправит на нужную доску в KaizenHub.' });
         await tg('setMyShortDescription', { short_description: 'Голосовой помощник KaizenHub: задачи голосом прямо на доску.' });
-        await tg('setMyCommands', { commands: [{ command: 'start', description: 'Как пользоваться' }, { command: 'planfact', description: 'План-факт роликов' }, { command: 'list', description: 'Показать текущий список задач' }, { command: 'cancel', description: 'Отменить текущий список' }, { command: 'help', description: 'Что умеет бот' }] });
+        await tg('setMyCommands', { commands: [{ command: 'start', description: 'Как пользоваться' }, { command: 'board', description: 'Открыть доску' }, { command: 'planfact', description: 'План-факт роликов' }, { command: 'list', description: 'Показать текущий список задач' }, { command: 'cancel', description: 'Отменить текущий список' }, { command: 'help', description: 'Что умеет бот' }] });
+        // Mini App: кнопка «Доска» у поля ввода во всех чатах с ботом — открывает Launch PRO внутри Telegram (автовход — /api/tgapp)
+        await tg('setChatMenuButton', { menu_button: { type: 'web_app', text: 'Открыть', web_app: { url: `https://${host}/pro?tg=1` } } });
         const r = await tg('setWebhook', { url: `https://${host}/api/telegram`, secret_token: whSecret(), allowed_updates: ['channel_post', 'message', 'callback_query'] });
         return res.status(200).json({ ok: !!r.ok, description: r.description || '' });
       }
@@ -378,6 +380,13 @@ module.exports = async (req, res) => {
       const host = req.headers['x-forwarded-host'] || req.headers.host || 'kaizenhub-nu.vercel.app';
       await tg('sendPhoto', { chat_id: chat, photo: `https://${host}/icons/voice-welcome.jpg`, caption: 'Kaizen AI — голосовой помощник KaizenHub' });
       await say(chat, (linked ? 'Этот чат подключён к KaizenHub.\n\n' : '') + START_TEXT + (linked ? '' : START_CONNECT), m.chat.type === 'private' ? { reply_markup: MAIN_KB } : undefined);
+      if (m.chat.type === 'private') await say(chat, 'Доска Launch PRO — прямо в Telegram:', { reply_markup: { inline_keyboard: [[{ text: '📱 Открыть мини-апп', web_app: { url: `https://${host}/pro?tg=1` } }]] } });
+      return res.status(200).json({ ok: true });
+    }
+    // /board — кнопка, открывающая доску Launch PRO прямо в Telegram (Mini App; в канале — обычная ссылка)
+    if (/^\/board\b|^(📋\s*)?доска$/i.test(text)) {
+      const host = req.headers['x-forwarded-host'] || req.headers.host || 'kaizenhub-nu.vercel.app'; const url = `https://${host}/pro?tg=1`;
+      await say(chat, 'Ваша доска Launch PRO:', m.chat.type === 'private' ? { reply_markup: { inline_keyboard: [[{ text: '📱 Открыть мини-апп', web_app: { url } }]] } } : { reply_markup: { inline_keyboard: [[{ text: '📋 Открыть доску', url }]] } });
       return res.status(200).json({ ok: true });
     }
     if (BTN_LIST.test(text)) { await showList(chat); return res.status(200).json({ ok: true }); }

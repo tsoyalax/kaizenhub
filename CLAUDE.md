@@ -31,7 +31,7 @@
   выполнить `supabase migration repair --status applied 20261020000000`, иначе `db push` попытается создать таблицы заново и упадёт.
 
 ## Переменные окружения Vercel
-`ANTHROPIC_API_KEY`, `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY` (необязательно: `ANTHROPIC_MODEL`, `ANTHROPIC_MODEL_FAST`).
+`ANTHROPIC_API_KEY`, `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY` (необязательно: `ANTHROPIC_MODEL`, `ANTHROPIC_MODEL_FAST`; для автовхода Telegram Mini App — `SUPABASE_SERVICE_ROLE_KEY`).
 
 ## Известные особенности
 - Вход: Google (кнопка на экране входа) или почта и пароль. Новичок, пришедший через Google по ссылке-приглашению,
@@ -442,3 +442,8 @@
 - «Дорожная карта»: ссылки «Переименовать «…»» нет (название направления — в настройках), плитка «Прогресс цикла» называется «Общий прогресс».
 - «Дорожная карта» в Launch PRO (компьютер): строки направлений `w12DirBar` нет — направление берётся из плашки внизу (`renderW12` ставит `ui.w12d` по `w12OfBoard(ui.prodProject)`); так же «Рейтинг» и «Контент» показывают выбранное направление/доску.
 - «Настройки → Доски и отделы»: блок «Направления 12 недель» (`.bs-dirs`): у каждого — обложка (по текущей доске недели), название (`[data-w12dname]`), неделя, «Удалить» (`[data-rtdir][data-w12dirdel]`, основное не удаляется). Так удаление направления доступно в Launch PRO без строки направлений в «Дорожной карте».
+
+## Telegram Mini App (доска в боте Kaizen AI)
+- Кнопка «Открыть» у поля ввода в чате с ботом (`setChatMenuButton`, ставится в `/api/telegram?setup=1`), кнопка «📱 Открыть мини-апп» после `/start` и команда `/board` открывают `/pro?tg=1` внутри Telegram — мобильная версия Launch PRO (`proM`).
+- Автовход без пароля: Telegram кладёт подписанные данные в адрес (`#tgWebAppData`), `claude-shim.js` (`tgInitData`, `tgAutoLogin`, запоминает в `sessionStorage kz-tg-init`) шлёт их в `api/tgapp.js`: проверка подписи (HMAC по токену бота, не старше суток), владелец — по `tg_links.chat_id` = id пользователя (личный чат, подключённый «Подключить Telegram»), одноразовая ссылка `admin/generate_link` (magiclink) → в браузер только `token_hash` → `auth.verifyOtp`. Нужна переменная Vercel `SUPABASE_SERVICE_ROLE_KEY` (секретный ключ Supabase, только на сервере); без неё — «не настроено», вход почтой как обычно. Лимит 20 попыток за 10 минут с адреса.
+- В приложении `TG_APP` / `html.tg-app`: `tgPost` шлёт окну Telegram `web_app_ready`, `web_app_expand`, цвет шапки и фона (без библиотеки Telegram). Тест — `tests/tgapp.test.js`.
