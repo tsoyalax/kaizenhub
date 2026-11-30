@@ -3755,6 +3755,15 @@ body.pro .kb-filters .kb-fpanel{margin-top:-4px}
 html:has(body.pro-top){scrollbar-gutter:stable}
 #ipDock{position:fixed;left:0;right:0;bottom:18px;z-index:45;display:flex;justify-content:center;pointer-events:none}
 #ipDock .ip-row{pointer-events:auto;position:static!important;left:auto!important;bottom:auto!important;transform:none!important;margin:0 auto!important}
+
+/* обложка на всю ширину: картинка под шапкой, лёгкое затемнение и плавный переход в фон; плашка доски — прозрачная поверх */
+#proCover{position:absolute;top:0;left:0;right:0;height:520px;z-index:0;pointer-events:none;background:var(--cov) center/cover no-repeat}
+#proCover::after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,rgba(11,11,13,.35) 0%,rgba(11,11,13,.45) 45%,rgba(11,11,13,.85) 78%,#0B0B0D 100%)}
+body.pro-cov #app{position:relative;z-index:1}
+body.pro-cov .pf-head.pf-hero{background:none!important;border:0!important;box-shadow:none!important;min-height:230px!important;padding:40px 4px 24px!important;margin-top:0!important}
+body.pro-cov .pf-head.pf-hero::before{display:none!important}
+body.pro-cov .pf-hero h2,body.pro-cov .pf-hero h2 *{font-size:42px!important;text-shadow:0 2px 18px rgba(0,0,0,.45)}
+body.pro-cov .pf-hero .pf-wgoal{text-shadow:0 1px 10px rgba(0,0,0,.5)}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="/config.js"></script>
@@ -5574,7 +5583,7 @@ function render(){
   if (ui.open) renderDrawer();
   try { paintPage(); } catch(e) {}
   paintSelect();
-  renderMobileNav(); paintMeBtn(); try { proFeed(); } catch(e) { console.warn(e); } try { proTop(); } catch(e) { console.warn(e); } try { proInbox(); } catch(e) { console.warn(e); } try { paintProM(); } catch(e) { console.warn(e); } try { proDock(); } catch(e) {} try { ipRowKeep(); } catch(e) {}
+  renderMobileNav(); paintMeBtn(); try { proFeed(); } catch(e) { console.warn(e); } try { proTop(); } catch(e) { console.warn(e); } try { proInbox(); } catch(e) { console.warn(e); } try { paintProM(); } catch(e) { console.warn(e); } try { proDock(); } catch(e) {} try { proCover(); } catch(e) {} try { ipRowKeep(); } catch(e) {}
   if (!GUEST && !$('#spPick')) try { maybePick(); } catch(e) {}
 }
 
@@ -7721,6 +7730,14 @@ document.addEventListener('scroll', e => { if (e.target?.classList?.contains('ip
 function ipRowKeep(){ const r = document.querySelector('.ip-row'); if (!r) return; r.scrollLeft = ipRowX; const on = r.querySelector('.ip-chip.on');
   if (on){ const a = on.offsetLeft, b = a + on.offsetWidth; if (a < r.scrollLeft || b > r.scrollLeft + r.clientWidth) r.scrollLeft = Math.max(0, a - 12); } }
 // Launch PRO: плашка направлений внизу — на каждой странице (выбор направления переключает и «Рейтинг», и «Дорожную карту»)
+// обложка доски — на всю ширину страницы сверху, уходит в фон градиентом (только «Главная» Launch PRO на компьютере)
+function proCover(){
+  const p = PRO && !GUEST && !(typeof proM === 'function' && proM()) && isInfo() && ui.view === 'production' && !infoAllOn() ? infoBoard() : null;
+  let c = document.getElementById('proCover'); document.body.classList.toggle('pro-cov', !!p);
+  if (!p){ c?.remove(); return; }
+  if (!c){ c = document.createElement('div'); c.id = 'proCover'; c.setAttribute('aria-hidden', 'true'); document.body.prepend(c); }
+  const st = coverStyle(p); if (c.getAttribute('style') !== st) c.setAttribute('style', st);
+}
 function proDock(){
   const on = PRO && !GUEST && !(typeof proM === 'function' && proM()) && isInfo();
   let dock = document.getElementById('ipDock');
