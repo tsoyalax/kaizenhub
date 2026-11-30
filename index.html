@@ -3680,10 +3680,6 @@ body.pro-top .ip-row .ip-add:hover{border-style:solid!important;background:#1C1C
 
 /* ===== Launch PRO: доска и карточки компактнее и аккуратнее (ширина плиток и колонок — прежняя) ===== */
 body.pro .kb-depts{margin-bottom:10px!important}
-body.pro .kb-dbtn{min-height:0!important;padding:8px 12px 8px 8px!important;border-radius:12px!important;column-gap:9px!important}
-body.pro .kb-dbtn .dept-tile{--ts:30px!important;border-radius:9px}
-body.pro .kb-dbtn b{font-size:13px!important}body.pro .kb-dbtn small{font-size:11.5px!important}
-body.pro .kb-col{padding:10px!important;border-radius:16px!important}
 body.pro .kb-col header{padding:2px 4px 8px!important}
 body.pro .kb-col .pf-cards{gap:8px!important}
 body.pro .kb-empty{padding:18px 0!important;font-size:12.5px}
@@ -3709,10 +3705,6 @@ body.pro .kb-col.kb-done .kbx-meta,body.pro .kb-col.kb-done .kbx-d,body.pro .kb-
 body.pro .kb-col.kb-done .kbx-t{color:#C9C9CF}
 body.pro .kb-col.kb-done .kbx-t::before{content:'✓';color:#5BD68A;margin-right:6px;font-weight:700}
 
-/* Launch PRO: доска уже — колонки фиксированной ширины, отделы по содержимому */
-body.pro .kb-dbtn{flex:0 1 auto!important;max-width:none!important}
-body.pro .kb-board{justify-content:flex-start!important}
-body.pro .kb-board>.kb-col,body.pro .kb-board .kb-col{flex:0 0 300px!important;width:300px!important;min-width:0!important;max-width:300px!important}
 
 /* Launch PRO: шапка — фиксированная, прижата к самому верху, во всю ширину, без скруглений */
 body.pro.side-pinned.pro-top .top,body.pro.pro-top .top{position:fixed!important;top:0!important;left:0!important;right:0!important;width:auto!important;max-width:none!important;margin:0!important;border-radius:0!important;border:0!important;border-bottom:1px solid #1E1E22!important;min-height:60px;padding:0 20px!important;background:rgba(11,11,13,.92)!important;backdrop-filter:blur(16px);box-shadow:none!important;z-index:60}
@@ -3728,6 +3720,31 @@ body.pro .kb-tools .kb-fbtn>span{min-width:18px;height:18px;border-radius:9px;ba
 body.pro .kb-tools .kb-fbtn.on,body.pro .kb-tools .kb-fbtn.act{border-color:var(--line-strong)!important}
 body.pro .kb-tools{justify-content:flex-start!important;width:max-content;max-width:100%}body.pro .kb-tools>*{margin:0!important;flex:0 0 auto!important}
 body.pro .kb-filters .kb-fpanel{margin-top:-4px}
+
+/* «Рейтинг» Launch PRO — на весь экран, выбранное направление */
+.rt-full{display:grid;gap:16px;max-width:1200px;margin:0 auto}
+.rtf-hero{position:relative;display:grid;grid-template-columns:auto 1fr auto;gap:32px;align-items:center;padding:32px 36px;border-radius:24px;border:1px solid var(--line);background:radial-gradient(600px 300px at 10% 0%,rgba(255,255,255,.05),transparent 70%),linear-gradient(160deg,#1A1A1E,#121214)}
+.rtf-em{width:170px;height:auto;filter:drop-shadow(0 14px 30px rgba(0,0,0,.6))}
+.rtf-k{display:block;font-size:11.5px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--muted)}
+.rtf-main h2{margin:4px 0 6px;font-size:44px;font-weight:800;letter-spacing:-.02em}
+.rtf-num{margin:0 0 16px;color:var(--muted);font-size:15px}.rtf-num b{color:var(--ink);font-size:20px}
+.rtf-bar{height:12px;border-radius:6px;background:rgba(255,255,255,.08);overflow:hidden}.rtf-bar>i{display:block;height:100%;border-radius:6px;background:linear-gradient(90deg,#D9D9DE,#FFFFFF)}
+.rtf-ends{display:flex;justify-content:space-between;gap:12px;margin-top:8px;font-size:12.5px;color:var(--muted)}.rtf-ends b{color:var(--ink)}
+.rtf-acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px}.rtf-acts button{display:inline-flex;align-items:center;gap:8px;height:40px;padding:0 14px}.rtf-acts svg{width:16px;height:16px}
+.rtf-next{display:grid;justify-items:center;gap:6px;padding:16px 20px;border-radius:18px;border:1px solid var(--line);background:rgba(255,255,255,.02)}.rtf-next img{width:84px;height:auto;filter:grayscale(.5);opacity:.85}.rtf-next small{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.rtf-cols{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.rtf-box{padding:22px 24px;border-radius:20px;border:1px solid var(--line);background:#151517}.rtf-box h3{margin:0 0 10px;font-size:15px}.rtf-h2{margin-top:22px!important}
+.rtf-tiers{list-style:none;margin:14px 0 0;padding:0;display:grid;gap:6px}
+.rtf-tiers li{display:grid;grid-template-columns:44px 1fr auto;gap:12px;align-items:center;padding:8px 10px;border-radius:12px;border:1px solid transparent}
+.rtf-tiers img{width:40px;height:auto;filter:grayscale(1) brightness(.6);opacity:.6}.rtf-tiers li.got img,.rtf-tiers li.cur img{filter:none;opacity:1}
+.rtf-tiers b{display:block;font-size:14px}.rtf-tiers small{font-size:12px;color:var(--muted)}.rtf-tiers em{font-style:normal;font-size:12px;color:var(--muted)}
+.rtf-tiers li.cur{border-color:var(--line-strong);background:rgba(255,255,255,.04)}.rtf-tiers li.cur em{color:var(--ink);font-weight:700}.rtf-tiers li.got em{color:#5BD68A}
+.rtf-hist{list-style:none;margin:0;padding:0;display:grid;gap:4px}
+.rtf-hist li{display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:8px 10px;border-radius:10px;background:rgba(255,255,255,.02)}
+.rtf-hd{font-size:12px;color:var(--muted);min-width:64px}.rtf-hdl{font-size:12.5px;font-weight:700}.rtf-hdl.up{color:#5BD68A}.rtf-hdl.dn{color:#F2777A}
+.rtf-new{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;padding:2px 8px 2px 4px;border-radius:999px;background:rgba(255,255,255,.06)}.rtf-new img{width:20px;height:auto}
+.rtf-empty{padding:48px;border-radius:24px;border:1px solid var(--line);background:#151517;text-align:center;display:grid;justify-items:center;gap:8px}.rtf-empty h2{margin:4px 0}
+@media (max-width:900px){.rtf-hero{grid-template-columns:1fr;justify-items:start}.rtf-cols{grid-template-columns:1fr}.rtf-em{width:120px}}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="/config.js"></script>
@@ -3999,7 +4016,7 @@ function createInfoBoard(name, start, life = !!db?.prefs?.life){
 }
 document.addEventListener('click', e => {
   const ct = e.target.closest?.('[data-ipcat]'); if (ct){ const c = ct.dataset.ipcat; ui.infoAll = false; ui.ipNew = false; ui.ipCatForce = null; const f = infoBoards().find(p => (c === 'life') === isLifeP(p) && !w12Hidden(p)); if (f) ui.prodProject = f.id; else { ui.ipCatForce = c; ui.ipNew = true; } render(); return; }
-  const s = e.target.closest?.('[data-ipsel]'); if (s){ ui.ipCatForce = null; ui.prodProject = s.dataset.ipsel; ui.infoAll = false; ui.ctCycle = null; render(); return; }
+  const s = e.target.closest?.('[data-ipsel]'); if (s){ ui.ipCatForce = null; ui.prodProject = s.dataset.ipsel; ui.infoAll = false; ui.ctCycle = null; { const hit = w12OfBoard(s.dataset.ipsel); if (hit) ui.w12d = rtDirId(hit.w); } render(); return; }
   if (e.target.closest?.('[data-ipall]')){ ui.infoAll = true; render(); return; }
   if (e.target.closest?.('[data-ipnew]')){ if (PRO && document.body.classList.contains('pro-top')){ openIpNew(); return; } ui.ipNew = true; render(); $('#ipName')?.focus(); return; }
   if (e.target.closest?.('[data-ipcancel]')){ ui.ipNew = false; render(); }
@@ -5547,7 +5564,7 @@ function render(){
   if (ui.open) renderDrawer();
   try { paintPage(); } catch(e) {}
   paintSelect();
-  renderMobileNav(); paintMeBtn(); try { proFeed(); } catch(e) { console.warn(e); } try { proTop(); } catch(e) { console.warn(e); } try { proInbox(); } catch(e) { console.warn(e); } try { paintProM(); } catch(e) { console.warn(e); } try { ipRowKeep(); } catch(e) {}
+  renderMobileNav(); paintMeBtn(); try { proFeed(); } catch(e) { console.warn(e); } try { proTop(); } catch(e) { console.warn(e); } try { proInbox(); } catch(e) { console.warn(e); } try { paintProM(); } catch(e) { console.warn(e); } try { proDock(); } catch(e) {} try { ipRowKeep(); } catch(e) {}
   if (!GUEST && !$('#spPick')) try { maybePick(); } catch(e) {}
 }
 
@@ -7693,6 +7710,12 @@ let ipRowX = 0;
 document.addEventListener('scroll', e => { if (e.target?.classList?.contains('ip-row')) ipRowX = e.target.scrollLeft; }, true);
 function ipRowKeep(){ const r = document.querySelector('.ip-row'); if (!r) return; r.scrollLeft = ipRowX; const on = r.querySelector('.ip-chip.on');
   if (on){ const a = on.offsetLeft, b = a + on.offsetWidth; if (a < r.scrollLeft || b > r.scrollLeft + r.clientWidth) r.scrollLeft = Math.max(0, a - 12); } }
+// Launch PRO: плашка направлений внизу — на каждой странице (выбор направления переключает и «Рейтинг», и «Дорожную карту»)
+function proDock(){
+  if (!(PRO && !GUEST && !(typeof proM === 'function' && proM()) && isInfo())) return;
+  if (app.querySelector('.ip-row') || layer.querySelector('.modal')) return;
+  try { const h = infoTabsHtml(); if (h) app.insertAdjacentHTML('beforeend', h); } catch(e) {}
+}
 function proInbox(){
   const on = PRO && !GUEST && !(typeof proM === 'function' && proM()) && isInfo() && ui.view === 'production';
   const boards = on ? (infoAllOn() ? catBoards() : [infoBoard()]).filter(p => p && canEditProject(p) && !w12Past(p)) : [];
@@ -7833,25 +7856,38 @@ const pfGoalHtml = p => { const hit = w12OfBoard(p.id); if (!hit) return ''; con
   return `<button type="button" class="pf-wgoal" data-view-go="w12" title="Открыть «Дорожную карту»"><i aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.4" fill="currentColor"/></svg></i><span><small>Цель недели</small>${g ? esc(g) : '<span class="hint">не задана — впишите в «Дорожной карте»</span>'}</span></button>`; };
 const rtMini = w => { const t = rtTier(w); return t ? `<img class="rt-mini" src="/ranks/${t[1]}.png" alt="" title="Звание: ${t[3]}" draggable="false">` : ''; };
 function renderRating(){
-  const dirs = w12Dirs().filter(w => w.start || (w.goals || []).length);
-  const boxes = dirs.reduce((n, w) => n + mbOpenBoxes(w).length, 0);
-  const won = dirs.flatMap(w => (w.won || []).map(x => ({ ...x, dir:w12Name(w) }))).sort((a, b) => String(b.at).localeCompare(String(a.at)));
-  const card = w => { const g = (w.goals || [])[0]; const id = rtDirId(w);
-    if (!g) return `<div class="rt-card rt-none"><div class="rt-dn">${esc(w12Name(w))}</div><p>Звания появятся, когда у направления задана цель в цифрах.</p><button type="button" class="ghost" data-rtdir="${id}" data-goset>Задать цель</button></div>`;
-    const u = mgUnit(g), now = mgNow(g), pc = mgPct(g, now), t = mgTier(pc), nx = mgNext(pc);
-    const from = mgVal(g, t[0]), to = nx ? mgVal(g, nx[0]) : from; const st = nx ? Math.max(0, Math.min(100, Math.round((now - from) / Math.max(1, to - from) * 100))) : 100; const nb = mbOpenBoxes(w).length;
-    return `<div class="rt-card"><button type="button" class="rt-emb" data-rtdir="${id}" data-mgall="${g.id}" title="Все звания">${mgImg(t[1])}</button>
-      <div class="rt-i"><div class="rt-dn">${esc(w12Name(w))}</div><b>${t[3]}</b><div class="rk-bar"><i style="width:${st}%"></i></div>
-        <span>${w12Fmt(now)} из ${w12Fmt(+g.target || 0)} ${esc(u)}${nx ? ` · до «${nx[3]}» ещё ${w12Fmt(Math.max(0, to - now))}` : ' · высшее звание'}</span>
-        <div class="rt-b">${nb ? `<button type="button" class="rk-box" data-rtdir="${id}" data-mbopen>${MB_GIFT}Открыть бокс<i>${nb}</i></button>` : ''}<button type="button" class="ghost" data-rtdir="${id}" data-mgall="${g.id}">Все звания</button></div></div></div>`; };
-  app.innerHTML = `<div class="rt">
-    <div class="rt-hd"><div><h2>Рейтинг</h2><p class="hint">Звание растёт вместе с цифрой цели направления. За каждое новое звание — бокс со случайным призом.</p></div>
-      <div class="rt-acts">${boxes ? `<span class="rt-cnt">Боксов: ${boxes}</span>` : ''}<button type="button" class="ghost" data-mbprizes>${MB_GIFT}Призы · ${mbPrizes().length}</button></div></div>
-    ${dirs.length ? `<div class="rt-grid">${dirs.map(card).join('')}</div>` : '<p class="hint">Пока нет направлений с целью — начните 12 недель в «Дорожной карте» и задайте цель в «Настройки → Цель».</p>'}
-    <h3 class="sh-h">Мои награды${won.length ? ` · ${won.length}` : ''}</h3>
-    ${won.length ? `<div class="mb-won rt-won">${won.map(x => `<label class="mb-wi${x.taken ? ' taken' : ''}">${mbCard(x.prize, 'sm')}<div><b>${esc(x.prize.name)}</b><small>${esc(x.dir)} · бокс «${esc(MG_TIERS[mbTierIdx(x.tier)]?.[3] || '')}» · ${fmt(String(x.at).slice(0, 10))}</small></div><span><input type="checkbox" data-mbtake="${x.id}" ${x.taken ? 'checked' : ''}> Взял себе</span></label>`).join('')}</div>`
-      : '<p class="hint">Выпавшие призы появятся здесь — отмечайте, когда наградили себя.</p>'}</div>`;
+  // направление — выбранное в плашке внизу (доска недели → её направление), иначе текущее
+  const w = w12OfBoard(ui.prodProject)?.w || w12(); const id = rtDirId(w); ui.w12d = id;
+  const g = (w.goals || [])[0]; const nb = mbOpenBoxes(w).length;
+  const won = (w.won || []).slice().sort((a, b) => String(b.at).localeCompare(String(a.at)));
+  if (!g){ app.innerHTML = `<div class="rt rt-full"><div class="rtf-empty"><small class="rtf-k">${esc(w12Name(w))}</small><h2>Звания ещё нет</h2><p class="hint">Звание растёт вместе с цифрой цели направления. Задайте цель в цифрах — например, «1000 пользователей».</p><button type="button" class="primary" data-rtgoal>Задать цель</button></div></div>`; return; }
+  const u = mgUnit(g), now = mgNow(g), pc = mgPct(g, now), t = mgTier(pc), nx = mgNext(pc);
+  const from = mgVal(g, t[0]), to = nx ? mgVal(g, nx[0]) : from; const st = nx ? Math.max(0, Math.min(100, Math.round((now - from) / Math.max(1, to - from) * 100))) : 100;
+  const ti = MG_TIERS.findIndex(x => x[1] === t[1]);
+  const log = mgLog(g).slice().reverse();
+  const tierAt = v => mgTier(mgPct(g, v));
+  const hist = log.map((e, i) => { const prev = log[i + 1] ? +log[i + 1].v : +g.start || 0; const d = +e.v - prev; const up = tierAt(+e.v)[1] !== tierAt(prev)[1] && d > 0;
+    return `<li><span class="rtf-hd">${fmt(e.d)}</span><b>${w12Fmt(+e.v)} ${esc(u)}</b><span class="rtf-hdl ${d >= 0 ? 'up' : 'dn'}">${d >= 0 ? '+' : ''}${w12Fmt(d)}</span>${up ? `<span class="rtf-new"><img src="/ranks/${tierAt(+e.v)[1]}.png" alt="">Новое звание: ${tierAt(+e.v)[3]}</span>` : ''}</li>`; }).join('');
+  app.innerHTML = `<div class="rt rt-full">
+    <section class="rtf-hero">
+      <img class="rtf-em" src="/ranks/${t[1]}.png" alt="">
+      <div class="rtf-main"><small class="rtf-k">${esc(w12Name(w))} · ваше звание</small><h2>${t[3]}</h2>
+        <p class="rtf-num"><b>${w12Fmt(now)}</b> из ${w12Fmt(+g.target || 0)} ${esc(u)} · ${Math.max(0, pc)}% цели</p>
+        <div class="rtf-bar"><i style="width:${st}%"></i></div>
+        <div class="rtf-ends"><span>${t[3]} · ${w12Fmt(from)}</span><span>${nx ? `до «${nx[3]}» ещё <b>${w12Fmt(Math.max(0, to - now))} ${esc(u)}</b>` : 'высшее звание'}</span><span>${nx ? `${nx[3]} · ${w12Fmt(to)}` : ''}</span></div>
+        <div class="rtf-acts">${nb ? `<button type="button" class="primary" data-rtdir="${id}" data-mbopen>${MB_GIFT}Открыть бокс · ${nb}</button>` : ''}<button type="button" class="ghost" data-mbprizes>${MB_GIFT}Призы · ${mbPrizes().length}</button><button type="button" class="ghost" data-rtgoal>Цель направления</button></div></div>
+      ${nx ? `<div class="rtf-next"><small>Следующее</small><img src="/ranks/${nx[1]}.png" alt=""><b>${nx[3]}</b></div>` : ''}
+    </section>
+    <div class="rtf-cols">
+      <section class="rtf-box"><h3>Правила</h3>
+        <p class="hint">Звание считается от цифры цели «${esc(g.name || 'цель')}»: старт ${w12Fmt(+g.start || 0)} → цель ${w12Fmt(+g.target || 0)} ${esc(u)}. Цифру обновляете в «Закрыть неделю» или в настройках цели. За каждое новое звание (начиная с серебра) — бокс со случайным призом: чем выше звание, тем выше шанс на дорогой приз.</p>
+        <ol class="rtf-tiers">${MG_TIERS.map((x, i) => `<li class="${i < ti ? 'got' : i === ti ? 'cur' : ''}"><img src="/ranks/${x[1]}.png" alt=""><span><b>${x[3]}</b><small>${x[0]}% цели · ${w12Fmt(mgVal(g, x[0]))} ${esc(u)}</small></span><em>${i < ti ? 'Получено' : i === ti ? 'Сейчас' : `ещё ${w12Fmt(Math.max(0, mgVal(g, x[0]) - now))}`}</em></li>`).join('')}</ol></section>
+      <section class="rtf-box"><h3>История</h3>${hist ? `<ul class="rtf-hist">${hist}</ul>` : '<p class="hint">Здесь будет, как росла цифра цели и когда открывались новые звания.</p>'}
+        <h3 class="rtf-h2">Мои награды${won.length ? ` · ${won.length}` : ''}</h3>
+        ${won.length ? `<div class="mb-won rt-won">${won.map(x => `<label class="mb-wi${x.taken ? ' taken' : ''}">${mbCard(x.prize, 'sm')}<div><b>${esc(x.prize.name)}</b><small>бокс «${esc(MG_TIERS[mbTierIdx(x.tier)]?.[3] || '')}» · ${fmt(String(x.at || '').slice(0, 10))}</small></div><input type="checkbox" data-mbtake="${x.id}" ${x.taken ? 'checked' : ''} aria-label="Взял себе"></label>`).join('')}</div>` : '<p class="hint">Выпавшие призы появятся здесь — отмечайте, когда наградили себя.</p>'}</section>
+    </div></div>`;
 }
+document.addEventListener('click', e => { if (!e.target.closest?.('[data-rtgoal]')) return; e.preventDefault(); ui.view = 'templates'; ui.setTab = 'goal'; ui.draft = null; render(); });
 // кнопки карточки направления — сначала переключаем направление, потом обычное действие (окно званий, бокс, настройки цели)
 document.addEventListener('click', e => { const b = e.target.closest?.('[data-rtdir]'); if (b) ui.w12d = b.dataset.rtdir; }, true);
 // ---------- Лутбоксы: за каждое новое звание (с серебра) — бокс; внутри случайный приз из своих призов (картинка, название, цена, редкость) ----------
