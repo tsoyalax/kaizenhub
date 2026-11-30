@@ -3745,6 +3745,16 @@ body.pro .kb-filters .kb-fpanel{margin-top:-4px}
 .rtf-new{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;padding:2px 8px 2px 4px;border-radius:999px;background:rgba(255,255,255,.06)}.rtf-new img{width:20px;height:auto}
 .rtf-empty{padding:48px;border-radius:24px;border:1px solid var(--line);background:#151517;text-align:center;display:grid;justify-items:center;gap:8px}.rtf-empty h2{margin:4px 0}
 @media (max-width:900px){.rtf-hero{grid-template-columns:1fr;justify-items:start}.rtf-cols{grid-template-columns:1fr}.rtf-em{width:120px}}
+
+.bs-cov{flex:none;width:120px;height:44px;border-radius:10px;border:1px solid var(--line);background:var(--cov) center/cover;cursor:pointer;display:flex;align-items:flex-end;padding:4px 8px;color:#fff;font:inherit;font-size:11px;font-weight:600;text-shadow:0 1px 3px rgba(0,0,0,.7)}
+.bs-cov:hover{border-color:var(--line-strong)}.bs-hd{align-items:center}
+.ipn-cov{display:grid;gap:4px}.ipn-l{font-size:12px;font-weight:600;color:var(--muted)}.ipn-cov .cov-grid{grid-template-columns:repeat(4,1fr);gap:8px;margin:4px 0}.ipn-cov .cov-o{height:52px;font-size:11.5px}
+.kn-m:has(.ipn-cov){max-width:620px;max-height:calc(100vh - 60px);overflow:auto}
+
+/* плашка направлений — в <body>, всегда по центру окна, ширина окна не скачет от полосы прокрутки */
+html:has(body.pro-top){scrollbar-gutter:stable}
+#ipDock{position:fixed;left:0;right:0;bottom:18px;z-index:45;display:flex;justify-content:center;pointer-events:none}
+#ipDock .ip-row{pointer-events:auto;position:static!important;left:auto!important;bottom:auto!important;transform:none!important;margin:0 auto!important}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="/config.js"></script>
@@ -7712,9 +7722,15 @@ function ipRowKeep(){ const r = document.querySelector('.ip-row'); if (!r) retur
   if (on){ const a = on.offsetLeft, b = a + on.offsetWidth; if (a < r.scrollLeft || b > r.scrollLeft + r.clientWidth) r.scrollLeft = Math.max(0, a - 12); } }
 // Launch PRO: плашка направлений внизу — на каждой странице (выбор направления переключает и «Рейтинг», и «Дорожную карту»)
 function proDock(){
-  if (!(PRO && !GUEST && !(typeof proM === 'function' && proM()) && isInfo())) return;
-  if (app.querySelector('.ip-row') || layer.querySelector('.modal')) return;
-  try { const h = infoTabsHtml(); if (h) app.insertAdjacentHTML('beforeend', h); } catch(e) {}
+  const on = PRO && !GUEST && !(typeof proM === 'function' && proM()) && isInfo();
+  let dock = document.getElementById('ipDock');
+  if (!on){ dock?.remove(); return; }
+  // плашка живёт прямо в <body>, а не внутри страницы: анимации и перерисовки страницы её не сдвигают
+  let row = app.querySelector('.ip-row');
+  if (row) row.remove(); else if (!layer.querySelector('.modal')){ try { const h = infoTabsHtml(); if (h){ const t = document.createElement('div'); t.innerHTML = h; row = t.firstElementChild; } } catch(e) {} }
+  if (!row){ if (!layer.querySelector('.modal')) dock?.remove(); return; }
+  if (!dock){ dock = document.createElement('div'); dock.id = 'ipDock'; document.body.appendChild(dock); }
+  dock.replaceChildren(row);
 }
 function proInbox(){
   const on = PRO && !GUEST && !(typeof proM === 'function' && proM()) && isInfo() && ui.view === 'production';
@@ -7827,29 +7843,33 @@ const COVER_ART = (() => {
   };
 })();
 const coverArtUrl = k => `url('data:image/svg+xml;charset=utf-8,${encodeURIComponent(COVER_ART[k][1]).replace(/'/g, '%27')}')`;
-const coverStyle = p => { const c = p.cover || {}; if (c.img) return `--cov:url('${c.img}')`; if (c.il && COVER_ART[c.il]) return `--cov:${coverArtUrl(c.il)}`; const g = COVERS.find(x => x[0] === c.g) || COVERS[0]; return `--cov:linear-gradient(135deg,${g[2]},${g[3]})`; };
+// обложка — у направления (общая для всех его недель), у отдельной доски — своя
+const coverOwner = p => w12OfBoard(p?.id)?.w || p;
+const coverStyle = p => { const c = coverOwner(p).cover || p.cover || {}; if (c.img) return `--cov:url('${c.img}')`; if (c.il && COVER_ART[c.il]) return `--cov:${coverArtUrl(c.il)}`; const g = COVERS.find(x => x[0] === c.g) || COVERS[0]; return `--cov:linear-gradient(135deg,${g[2]},${g[3]})`; };
 const pfHeroKicker = p => { const hit = w12OfBoard(p.id); return hit ? `<small class="pf-kick">${esc(w12Name(hit.w))} · неделя ${hit.n} из 12</small>` : ''; };
 function coverImage(file, w = 1600, h = 400){
   return createImageBitmap(file).then(src => { const r = Math.max(w / src.width, h / src.height); const c = document.createElement('canvas'); c.width = w; c.height = h;
     c.getContext('2d').drawImage(src, (w - src.width * r) / 2, (h - src.height * r) / 2, src.width * r, src.height * r);
     let q = 0.8, url = c.toDataURL('image/jpeg', q); while (url.length > 180000 && q > 0.35){ q -= 0.1; url = c.toDataURL('image/jpeg', q); } return url; }); }
+const coverPickHtml = (c, attrIl = 'data-covil', attrG = 'data-covg') => `<b class="dl-h">Иллюстрации</b><div class="cov-grid">${Object.entries(COVER_ART).map(([k, a]) => `<button type="button" class="cov-o${c.il === k ? ' on' : ''}" ${attrIl}="${k}" style="background:${coverArtUrl(k)} center/cover"><span>${a[0]}</span></button>`).join('')}</div>
+    <b class="dl-h">Цвет</b><div class="cov-grid">${COVERS.map(g => `<button type="button" class="cov-o${!c.img && !c.il && (c.g || COVERS[0][0]) === g[0] ? ' on' : ''}" ${attrG}="${g[0]}" style="background:linear-gradient(135deg,${g[2]},${g[3]})"><span>${g[1]}</span></button>`).join('')}</div>`;
+function setCover(p, c){ const o = coverOwner(p); o.cover = c; if (o !== p) delete p.cover; commit(); render(); openCoverPick(p.id); }
 function openCoverPick(pid){
-  const p = projById(pid); if (!p) return; const c = p.cover || {};
+  const p = projById(pid); if (!p) return; const c = coverOwner(p).cover || p.cover || {};
   layer.innerHTML = `<div class="backdrop" data-close></div><div class="modal cov-m" role="dialog" aria-modal="true" aria-labelledby="covT">
-    <div class="mg-allh"><div><h2 id="covT">Обложка плашки</h2><p class="lead">Иллюстрация, цвет или своё фото — для доски «${esc(p.name)}»</p></div><button class="icon-btn" data-close aria-label="Закрыть">×</button></div>
-    <b class="dl-h">Иллюстрации</b><div class="cov-grid">${Object.entries(COVER_ART).map(([k, a]) => `<button type="button" class="cov-o${c.il === k ? ' on' : ''}" data-covil="${k}" style="background:${coverArtUrl(k)} center/cover"><span>${a[0]}</span></button>`).join('')}</div>
-    <b class="dl-h">Цвет</b><div class="cov-grid">${COVERS.map(g => `<button type="button" class="cov-o${!c.img && !c.il && (c.g || 'graphite') === g[0] ? ' on' : ''}" data-covg="${g[0]}" style="background:linear-gradient(135deg,${g[2]},${g[3]})"><span>${g[1]}</span></button>`).join('')}</div>
+    <div class="mg-allh"><div><h2 id="covT">Обложка плашки</h2><p class="lead">Иллюстрация, цвет или своё фото — ${w12OfBoard(p.id) ? `для направления «${esc(w12Name(coverOwner(p)))}», все его недели` : `для доски «${esc(p.name)}»`}</p></div><button class="icon-btn" data-close aria-label="Закрыть">×</button></div>
+    ${coverPickHtml(c)}
     <div class="cov-act"><label class="ghost cov-up">Загрузить фото<input type="file" accept="image/*" data-covfile hidden></label>${c.img ? '<button type="button" class="ghost" data-covg="graphite">Убрать фото</button>' : ''}<button type="button" class="primary" data-close>Готово</button></div></div>`;
   layer.querySelector('.cov-m').dataset.pid = pid;
 }
 document.addEventListener('click', e => {
   const b = e.target.closest?.('[data-cover]'); if (b){ e.preventDefault(); openCoverPick(b.dataset.cover); return; }
-  const il = e.target.closest?.('[data-covil]'); if (il){ const p = projById(il.closest('.cov-m')?.dataset.pid); if (!p) return; p.cover = { il:il.dataset.covil }; commit(); render(); openCoverPick(p.id); return; }
-  const g = e.target.closest?.('[data-covg]'); if (g){ const p = projById(g.closest('.cov-m')?.dataset.pid); if (!p) return; p.cover = { g:g.dataset.covg }; commit(); render(); openCoverPick(p.id); }
+  const il = e.target.closest?.('[data-covil]'); if (il){ const p = projById(il.closest('.cov-m')?.dataset.pid); if (!p) return; setCover(p, { il:il.dataset.covil }); return; }
+  const g = e.target.closest?.('[data-covg]'); if (g){ const p = projById(g.closest('.cov-m')?.dataset.pid); if (!p) return; setCover(p, { g:g.dataset.covg }); }
 });
 document.addEventListener('change', async e => {
   if (!e.target.matches?.('[data-covfile]')) return; const p = projById(e.target.closest('.cov-m')?.dataset.pid); const f = e.target.files?.[0]; if (!p || !f) return;
-  try { p.cover = { img:await coverImage(f) }; commit(); render(); openCoverPick(p.id); } catch(x) { toast('Не получилось загрузить фото'); }
+  try { setCover(p, { img:await coverImage(f) }); } catch(x) { toast('Не получилось загрузить фото'); }
 });
 // цель недели — коротко справа в шапке доски (Pro); клик — «Дорожная карта»
 const pfGoalHtml = p => { const hit = w12OfBoard(p.id); if (!hit) return ''; const g = hit.w.weeks[hit.n - 1]?.goal || '';
@@ -8564,11 +8584,15 @@ function openIpNew(){
   layer.innerHTML = `<div class="backdrop" data-close></div><div class="modal kn-m" role="dialog" aria-modal="true" aria-labelledby="ipnT">
     <div class="mg-allh"><div><h2 id="ipnT">${life ? 'Новая доска' : 'Новое направление'}</h2><p class="lead">${life ? 'Отдельная доска со своими задачами' : '12 недель со своей целью — доска недели 1 появится сразу'}</p></div><button class="icon-btn" data-close aria-label="Закрыть">×</button></div>
     <form id="ipNew" class="kn-f"><label>Название<input id="ipName" required maxlength="40" placeholder="${life ? 'Например, Здоровье' : 'Например, VPN Media'}"></label>
-      <label>Старт<input type="date" id="ipStart" value="${today()}"></label><input type="hidden" id="ipKind" value="${life ? 'life' : 'work'}">
+      <label>Старт<input type="date" id="ipStart" value="${today()}"></label><input type="hidden" id="ipKind" value="${life ? 'life' : 'work'}"><input type="hidden" id="ipCov" value="g:${COVERS[0][0]}">
+      <div class="kn-w ipn-cov"><span class="ipn-l">Обложка</span>${coverPickHtml({}, 'data-ipncovil', 'data-ipncovg')}</div>
       <div class="kn-act"><button type="button" class="ghost" data-close>Отмена</button><button class="primary">Создать</button></div></form></div>`;
   setTimeout(() => $('#ipName')?.focus(), 0);
 }
-document.addEventListener('submit', e => { if (e.target.id === 'ipNew' && e.target.closest('.kn-m')) setTimeout(() => { layer.innerHTML = ''; }, 0); });
+document.addEventListener('click', e => { const b = e.target.closest?.('[data-ipncovil],[data-ipncovg]'); if (!b) return; e.preventDefault();
+  b.closest('.ipn-cov').querySelectorAll('.cov-o').forEach(x => x.classList.toggle('on', x === b)); $('#ipCov').value = b.dataset.ipncovil ? 'il:' + b.dataset.ipncovil : 'g:' + b.dataset.ipncovg; });
+document.addEventListener('submit', e => { if (e.target.id !== 'ipNew' || !e.target.closest('.kn-m')) return; const v = $('#ipCov')?.value || '';
+  setTimeout(() => { const p = projById(ui.prodProject); if (p && v){ const [k, val] = v.split(':'); const o = coverOwner(p); o.cover = k === 'il' ? { il:val } : { g:val }; if (o !== p) delete p.cover; commit(); render(); } layer.innerHTML = ''; }, 0); });
 // Pro: «Новая задача» — окно со всеми полями сразу: название, описание, отдел, тип, ответственный, срок, приоритет
 function openKbNew(pid){
   const p = projById(pid); if (!p || !canEditProject(p)) return; const ds = kbDeptStages(p); if (!ds.length) return;
@@ -10149,7 +10173,7 @@ function renderBoardSettings(){
   app.innerHTML = `${setNav()}<div class="panel set-panel"><h2>Доски и отделы</h2><p class="hint">Название площадки и её отделы. Здесь же — добавить или убрать отдел.</p>
     <label class="check sp-lifemode"><input type="checkbox" data-splife ${db.prefs?.life ? 'checked' : ''}> Это пространство для жизни: отделы «Здоровье, Семья, Дом…», без стратегических и операционных задач</label>
     ${boards.map(p => { const ds = p.stages.filter(x => !isMaint(x));
-      return `<section class="bs-p"><div class="bs-hd"><input class="bs-name" value="${esc(p.name)}" maxlength="80" data-bsname="${p.id}" aria-label="Название площадки"><select data-bslife="${p.id}" aria-label="Работа или жизнь"><option value="work">Работа</option><option value="life" ${isLifeP(p) ? 'selected' : ''}>Жизнь</option></select><button class="ghost" data-open="${p.id}">Даты и архив</button></div>
+      return `<section class="bs-p"><div class="bs-hd"><button type="button" class="bs-cov" data-cover="${p.id}" style="${coverStyle(p)}" title="Обложка${w12OfBoard(p.id) ? ' направления' : ''}" aria-label="Обложка"><span>Обложка</span></button><input class="bs-name" value="${esc(p.name)}" maxlength="80" data-bsname="${p.id}" aria-label="Название площадки"><select data-bslife="${p.id}" aria-label="Работа или жизнь"><option value="work">Работа</option><option value="life" ${isLifeP(p) ? 'selected' : ''}>Жизнь</option></select><button class="ghost" data-open="${p.id}">Даты и архив</button></div>
         <ol class="bs-list">${ds.map((s, i) => dept(p, s, i, ds)).join('')}</ol>
         <form class="bs-add" data-bsadd="${p.id}"><input placeholder="Новый отдел" maxlength="60" aria-label="Новый отдел"><button class="ghost">+ Отдел</button></form></section>`; }).join('') || '<p class="hint">Площадок пока нет.</p>'}
   </div>`;
@@ -13084,7 +13108,7 @@ function renderProjectFocus(mine = false){
             <small>${mine ? `${esc(p.client)}, ваша роль: ${ROLE_RU[role].toLowerCase()}, владелец: <span class="owner-name">…</span>` : `${p.client ? `${esc(p.client)}, ` : ''}${PRO ? '' : `PM ${esc(short(p.pm_id))}`}${execTxt(p)}${isInfoBoardP(p) ? '' : `, финиш ${fmt(plannedEnd(p))}`}`}</small>${PRO && !mine && isInfoBoardP(p) ? pfGoalHtml(p) : ''}
           </div>
           
-          ${PRO && !mine && isInfoBoardP(p) ? `<span class="pf-hr">${canEditProject(p) && !GUEST ? `<button type="button" class="pf-covbtn" data-cover="${p.id}" title="Обложка плашки" aria-label="Обложка плашки"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="m21 16-5-5-8 8"/></svg>Обложка</button>` : ''}${ui.infoMode === 'timeline' || ui.infoMode === 'together' || kbDeptView() || ui.pfEdit ? kbViewIcons(ui.infoMode === 'timeline' || ui.infoMode === 'together' ? 'timeline' : 'board') : ''}</span>` : ''}
+          ${PRO && !mine && isInfoBoardP(p) ? `<span class="pf-hr">${ui.infoMode === 'timeline' || ui.infoMode === 'together' || kbDeptView() || ui.pfEdit ? kbViewIcons(ui.infoMode === 'timeline' || ui.infoMode === 'together' ? 'timeline' : 'board') : ''}</span>` : ''}
           ${!mine ? `<button class="icon-btn pf-shareic${shareCount(p) ? ' on' : ''}" data-share="${p.id}" title="Поделиться проектом${shareCount(p) ? ` · доступ у ${shareCount(p)}` : ''}" aria-label="Поделиться проектом">${SHARE_ICON}${shareCount(p) ? `<span>${shareCount(p)}</span>` : ''}</button>` : ''}
         </div>
         ${!mine && !isInfoBoardP(p) ? `<div class="pf-sort">${canEdit && !GUEST ? `<button type="button" class="ghost pf-editbtn${ui.pfEdit ? ' on' : ''}" data-pfedit aria-pressed="${!!ui.pfEdit}">${ui.pfEdit ? 'Готово' : `${ICON_EDIT}${isInfoBoardP(p) ? 'Отделы' : 'Редактировать доску'}`}</button>` : ''}<label class="hint" for="pfSort">Карточки:</label><select id="pfSort" aria-label="Порядок карточек в столбиках">${Object.entries(CARD_SORT).map(([k, l]) => `<option value="${k}" ${cardSortMode() === k ? 'selected' : ''}>${l}</option>`).join('')}</select></div>` : ''}
