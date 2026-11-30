@@ -3677,6 +3677,42 @@ body.pro-top .ip-row .ip-add{display:grid!important;place-items:center;flex:none
 body.pro-top .ip-row .ip-add:hover{border-style:solid!important;background:#1C1C20!important}
 
 .td-day{margin-left:4px}.td-nodue{margin-top:14px}
+
+/* ===== Launch PRO: доска и карточки компактнее и аккуратнее (ширина плиток и колонок — прежняя) ===== */
+body.pro .kb-depts{margin-bottom:10px!important}
+body.pro .kb-dbtn{min-height:0!important;padding:8px 12px 8px 8px!important;border-radius:12px!important;column-gap:9px!important}
+body.pro .kb-dbtn .dept-tile{--ts:30px!important;border-radius:9px}
+body.pro .kb-dbtn b{font-size:13px!important}body.pro .kb-dbtn small{font-size:11.5px!important}
+body.pro .kb-col{padding:10px!important;border-radius:16px!important}
+body.pro .kb-col header{padding:2px 4px 8px!important}
+body.pro .kb-col .pf-cards{gap:8px!important}
+body.pro .kb-empty{padding:18px 0!important;font-size:12.5px}
+body.pro .kb-card.kbx{gap:6px!important;padding:11px 12px!important;border-radius:12px!important}
+body.pro .kb-card.kbx:hover{transform:none!important}
+body.pro .kbx-top{min-height:0;gap:6px}
+body.pro .kbx-top .kb-dept{font-size:11.5px!important}body.pro .kbx-top .kb-dept .dept-tile{--ts:16px!important;border-radius:5px}
+body.pro .kbx-pri svg{width:13px;height:13px}
+body.pro .kbx-t{font-size:13.5px!important;line-height:1.35!important;margin:0!important}
+body.pro .kbx-d{font-size:12px!important;-webkit-line-clamp:1!important;line-clamp:1;display:-webkit-box;-webkit-box-orient:vertical;overflow:hidden}
+body.pro .kbx-meta{gap:8px!important;row-gap:4px!important;align-items:center}
+body.pro .kbx-c{font-size:11.5px!important}body.pro .kbx-c svg{width:12px!important;height:12px!important}
+body.pro .kb-type.t-oper{display:none!important}
+body.pro .kb-type{font-size:10.5px!important;padding:1px 6px!important}
+body.pro .kbx-bar{height:2px!important;margin:0!important}
+body.pro .kbx-foot{border-top:0!important;padding-top:0!important;margin-top:0!important;min-height:0;display:flex!important;width:100%;align-items:center;justify-content:space-between;gap:8px}
+body.pro .kbx-foot .who-chip.none{display:none!important}
+body.pro .kbx-foot .who-chip{font-size:11.5px;transform:scale(.95);transform-origin:left center}
+body.pro .kbx-next{height:26px!important;padding:0 10px!important;font-size:11.5px!important;margin-left:auto!important;display:inline-flex!important;align-items:center}
+body.pro .kb-col.kb-done .kb-card.kbx{padding:9px 12px!important;opacity:.78}
+body.pro .kb-col.kb-done .kb-card.kbx:hover{opacity:1}
+body.pro .kb-col.kb-done .kbx-meta,body.pro .kb-col.kb-done .kbx-d,body.pro .kb-col.kb-done .kbx-bar,body.pro .kb-col.kb-done .kbx-foot{display:none!important}
+body.pro .kb-col.kb-done .kbx-t{color:#C9C9CF}
+body.pro .kb-col.kb-done .kbx-t::before{content:'✓';color:#5BD68A;margin-right:6px;font-weight:700}
+
+/* Launch PRO: доска уже — колонки фиксированной ширины, отделы по содержимому */
+body.pro .kb-dbtn{flex:0 1 auto!important;max-width:none!important}
+body.pro .kb-board{justify-content:flex-start!important}
+body.pro .kb-board>.kb-col,body.pro .kb-board .kb-col{flex:0 0 300px!important;width:300px!important;min-width:0!important;max-width:300px!important}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="/config.js"></script>
