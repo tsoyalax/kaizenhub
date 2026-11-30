@@ -3405,7 +3405,7 @@ body.pro .w12-hero{display:none!important}
   body.pro-top .top .tabs button[aria-current="page"]{color:var(--ink);background:color-mix(in srgb,var(--ink) 8%,transparent)}
   body.pro-top .top .crumb,body.pro-top .top .top-title,body.pro-top .top .m-title{display:none!important}
   body.pro-top #app{padding-left:24px!important;padding-right:24px!important}
-  body.pro-top .ip-add,body.pro-top .w12-dnew{display:none!important}
+  body.pro-top .w12-dnew{display:none!important}
 }
 .pro-acts{display:flex;align-items:center;gap:8px;flex:none}
 .pro-plus{width:38px;height:38px;border-radius:10px;border:0;background:var(--ink);color:var(--bg);display:grid;place-items:center;cursor:pointer}.pro-plus svg{width:18px;height:18px}
@@ -3659,6 +3659,22 @@ body.pro .in-drawer .kb-in header b{color:#BFD8FF!important}body.pro .in-drawer 
 /* Pro: шапка-меню — фиксированная во всю ширину, прижата к самому верху */
 body.pro-top .top{position:sticky!important;top:0!important;margin:0!important;width:100%!important;max-width:none!important;left:0;right:0;border-radius:0!important;border:0!important;border-bottom:1px solid #1E1E22!important;background:rgba(11,11,13,.88)!important;backdrop-filter:blur(16px);z-index:50;box-shadow:none!important}
 .cov-m{max-height:calc(100vh - 60px);overflow:auto}.cov-o{text-shadow:0 1px 3px rgba(0,0,0,.6)}
+
+/* Pro: «+» в «К выполнению», окно «Новая задача» / «Новое направление», плашка направлений в стиле приложения */
+.kb-col header>div{flex:1}.kb-plus{order:2;margin-left:auto;width:28px;height:28px;border-radius:9px;border:1px solid var(--line);background:var(--surface-2);color:var(--ink);font-size:18px;line-height:1;display:grid;place-items:center;cursor:pointer}
+.kb-plus:hover{border-color:var(--line-strong);background:#232328}
+.kn-m{max-width:560px}.kn-f{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}.kn-f label{display:grid;gap:6px;font-size:12px;font-weight:600;color:var(--muted)}
+.kn-f .kn-w{grid-column:1/-1}.kn-f input,.kn-f select,.kn-f textarea{font:inherit;font-size:14px;font-weight:400;color:var(--ink);background:var(--surface-2);border:1px solid var(--line);border-radius:10px;padding:10px 12px;min-height:42px;box-sizing:border-box;width:100%}
+.kn-f textarea{resize:vertical;min-height:80px}.kn-f input:focus,.kn-f select:focus,.kn-f textarea:focus{outline:none;border-color:var(--line-strong)}
+.kn-act{display:flex;justify-content:flex-end;gap:8px;margin-top:4px}.kn-act button{height:40px;padding:0 16px}
+@media (max-width:560px){.kn-f{grid-template-columns:1fr}}
+body.pro-top .ip-row{background:#151517!important;border:1px solid #26262B!important;border-radius:18px!important;padding:6px!important;gap:4px;box-shadow:0 16px 40px rgba(0,0,0,.55)!important}
+body.pro-top .ip-row .ip-chip{color:#A3A3AC!important;font-weight:500;border-radius:12px!important;height:38px;padding:0 14px!important;display:inline-flex;align-items:center;gap:8px}
+body.pro-top .ip-row .ip-chip b{font-weight:600}
+body.pro-top .ip-row .ip-chip.on{background:#232328!important;color:#F1F1F3!important;box-shadow:inset 0 0 0 1px #34343B!important}
+body.pro-top .ip-row .ip-chip.on .ip-wk{color:#A3A3AC!important}
+body.pro-top .ip-row .ip-add{display:grid!important;place-items:center;flex:none;width:38px!important;height:38px!important;border-radius:12px!important;border:1px dashed #3A3A42!important;background:transparent!important;color:#D6D6DB!important;font-size:18px;margin-left:4px}
+body.pro-top .ip-row .ip-add:hover{border-style:solid!important;background:#1C1C20!important}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="/config.js"></script>
@@ -3932,7 +3948,7 @@ document.addEventListener('click', e => {
   const ct = e.target.closest?.('[data-ipcat]'); if (ct){ const c = ct.dataset.ipcat; ui.infoAll = false; ui.ipNew = false; ui.ipCatForce = null; const f = infoBoards().find(p => (c === 'life') === isLifeP(p) && !w12Hidden(p)); if (f) ui.prodProject = f.id; else { ui.ipCatForce = c; ui.ipNew = true; } render(); return; }
   const s = e.target.closest?.('[data-ipsel]'); if (s){ ui.ipCatForce = null; ui.prodProject = s.dataset.ipsel; ui.infoAll = false; ui.ctCycle = null; render(); return; }
   if (e.target.closest?.('[data-ipall]')){ ui.infoAll = true; render(); return; }
-  if (e.target.closest?.('[data-ipnew]')){ ui.ipNew = true; render(); $('#ipName')?.focus(); return; }
+  if (e.target.closest?.('[data-ipnew]')){ if (PRO && document.body.classList.contains('pro-top')){ openIpNew(); return; } ui.ipNew = true; render(); $('#ipName')?.focus(); return; }
   if (e.target.closest?.('[data-ipcancel]')){ ui.ipNew = false; render(); }
 });
 // «+ Направление»: в рабочем пространстве — новое направление «12 недель» со стартом в выбранный день и сразу доской недели 1;
@@ -5459,7 +5475,8 @@ function render(){
   try { renderSide(); } catch(e) {}
   setTimeout(() => { try { paintReviewBadge(); } catch(e) {} }, 0);
   try { paintPhoneHead(); } catch(e) {}
-  try { const vn = $('#viewName'); if (vn) vn.textContent = ({ production:'Производство', templates:'Настройки', internal:'Внутренние задачи' })[ui.view] || MNAV[ui.view]?.[0] || ''; } catch(e) {}
+  if (PRO) document.querySelectorAll('[data-view="production"]').forEach(b => { if (b.textContent.trim() === 'Производство') b.textContent = 'Главная'; });   // в Launch PRO «Производство» называется «Главная»
+  try { const vn = $('#viewName'); if (vn) vn.textContent = ({ production:PRO ? 'Главная' : 'Производство', templates:'Настройки', internal:'Внутренние задачи' })[ui.view] || MNAV[ui.view]?.[0] || ''; } catch(e) {}
   paintSpace(); rememberView();
   document.body.dataset.view = ui.view;
   document.body.classList.toggle('focus-area', focusOn()); if (focusOn()) document.title = `${areaById(focusId()).name} — KaizenHub`; document.body.classList.toggle('pro', PRO); if (PRO) document.title = 'Launch PRO';
@@ -5477,7 +5494,7 @@ function render(){
   if (ui.open) renderDrawer();
   try { paintPage(); } catch(e) {}
   paintSelect();
-  renderMobileNav(); paintMeBtn(); try { proFeed(); } catch(e) { console.warn(e); } try { proTop(); } catch(e) { console.warn(e); } try { proInbox(); } catch(e) { console.warn(e); } try { paintProM(); } catch(e) { console.warn(e); }
+  renderMobileNav(); paintMeBtn(); try { proFeed(); } catch(e) { console.warn(e); } try { proTop(); } catch(e) { console.warn(e); } try { proInbox(); } catch(e) { console.warn(e); } try { paintProM(); } catch(e) { console.warn(e); } try { ipRowKeep(); } catch(e) {}
   if (!GUEST && !$('#spPick')) try { maybePick(); } catch(e) {}
 }
 
@@ -6681,7 +6698,7 @@ const PM_I = {
   plus:'<path d="M12 5v14M5 12h14"/>', filter:'<path d="M3 5h18l-7 8v6l-4-2v-4z"/>', check:'<path d="M5 12.5 10 17l9-10"/>',
   undo:'<path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/>', chev:'<path d="m9 6 6 6-6 6"/>', down:'<path d="m6 9 6 6 6-6"/>'
 };
-const PM_TITLE = { production:'Задачи', w12:'Дорожная карта', rating:'Рейтинг' };
+const PM_TITLE = { production:'Главная', w12:'Дорожная карта', rating:'Рейтинг' };
 function paintProM(){
   const on = proM(); document.body.classList.toggle('pro-m', on);
   let top = document.getElementById('pmTop'), nav = document.getElementById('pmNav'), fab = document.getElementById('pmFab');
@@ -6696,7 +6713,7 @@ function paintProM(){
     ${canAddT ? `<button type="button" class="icon-btn pm-ib" data-pmadd aria-label="Новая задача">${pmSvg(PM_I.plus)}</button>` : ''}`;
   const inMore = !['production', 'w12'].includes(ui.view);
   const tab = (v, ico, label) => `<button type="button" data-pmview="${v}" aria-current="${ui.view === v ? 'page' : 'false'}">${pmSvg(ico)}<span>${label}</span></button>`;
-  nav.className = "pm-nav mnav"; nav.innerHTML = tab('production', PM_I.tasks, 'Задачи') + (db.prefs?.life ? '' : tab('w12', PM_I.map, 'Карта'))
+  nav.className = "pm-nav mnav"; nav.innerHTML = tab('production', PM_I.tasks, 'Главная') + (db.prefs?.life ? '' : tab('w12', PM_I.map, 'Карта'))
     + `<button type="button" data-pmmore aria-current="${inMore ? 'page' : 'false'}">${pmSvg(PM_I.more)}<span>${inMore ? esc(MNAV[ui.view]?.[0] || 'Ещё') : 'Ещё'}</span></button>`;
   fab?.remove();
 }
@@ -7618,6 +7635,11 @@ document.addEventListener('click', e => { const b = e.target.closest?.('[data-mg
 
 // ---------- Pro на компьютере: без боковой панели — разделы в шапке, справа «+» (новое направление) и меню пространства и профиля ----------
 // «Входящие» в Pro: плавающая кнопка внизу справа и выезжающая панель (туда бросают заметки — Claude разбирает на задачи)
+// ряд направлений не прыгает: после перерисовки выбранная вкладка остаётся на виду, прокрутка ряда сохраняется
+let ipRowX = 0;
+document.addEventListener('scroll', e => { if (e.target?.classList?.contains('ip-row')) ipRowX = e.target.scrollLeft; }, true);
+function ipRowKeep(){ const r = document.querySelector('.ip-row'); if (!r) return; r.scrollLeft = ipRowX; const on = r.querySelector('.ip-chip.on');
+  if (on){ const a = on.offsetLeft, b = a + on.offsetWidth; if (a < r.scrollLeft || b > r.scrollLeft + r.clientWidth) r.scrollLeft = Math.max(0, a - 12); } }
 function proInbox(){
   const on = PRO && !GUEST && !(typeof proM === 'function' && proM()) && isInfo() && ui.view === 'production';
   const boards = on ? (infoAllOn() ? catBoards() : [infoBoard()]).filter(p => p && canEditProject(p) && !w12Past(p)) : [];
@@ -7642,7 +7664,7 @@ function proTop(){
   const on = PRO && !GUEST && !(typeof proM === 'function' && proM()); document.body.classList.toggle('pro-top', on);
   let box = document.getElementById('proActs'); if (!on){ box?.remove(); return; }
   if (!box){ top.insertAdjacentHTML('beforeend', '<div class="pro-acts" id="proActs"></div>'); box = document.getElementById('proActs'); }
-  const canNew = isInfo() && ['production', 'w12', 'content'].includes(ui.view);
+  const canNew = isInfo() && ['w12', 'content'].includes(ui.view);   // на «Главной» «+» — в плашке направлений внизу
   box.innerHTML = `${canNew ? `<button type="button" class="pro-plus" data-pronew title="${ui.view === 'w12' ? 'Новое направление 12 недель' : 'Новое направление'}" aria-label="Новое направление"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>` : ''}
     ${(() => { const t = isInfo() ? rtTier(w12()) : null; return t ? `<button type="button" class="pro-rank" data-view-go="rating" title="Рейтинг: ${t[3]}"><img src="/ranks/${t[1]}.png" alt=""><span>${t[3]}</span></button>` : ''; })()}
     <button type="button" class="pro-me" data-pmspaces title="Пространства и профиль"><i style="--c:${spColor(SPACE)}">${spIco(spIcon(SPACE))}</i><span>${esc(spaceName())}</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>`;
@@ -7694,7 +7716,22 @@ const COVER_ART = (() => {
   const lg = (id, a, b, v = true) => `<linearGradient id="${id}" x1="0" y1="0" x2="${v ? 0 : 1}" y2="${v ? 1 : 0}"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient>`;
   const rnd = (n, seed) => { let x = seed; return Array.from({ length:n }, () => (x = (x * 9301 + 49297) % 233280) / 233280); };
   const stars = (n, seed, h = H) => { const r = rnd(n * 3, seed); return Array.from({ length:n }, (_, i) => `<circle cx="${(r[i * 3] * W).toFixed(0)}" cy="${(r[i * 3 + 1] * h).toFixed(0)}" r="${(0.6 + r[i * 3 + 2] * 1.6).toFixed(1)}" fill="#fff" opacity="${(0.3 + r[i * 3 + 2] * 0.6).toFixed(2)}"/>`).join(''); };
+  const blur = (id, d) => `<filter id="${id}" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="${d}"/></filter>`;
+  const rg = (id, a, b, cx = '35%', cy = '30%') => `<radialGradient id="${id}" cx="${cx}" cy="${cy}" r="70%"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></radialGradient>`;
+  const stylish = {
+    aurora:['Сияние', svg(blur('b', 70), `<rect width="${W}" height="${H}" fill="#07080F"/><g filter="url(#b)"><ellipse cx="300" cy="120" rx="380" ry="130" fill="#2EE6A8" opacity=".55"/><ellipse cx="820" cy="80" rx="420" ry="120" fill="#6A5CFF" opacity=".6"/><ellipse cx="1320" cy="160" rx="360" ry="140" fill="#FF5FA2" opacity=".45"/><ellipse cx="1000" cy="330" rx="420" ry="110" fill="#1FB6FF" opacity=".35"/></g>${stars(60, 31)}`)],
+    synth:['Ретро', svg(lg('s', '#FFD36E', '#FF4F8B') + lg('sky', '#160B2E', '#3A0F4A'), `<rect width="${W}" height="${H}" fill="url(#sky)"/>${stars(50, 41, 200)}<circle cx="800" cy="250" r="150" fill="url(#s)"/>${[0, 1, 2, 3, 4, 5].map(i => `<rect x="600" y="${215 + i * 16}" width="400" height="${3 + i * 1.4}" fill="#3A0F4A"/>`).join('')}
+      <rect y="270" width="${W}" height="130" fill="#14061F"/>${Array.from({ length:13 }, (_, i) => `<line x1="${800 + (i - 6) * 70}" y1="270" x2="${800 + (i - 6) * 420}" y2="400" stroke="#FF4FD8" stroke-width="2" opacity=".55"/>`).join('')}${[0, 1, 2, 3, 4, 5].map(i => `<line x1="0" x2="${W}" y1="${272 + Math.pow(i, 1.8) * 9}" y2="${272 + Math.pow(i, 1.8) * 9}" stroke="#FF4FD8" stroke-width="2" opacity=".5"/>`).join('')}`)],
+    bauhaus:['Баухаус', svg('', `<rect width="${W}" height="${H}" fill="#1E1B18"/><circle cx="220" cy="200" r="150" fill="#E2A23B"/><rect x="380" y="60" width="220" height="280" fill="#C8472F"/><path d="M640 340 A160 160 0 0 1 960 340Z" fill="#2F5D8A"/><circle cx="1080" cy="140" r="70" fill="#EDE4D3"/><rect x="1180" y="200" width="300" height="140" fill="#E2A23B"/><path d="M1180 200 A150 150 0 0 1 1480 200Z" fill="#2F5D8A"/><rect x="980" y="250" width="160" height="90" fill="#EDE4D3" opacity=".9"/><circle cx="520" cy="200" r="46" fill="#1E1B18"/>`)],
+    topo:['Рельеф', svg(lg('a', '#0F1A1A', '#1B2E2A'), `<rect width="${W}" height="${H}" fill="url(#a)"/>${Array.from({ length:16 }, (_, i) => { const k = i * 22; return `<path d="M${-100} ${60 + k} C 250 ${-20 + k * 1.2}, 520 ${180 + k}, 820 ${80 + k * 1.1} S 1350 ${-10 + k}, 1700 ${110 + k}" fill="none" stroke="#7FE0C0" stroke-width="1.4" opacity="${(0.12 + i * 0.03).toFixed(2)}"/>`; }).join('')}${Array.from({ length:7 }, (_, i) => `<ellipse cx="1260" cy="230" rx="${40 + i * 36}" ry="${22 + i * 20}" fill="none" stroke="#7FE0C0" stroke-width="1.4" opacity="${(0.5 - i * 0.05).toFixed(2)}"/>`).join('')}`)],
+    memphis:['Мемфис', svg('', `<rect width="${W}" height="${H}" fill="#1A1A22"/>${(() => { const r = rnd(240, 51); const cols = ['#FF6B9A', '#FFD166', '#4ECDC4', '#A78BFA', '#F4F1EA']; let o = ''; for (let i = 0; i < 46; i++){ const x = r[i * 5] * W, y = r[i * 5 + 1] * H, c = cols[Math.floor(r[i * 5 + 2] * 5)], k = Math.floor(r[i * 5 + 3] * 4), z = 10 + r[i * 5 + 4] * 22;
+      o += k === 0 ? `<circle cx="${x.toFixed(0)}" cy="${y.toFixed(0)}" r="${(z / 2).toFixed(0)}" fill="${c}"/>` : k === 1 ? `<path d="M${x.toFixed(0)} ${y.toFixed(0)} l${z.toFixed(0)} ${(z * 1.6).toFixed(0)} l${(-z * 2).toFixed(0)} 0Z" fill="none" stroke="${c}" stroke-width="4"/>` : k === 2 ? `<path d="M${x.toFixed(0)} ${y.toFixed(0)} q12 -14 24 0 t24 0 t24 0" fill="none" stroke="${c}" stroke-width="5" stroke-linecap="round"/>` : `<rect x="${x.toFixed(0)}" y="${y.toFixed(0)}" width="${z.toFixed(0)}" height="${z.toFixed(0)}" fill="${c}" transform="rotate(${(r[i] * 60).toFixed(0)} ${x.toFixed(0)} ${y.toFixed(0)})"/>`; } return o; })()}`)],
+    orbs:['Сферы', svg(rg('o1', '#C9B6FF', '#3B2A8A') + rg('o2', '#9EF0E0', '#14695C') + rg('o3', '#FFC2A8', '#8A3A22') + blur('sh', 18), `<rect width="${W}" height="${H}" fill="#0D0C14"/><g filter="url(#sh)" opacity=".5"><ellipse cx="420" cy="350" rx="150" ry="22" fill="#000"/><ellipse cx="900" cy="370" rx="100" ry="16" fill="#000"/><ellipse cx="1260" cy="345" rx="170" ry="24" fill="#000"/></g><circle cx="420" cy="200" r="140" fill="url(#o1)"/><circle cx="900" cy="270" r="90" fill="url(#o2)"/><circle cx="1260" cy="180" r="160" fill="url(#o3)"/>`)],
+    rays:['Лучи', svg(rg('c', '#FFB86B', '#2A1408', '50%', '100%'), `<rect width="${W}" height="${H}" fill="url(#c)"/>${Array.from({ length:24 }, (_, i) => { const a1 = Math.PI * (i / 24), a2 = Math.PI * ((i + 0.5) / 24); return `<path d="M800 420 L${(800 - Math.cos(a1) * 2000).toFixed(0)} ${(420 - Math.sin(a1) * 2000).toFixed(0)} L${(800 - Math.cos(a2) * 2000).toFixed(0)} ${(420 - Math.sin(a2) * 2000).toFixed(0)}Z" fill="#FFF3DC" opacity=".08"/>`; }).join('')}<circle cx="800" cy="420" r="120" fill="#FFE2A8" opacity=".9"/>`)],
+    liquid:['Жидкость', svg(lg('a', '#0E0E18', '#1C1030') + blur('g', 6), `<rect width="${W}" height="${H}" fill="url(#a)"/><g filter="url(#g)"><path d="M120 260 C 160 120, 360 60, 480 150 S 640 330, 520 360 S 80 400, 120 260Z" fill="#FF7AB6" opacity=".8"/><path d="M700 120 C 820 20, 1040 60, 1080 170 S 980 330, 840 300 S 580 220, 700 120Z" fill="#7C6CF6" opacity=".85"/><path d="M1200 280 C 1220 160, 1420 120, 1500 220 S 1480 390, 1340 380 S 1180 360, 1200 280Z" fill="#4ED8C8" opacity=".8"/></g>`)],
+  };
   return {
+    ...stylish,
     mountains:['Горы', svg(lg('a', '#1B2A44', '#3E5A73'), `<rect width="${W}" height="${H}" fill="url(#a)"/><circle cx="1240" cy="110" r="46" fill="#F3E9D2" opacity=".9"/>${stars(40, 3, 200)}
       <path d="M0 300 L220 170 L380 260 L560 120 L760 280 L940 160 L1140 290 L1320 150 L1600 270 V400 H0Z" fill="#2B3F57"/>
       <path d="M0 340 L180 250 L360 320 L520 230 L720 330 L900 240 L1100 340 L1300 250 L1600 330 V400 H0Z" fill="#1F2E42"/>
@@ -8404,8 +8441,8 @@ function kanbanHtml(boards, all = false){
   const sideHtml = (PRO && !GUEST && !(typeof proM === 'function' && proM()) ? '' : inboxColHtml(boards.filter(p => canEditProject(p)))) + (!PRO && p0 && !GUEST && (canEditProject(p0) || p0.is_maintenance) ? repColHtml(p0) : '');
   return filters + `<div class="pf-board kb-board">${sideHtml ? `<div class="kb-side">${sideHtml}</div>` : ''}${KB_COLS.map(([k, label]) => { const list = shown.filter(i => i.st === k);
     const open = ui.kbOpen === k; const vis = k === 'done' && !open ? list.slice(0, LIM) : list;
-    return `<section class="pf-col kb-col kb-${k}" data-kbcol="${k}" aria-label="${label}"><header><div><b>${label}</b>${(() => { const sub = list.reduce((m, i) => m + (taskFor(i.p.id, i.s.id, i.x.id)?.checklist || []).filter(c => k === 'done' || !c.done).length, 0); return `<span class="kb-n" title="Задач: ${list.length}, подзадач: ${sub}">${list.length + sub}</span>`; })()}</div></header>
-      <div class="pf-cards">${k === 'todo' ? addForm : ''}${vis.map(card).join('') || '<p class="hint kb-empty">Пока пусто</p>'}${vis.length < list.length ? `<button type="button" class="ghost ct-more" data-kbmore="${k}">Показать все (${list.length})</button>` : ''}</div></section>`; }).join('')}</div>`;
+    return `<section class="pf-col kb-col kb-${k}" data-kbcol="${k}" aria-label="${label}"><header><div><b>${label}</b>${PRO && k === 'todo' && canAdd && addDepts.length ? `<button type="button" class="kb-plus" data-kbnew="${p0.id}" title="Новая задача" aria-label="Новая задача">+</button>` : ''}${(() => { const sub = list.reduce((m, i) => m + (taskFor(i.p.id, i.s.id, i.x.id)?.checklist || []).filter(c => k === 'done' || !c.done).length, 0); return `<span class="kb-n" title="Задач: ${list.length}, подзадач: ${sub}">${list.length + sub}</span>`; })()}</div></header>
+      <div class="pf-cards">${k === 'todo' && !PRO ? addForm : ''}${vis.map(card).join('') || '<p class="hint kb-empty">Пока пусто</p>'}${vis.length < list.length ? `<button type="button" class="ghost ct-more" data-kbmore="${k}">Показать все (${list.length})</button>` : ''}</div></section>`; }).join('')}</div>`;
 }
 document.addEventListener('click', e => { const a = e.target.closest?.('[data-kbdeptadd]'); if (!a) return; const p = projById(a.dataset.kbdeptadd); if (!p || !canEditProject(p)) return;
   askText('Новый отдел', '', v => { const nm = v.trim().slice(0, 40); if (!nm) return; let s = p.stages.find(y => !isMaint(y) && norm(y.name) === norm(nm));
@@ -8428,6 +8465,46 @@ document.addEventListener('click', e => {
   const ic = e.target.closest('[data-dlic]'); if (ic){ setDeptLook(name, { i:ic.dataset.dlic }); return; }
   if (e.target.closest('[data-dlreset]')) setDeptLook(name, null);
 }, true);
+// Pro: «+ Новое направление» из плашки внизу — окном (та же форма #ipNew)
+function openIpNew(){
+  const life = !!db.prefs?.life;
+  layer.innerHTML = `<div class="backdrop" data-close></div><div class="modal kn-m" role="dialog" aria-modal="true" aria-labelledby="ipnT">
+    <div class="mg-allh"><div><h2 id="ipnT">${life ? 'Новая доска' : 'Новое направление'}</h2><p class="lead">${life ? 'Отдельная доска со своими задачами' : '12 недель со своей целью — доска недели 1 появится сразу'}</p></div><button class="icon-btn" data-close aria-label="Закрыть">×</button></div>
+    <form id="ipNew" class="kn-f"><label>Название<input id="ipName" required maxlength="40" placeholder="${life ? 'Например, Здоровье' : 'Например, VPN Media'}"></label>
+      <label>Старт<input type="date" id="ipStart" value="${today()}"></label><input type="hidden" id="ipKind" value="${life ? 'life' : 'work'}">
+      <div class="kn-act"><button type="button" class="ghost" data-close>Отмена</button><button class="primary">Создать</button></div></form></div>`;
+  setTimeout(() => $('#ipName')?.focus(), 0);
+}
+document.addEventListener('submit', e => { if (e.target.id === 'ipNew' && e.target.closest('.kn-m')) setTimeout(() => { layer.innerHTML = ''; }, 0); });
+// Pro: «Новая задача» — окно со всеми полями сразу: название, описание, отдел, тип, ответственный, срок, приоритет
+function openKbNew(pid){
+  const p = projById(pid); if (!p || !canEditProject(p)) return; const ds = kbDeptStages(p); if (!ds.length) return;
+  const def = ds.find(s => norm(s.name) === ui.kbDept)?.id || ui.kbAddDept || ds[0].id;
+  layer.innerHTML = `<div class="backdrop" data-close></div><div class="modal kn-m" role="dialog" aria-modal="true" aria-labelledby="knT">
+    <div class="mg-allh"><div><h2 id="knT">Новая задача</h2><p class="lead">${esc(p.name)} · попадёт в «К выполнению»</p></div><button class="icon-btn" data-close aria-label="Закрыть">×</button></div>
+    <form class="kn-f" data-kbnewf="${p.id}">
+      <label class="kn-w">Что сделать<input name="t" required maxlength="200" placeholder="Например, снять 3 рилса про запуск"></label>
+      <label class="kn-w">Описание<textarea name="d" rows="3" placeholder="Подробности, ссылки, критерии готовности — по желанию"></textarea></label>
+      <label>Отдел<select name="s">${ds.map(s => `<option value="${s.id}" ${s.id === def ? 'selected' : ''}>${esc(s.name)}</option>`).join('')}</select></label>
+      ${isLifeP(p) ? '' : `<label>Тип<select name="ty">${Object.entries(KB_TYPES).map(([k, l]) => `<option value="${k}" ${(ui.kbType || 'oper') === k ? 'selected' : ''}>${l}</option>`).join('')}</select></label>`}
+      <label>Ответственный<select name="w">${peopleOpts('', 'Не назначен')}</select></label>
+      <label>Приоритет<select name="pr"><option value="">Без приоритета</option>${Object.entries(TPRI).map(([k, v]) => `<option value="${k}">${esc(v[0] || v)}</option>`).join('')}</select></label>
+      <label>Начало<input type="date" name="a"></label><label>Срок<input type="date" name="b"></label>
+      <div class="kn-act kn-w"><button type="button" class="ghost" data-close>Отмена</button><button class="primary">Создать задачу</button></div></form></div>`;
+  setTimeout(() => layer.querySelector('[name=t]')?.focus(), 0);
+}
+document.addEventListener('click', e => { const b = e.target.closest?.('[data-kbnew]'); if (!b) return; e.preventDefault(); e.stopPropagation(); openKbNew(b.dataset.kbnew); }, true);
+document.addEventListener('submit', e => {
+  const f = e.target.closest?.('[data-kbnewf]'); if (!f) return; e.preventDefault();
+  const p = projById(f.dataset.kbnewf); if (!p || !canEditProject(p)) return; const v = n => f.querySelector(`[name=${n}]`)?.value?.trim() || '';
+  const title = v('t'); if (!title) return; const s = p.stages.find(y => y.id === v('s')); if (!s) return;
+  const nx = { id:uid(), name:title, done:false, at:new Date().toISOString() }; if (v('ty') === 'strat') nx.ttype = 'strat';
+  let a = v('a'), b = v('b'); if (a && !b) b = a; if (a && b && a > b) [a, b] = [b, a];
+  (s.subs = s.subs || []).push(nx); ui.kbAddDept = s.id;
+  if (v('d') || v('w') || v('pr') || b){ db.tasks = db.tasks || []; const t = makeTask({ project_id:p.id, stage_id:s.id, substage_id:nx.id, title, description:v('d'), assignee_id:v('w') || null });
+    if (b) t.due_date = b; if (a && a !== b) t.start_date = a; if (v('pr')) t.priority = v('pr'); db.tasks.push(t); }
+  addLog(p, `Добавлена задача «${title}» в отдел «${s.name}»`); layer.innerHTML = ''; commit(); render(); toast(`Задача «${title}» добавлена`);
+});
 function kbMove(key, st){
   const [pid, sid, xid] = key.split('|'); const p = projById(pid); const s = p?.stages.find(y => y.id === sid); const x = s?.subs?.find(y => y.id === xid);
   if (!x || !canMoveKb(p)) return; const was = kbStatus(p, s, x); if (was === st) return;
@@ -9757,7 +9834,7 @@ function renderSide(){
   el.hidden = !(pinned || sideOpen); $('#sideBack').hidden = pinned || !sideOpen;
   $('#sideBtn')?.setAttribute('aria-expanded', String(pinned || sideOpen));
   if (el.hidden) return;
-  const label = v => v === 'production' ? 'Производство' : v === 'templates' ? 'Настройки' : v === 'internal' ? 'Внутренние задачи' : (MNAV[v]?.[0] || v);
+  const label = v => v === 'production' ? (PRO ? 'Главная' : 'Производство') : v === 'templates' ? 'Настройки' : v === 'internal' ? 'Внутренние задачи' : (MNAV[v]?.[0] || v);
   const all = GUEST ? [] : sideSpaces();
   const cur = all.find(x => x.cur) || { name:mainName(), color:spColor(''), icon:spIcon('') };
   el.innerHTML = `${GUEST ? '' : areaBar()}<div class="side-head"><span class="side-sp" style="--c:${cur.color}"><span class="side-sp-ico">${spIco(GUEST ? 'briefcase' : cur.icon)}</span><b>${esc(GUEST ? 'Мои проекты' : cur.name)}</b></span>
@@ -9951,8 +10028,8 @@ document.addEventListener('click', e => {
     if (Math.abs(acc) > 230){ const d = acc > 0 ? 1 : -1; acc = 0; clearTimeout(snap); go(d); }
   }, { passive:true });
   document.addEventListener('touchstart', e => { const t = e.touches[0]; tx = t.clientX; ty = t.clientY; }, { passive:true });
-  document.addEventListener('touchmove', e => { if (off() || !e.target.closest?.('.top, #side, .ip-row')) return; const t = e.touches[0]; const dx = t.clientX - tx; if (Math.abs(dx) > 12 && Math.abs(t.clientY - ty) < 40) drag(Math.max(-180, Math.min(180, -dx * .6))); }, { passive:true });
-  document.addEventListener('touchend', e => { if (off() || !e.target.closest?.('.top, #side, .ip-row')) return; const t = e.changedTouches[0]; const dx = t.clientX - tx, dy = t.clientY - ty;
+  document.addEventListener('touchmove', e => { if (off() || !e.target.closest?.('.top, #side') || e.target.closest?.('.ip-row, .pro-tabs, nav, [role=tablist]')) return; const t = e.touches[0]; const dx = t.clientX - tx; if (Math.abs(dx) > 12 && Math.abs(t.clientY - ty) < 40) drag(Math.max(-180, Math.min(180, -dx * .6))); }, { passive:true });
+  document.addEventListener('touchend', e => { if (off() || !e.target.closest?.('.top, #side') || e.target.closest?.('.ip-row, .pro-tabs, nav, [role=tablist]')) return; const t = e.changedTouches[0]; const dx = t.clientX - tx, dy = t.clientY - ty;
     if (Math.abs(dx) > 90 && Math.abs(dy) < 50) go(dx < 0 ? 1 : -1); else release(); }, { passive:true });
 })();
 function switchSpace(id){

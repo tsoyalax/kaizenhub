@@ -44,7 +44,7 @@ const dump = w => { const o = {}; for (let i = 0; i < w.localStorage.length; i++
   assert.ok(E('PRO') && E('proM()') && d.body.classList.contains('pro-m')); ok('Pro на узком экране включает мобильную версию (body.pro-m)');
   assert.ok($('#pmTop') && $('#pmNav') && $('[data-pmbell]')); ok('своя шапка с колокольчиком и нижнее меню');
   const tabs = [...d.querySelectorAll('#pmNav button')].map(b => b.textContent.trim());
-  assert.deepEqual(tabs, ['Задачи', 'Карта', 'Ещё']); ok('нижнее меню: «Задачи», «Карта», «Ещё»');
+  assert.deepEqual(tabs, ['Главная', 'Карта', 'Ещё']); ok('нижнее меню: «Главная», «Карта», «Ещё»');
   assert.ok($('.pm-seg.kind-seg') && $('#pmTop [data-pmadd]') && !$('#pmFab')); ok('«Задачи»: переключатель колонок, «+» в шапке (как в KaizenHub)');
   const cols = [...d.querySelectorAll('#pmKb [data-pmcol]')].map(c => c.dataset.pmcol);
   assert.deepEqual(cols, ['in', 'todo', 'doing', 'done']); ok('«Задачи» — канбан: Входящие, К выполнению, В работе, Готово');
