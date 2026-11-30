@@ -35,8 +35,7 @@ const dump = w => { const o = {}; for (let i = 0; i < w.localStorage.length; i++
   assert.ok(/Задача Ани/.test(H('app.textContent')) && !/Чужая задача/.test(H('app.textContent'))); ok('«Мои задачи»: только назначенные ему');
   H(`ui.view='mine'; render()`); await wait(300);
   { const w = H(`[...app.querySelectorAll('.kb-card')].map(c=>c.querySelector('.kbx-t').textContent+'|'+(c.querySelector('.who-chip')?.textContent||'')).join(';')`); assert.ok(/Задача Ани\|АИВы/.test(w)); } ok('на общей доске видно ответственного: своя задача — «Вы»');
-  g2.w.document.querySelector('[data-kbmine]').click(); await wait(200);
-  assert.equal(H(`[...app.querySelectorAll('.kb-card .kbx-t')].map(b=>b.textContent).join(';')`), 'Задача Ани'); ok('кнопка «Мои задачи» оставляет на доске только его задачи');
+  assert.ok(!g2.w.document.querySelector('[data-kbmine]')); ok('в Pro на доске нет кнопки «Мои задачи» — свои задачи в разделе «Мои задачи»');
   const x1 = H(`(()=>{ const b=[...app.querySelectorAll('.kb-card')].find(c=>/Задача Ани/.test(c.textContent)); b.querySelector('[data-kbnext]').click(); return 1; })()`); await wait(2500);
   assert.equal(E(`kbItems([infoBoard()]).find(i=>i.x.id==='x1').st`), 'doing'); ok('он перенёс карточку «В работу» — владелец видит это у себя');
   assert.deepEqual(g2.errors.filter(e => !/Not implemented/.test(e)), []); ok('без ошибок');
