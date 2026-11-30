@@ -3713,6 +3713,10 @@ body.pro .kb-col.kb-done .kbx-t::before{content:'✓';color:#5BD68A;margin-right
 body.pro .kb-dbtn{flex:0 1 auto!important;max-width:none!important}
 body.pro .kb-board{justify-content:flex-start!important}
 body.pro .kb-board>.kb-col,body.pro .kb-board .kb-col{flex:0 0 300px!important;width:300px!important;min-width:0!important;max-width:300px!important}
+
+/* Launch PRO: шапка — фиксированная, прижата к самому верху, во всю ширину, без скруглений */
+body.pro.side-pinned.pro-top .top,body.pro.pro-top .top{position:fixed!important;top:0!important;left:0!important;right:0!important;width:auto!important;max-width:none!important;margin:0!important;border-radius:0!important;border:0!important;border-bottom:1px solid #1E1E22!important;min-height:60px;padding:0 20px!important;background:rgba(11,11,13,.92)!important;backdrop-filter:blur(16px);box-shadow:none!important;z-index:60}
+body.pro.pro-top{padding-top:60px!important}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="/config.js"></script>
