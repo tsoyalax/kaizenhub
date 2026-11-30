@@ -3545,6 +3545,10 @@ body.pro-top .ip-row .ip-new{flex:none}
 .in-drawer{position:fixed;right:22px;bottom:78px;z-index:46;width:min(400px,calc(100vw - 44px));max-height:calc(100vh - 170px);overflow:auto;border-radius:18px;border:1px solid var(--line);background:var(--surface);box-shadow:0 20px 50px rgba(0,0,0,.55)}
 .in-drawer .kb-in{flex:none;width:auto;border:0!important;background:transparent!important;margin:0}
 .in-drawer .in-dx{position:absolute;top:10px;right:10px;z-index:1}
+
+.kb-whodd{align-self:stretch}.kb-whodd .pf-vbtn{height:100%;min-height:42px;border-radius:14px}.kb-whodd .pf-vbtn svg:first-child{color:var(--muted)}
+.kb-whodd .pf-vbtn.act{border-color:var(--ink)}.kb-whodd .pf-vmenu{left:0;right:auto;max-height:360px;overflow:auto;min-width:220px}
+.pf-vmenu small{margin-left:auto;font-size:12px;color:var(--muted)}.pf-vsep{height:1px;background:var(--line);margin:4px 6px}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="/config.js"></script>
@@ -4808,6 +4812,25 @@ function whoChipP(p, id){
 }
 // «Мои задачи» на доске: задача моя, если ответственный — я (своя доска) или моя запись в команде владельца (общая доска)
 const kbIsMine = i => { const id = i.x.cycle ? contentWho(i.p, i.s, i.x, taskFor(i.p.id, i.s.id, i.x.id)) : whoId(i.p, i.s, taskFor(i.p.id, i.s.id, i.x.id)); return !!id && (i.p._ext ? myTeamIds(i.p).includes(id) : id === ME); };
+// фильтр «Чьи задачи» на доске Pro: Все / Мои задачи / Не назначены / каждый человек (ui.kbWho: '' | 'me' | '-' | id)
+const kbWhoId = i => i.x.cycle ? contentWho(i.p, i.s, i.x, taskFor(i.p.id, i.s.id, i.x.id)) : whoId(i.p, i.s, taskFor(i.p.id, i.s.id, i.x.id));
+const kbWhoOk = i => { const w = ui.kbWho || ''; if (!w) return true; if (w === 'me') return kbIsMine(i); const id = kbWhoId(i); return w === '-' ? !id : id === w; };
+const kbWhoName = id => { const u = id && userById(id); return u ? (u.name || short(id)) : short(id) || 'Без имени'; };
+function kbWhoDD(items){
+  const open = items.filter(i => i.st !== 'done'); const cnt = f => open.filter(f).length;
+  const ids = [...new Set(open.map(kbWhoId).filter(Boolean))].filter(id => !(open.find(i => kbWhoId(i) === id && kbIsMine(i))))
+    .sort((a, b) => kbWhoName(a).localeCompare(kbWhoName(b), 'ru'));
+  const w = ui.kbWho || ''; const label = !w ? 'Все задачи' : w === 'me' ? 'Мои задачи' : w === '-' ? 'Не назначены' : kbWhoName(w);
+  const row = (v, t, n, ico = '') => `<button type="button" role="menuitemradio" data-kbwho="${esc(v)}" aria-checked="${w === v}">${ico}<span>${esc(t)}</span><small>${n}</small></button>`;
+  return `<span class="pf-views kb-whodd"><button type="button" class="pf-vbtn${w ? ' act' : ''}" data-whodd aria-expanded="${!!ui.whoDD}" aria-haspopup="menu" title="Чьи задачи показать">${kbxI('me')}<span>${esc(label)}</span><svg class="pf-vch" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>${ui.whoDD ? `<span class="pf-vmenu" role="menu">
+    ${row('', 'Все задачи', open.length)}${row('me', 'Мои задачи', cnt(kbIsMine))}<span class="pf-vsep"></span>
+    ${ids.map(id => row(id, kbWhoName(id), cnt(i => kbWhoId(i) === id))).join('')}${cnt(i => !kbWhoId(i)) ? row('-', 'Не назначены', cnt(i => !kbWhoId(i))) : ''}</span>` : ''}</span>`;
+}
+document.addEventListener('click', e => {
+  if (e.target.closest?.('[data-whodd]')){ e.preventDefault(); e.stopPropagation(); ui.whoDD = !ui.whoDD; render(); return; }
+  const b = e.target.closest?.('[data-kbwho]'); if (b){ e.preventDefault(); e.stopPropagation(); ui.kbWho = b.dataset.kbwho; ui.whoDD = false; try { localStorage.setItem('kz-kb-who', ui.kbWho); } catch(x) {} render(); return; }
+  if (ui.whoDD){ ui.whoDD = false; render(); }
+}, true);
 function whoChip(id){
   const u = id && userById(id);
   if (!u) return '<span class="who-chip none">Не назначен</span>';
@@ -6589,7 +6612,7 @@ function pmProduction(){
     ${KB_COLS.map(([k, l]) => `<button type="button" data-pmst="${k}" aria-pressed="${st === k}">${l === 'К выполнению' ? 'Сделать' : l}<span class="kb-n">${cnt(k)}</span></button>`).join('')}</span>`;
   const nF = (ui.kbType ? 1 : 0) + (ui.kbDue ? 1 : 0);
   const deptChips = `<div class="kb-depts pm-depts" role="group" aria-label="Отдел"><button type="button" class="kb-dbtn${!ui.kbDept ? ' on' : ''}" data-kbdept="" aria-pressed="${!ui.kbDept}"><span class="dept-tile kb-all" aria-hidden="true">${DEPT_SVG('<rect x="4" y="4" width="6" height="6" rx="1.5"/><rect x="14" y="4" width="6" height="6" rx="1.5"/><rect x="4" y="14" width="6" height="6" rx="1.5"/><rect x="14" y="14" width="6" height="6" rx="1.5"/>')}</span><b>Все отделы</b><small>${items.filter(i => i.st !== 'done').length} в работе</small></button>${depts.map(d => `<button type="button" class="kb-dbtn${ui.kbDept === norm(d) ? ' on' : ''}" data-kbdept="${esc(norm(d))}" aria-pressed="${ui.kbDept === norm(d)}" style="--kh:${kbHue(d)}">${deptIco(d)}<b>${esc(d)}</b><small>${items.filter(i => norm(i.s.name) === norm(d) && i.st !== 'done').length} в работе</small>${dLookBtn(d)}</button>`).join('')}
-    ${PRO ? '' : `<button type="button" class="kb-mine${ui.kbMine ? ' on' : ''}" data-kbmine aria-pressed="${!!ui.kbMine}">${kbxI('me')}<b>Мои</b><span>${items.filter(i => i.st !== 'done' && kbIsMine(i)).length}</span></button>`}
+    ${`<button type="button" class="kb-mine${ui.kbMine ? ' on' : ''}" data-kbmine aria-pressed="${!!ui.kbMine}">${kbxI('me')}<b>Мои</b><span>${items.filter(i => i.st !== 'done' && kbIsMine(i)).length}</span></button>`}
     <button type="button" class="kb-fbtn${nF ? ' act' : ''}" data-pmfilter aria-label="Фильтры"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16l-6 7.5V19l-4 1.5v-8z"/></svg>${nF ? `<span>${nF}</span>` : ''}</button></div>`;
   // канбан: колонки листаются пальцем вбок, вкладки сверху — где вы сейчас
   const sortDue = (a, b) => { const da = pmDue(a), dbb = pmDue(b); return (da ? 0 : 1) - (dbb ? 0 : 1) || da.localeCompare(dbb) || (PRI_W[taskFor(a.p.id, a.s.id, a.x.id)?.priority] ?? 2) - (PRI_W[taskFor(b.p.id, b.s.id, b.x.id)?.priority] ?? 2); };
@@ -8179,15 +8202,15 @@ function kbCardHtml({ p, s, x, st }, all, o = {}){
 }
 document.addEventListener('click', e => { const b = e.target.closest?.('[data-kbmine]'); if (!b) return; e.preventDefault(); e.stopPropagation(); ui.kbMine = !ui.kbMine; try { localStorage.setItem('kz-kb-mine', ui.kbMine ? '1' : ''); } catch(x) {} render(); }, true);
 try { if (localStorage.getItem('kz-kb-mine') === '1') ui.kbMine = true; } catch(x) {}
+try { ui.kbWho = localStorage.getItem('kz-kb-who') || ''; } catch(x) {}
 function kanbanHtml(boards, all = false){
-  if (PRO) ui.kbMine = false;   // в Pro «Мои задачи» — отдельный раздел, на доске фильтра нет
   const t0 = today(); const items = kbItems(boards);
   const depts = [...new Map([...items.map(i => [norm(i.s.name), i.s.name]), ...boards.flatMap(p => p.stages.filter(s => s.custom && !isMaint(s)).map(s => [norm(s.name), s.name]))]).values()];
   if (ui.kbDept && !depts.some(d => norm(d) === ui.kbDept)) ui.kbDept = '';
   const dueOf = i => { const t = taskFor(i.p.id, i.s.id, i.x.id); return t?.due_date || i.x.due_date || ''; };
   const wk = addDays(t0, 7);
   const dueOk = i => { const d = dueOf(i); return !ui.kbDue || (ui.kbDue === 'none' ? !d : !!d && i.st !== 'done' && (ui.kbDue === 'late' ? d < t0 : ui.kbDue === 'today' ? d <= t0 : d <= wk)); };
-  const base = items.filter(i => (!ui.kbMine || kbIsMine(i)) && (!ui.kbDept || norm(i.s.name) === ui.kbDept) && (!ui.kbType || kbTT(i.x) === ui.kbType));
+  const base = items.filter(i => (PRO ? kbWhoOk(i) : (!ui.kbMine || kbIsMine(i))) && (!ui.kbDept || norm(i.s.name) === ui.kbDept) && (!ui.kbType || kbTT(i.x) === ui.kbType));
   // ближайшие сроки — сверху колонки, без срока — внизу
   const shown = base.filter(dueOk).sort((a, b) => { const da = dueOf(a), db = dueOf(b); return (da ? 0 : 1) - (db ? 0 : 1) || da.localeCompare(db); });
   const cntD = k => base.filter(i => { const o = ui.kbDue; ui.kbDue = k; const r = dueOk(i); ui.kbDue = o; return r; }).length;
@@ -8200,7 +8223,7 @@ function kanbanHtml(boards, all = false){
   const filters = `<div class="kb-filters">
     <div class="kb-depts" role="group" aria-label="Отдел"><button type="button" class="kb-dbtn${!ui.kbDept ? ' on' : ''}" data-kbdept="" aria-pressed="${!ui.kbDept}"><span class="dept-tile kb-all" aria-hidden="true">${DEPT_SVG('<rect x="4" y="4" width="6" height="6" rx="1.5"/><rect x="14" y="4" width="6" height="6" rx="1.5"/><rect x="4" y="14" width="6" height="6" rx="1.5"/><rect x="14" y="14" width="6" height="6" rx="1.5"/>')}</span><b>Все отделы</b><small>${items.filter(i => i.st !== 'done').length} в работе</small></button>${depts.map(d => `<button type="button" class="kb-dbtn${ui.kbDept === norm(d) ? ' on' : ''}" data-kbdept="${esc(norm(d))}" aria-pressed="${ui.kbDept === norm(d)}" style="--kh:${kbHue(d)}">${deptIco(d)}<b>${esc(d)}</b><small>${cntDept(norm(d))} в работе</small>${dLookBtn(d)}</button>`).join('')}
       ${boards.length === 1 && canEditProject(boards[0]) && !GUEST ? `<button type="button" class="kb-dbtn kb-dnew" data-kbdeptadd="${boards[0].id}"><span class="dept-tile kb-all" aria-hidden="true">+</span><b>Отдел</b><small>добавить</small></button>` : ''}
-      ${PRO ? '' : `<button type="button" class="kb-mine${ui.kbMine ? ' on' : ''}" data-kbmine aria-pressed="${!!ui.kbMine}" title="Показать только задачи, где ответственный — вы">${kbxI('me')}<b>Мои задачи</b><span>${items.filter(i => i.st !== 'done' && kbIsMine(i)).length}</span></button>`}
+      ${PRO ? kbWhoDD(items) : `<button type="button" class="kb-mine${ui.kbMine ? ' on' : ''}" data-kbmine aria-pressed="${!!ui.kbMine}" title="Показать только задачи, где ответственный — вы">${kbxI('me')}<b>Мои задачи</b><span>${items.filter(i => i.st !== 'done' && kbIsMine(i)).length}</span></button>`}
       <button type="button" class="kb-fbtn${ui.kbFOpen ? ' on' : ''}${nF ? ' act' : ''}" data-kbfopen aria-expanded="${!!ui.kbFOpen}" title="Фильтры: тип задачи и сроки" aria-label="Фильтры"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16l-6 7.5V19l-4 1.5v-8z"/></svg>${nF ? `<span>${nF}</span>` : ''}</button></div>
     ${ui.kbFOpen ? `<div class="kb-fpanel">
     ${boards.every(isLifeP) ? '' : `<div class="kb-frow" role="group" aria-label="Тип задачи">${chip('data-kbtype', '', 'Все задачи', !ui.kbType)}${chip('data-kbtype', 'strat', 'Стратегические', ui.kbType === 'strat', cntT('strat'))}${chip('data-kbtype', 'oper', 'Операционные', ui.kbType === 'oper', cntT('oper'))}</div>`}
