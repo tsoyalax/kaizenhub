@@ -5227,6 +5227,7 @@ function renderFilters(){
   const show = ui.view === 'matrix' || ui.view === 'kanban';
   $('#filters').hidden = !show;
   const hot = hotStages();
+  try { kbAutoStart(); } catch(e) {}
   try { paintBell(); pushNotify(); } catch(e) { $('#bellCount').innerHTML = hot.length ? `<span class="badge">${hot.length}</span>` : ''; }
   if (!show) return;
   $('#groupWrap').hidden = ui.view !== 'matrix';
@@ -8874,6 +8875,7 @@ function openBell(){
   <div class="pop" role="dialog" aria-label="Уведомления">
   ${ssq.length ? `<h3>Сдача этапов <span class="ntf-n">${ssq.length}</span></h3>${ssq.map(({ p, s }) => `<button class="ntf" data-open="${p.id}" data-stage="${s.id}"><span class="sw blue"></span><span><b>${esc(p.name)}</b><small>${esc(s.sub.byName || 'Исполнитель')} сдал этап «${esc(s.name)}»: ${(s.sub.items || []).length} ${plural((s.sub.items || []).length, 'материал', 'материала', 'материалов')}</small></span></button>`).join('')}` : ''}
   ${mrByTask.length ? `<h3>Материалы на проверку <span class="ntf-n">${mr.length}</span></h3>${mrByTask.slice(0, 8).map(g => `<button class="ntf" data-task="${g.t.id}"><span class="sw blue"></span><span><b>${esc(g.p.name)}</b><small>${esc(g.t.title)}: ${g.n} ${plural(g.n, 'материал', 'материала', 'материалов')} от ${esc([...g.who].join(', '))}</small></span></button>`).join('')}` : ''}
+  ${(() => { const st = kbStartedToday(); return st.length ? `<h3>Сегодня начать <span class="ntf-n">${st.length}</span></h3>${st.slice(0, 8).map(i => `<button class="ntf" data-ntfkb="${esc(i.k)}"><span class="sw blue"></span><span><b>${esc(i.title)}</b><small>${esc(i.pn)} · ${esc(i.sn)} — перенесено в «В работе»</small></span></button>`).join('')}` : ''; })()}
   ${rq.length ? `<h3>Запросы на переход <span class="ntf-n">${rq.length}</span></h3>${rq.map(({ p, s }) => gateReqItem(p, s)).join('')}` : ''}
   ${(() => { const nw = new Set(a.fresh.map(i => i.id)); return sec('Новые задачи', a.fresh) + sec('Просрочено', a.over.filter(i => !nw.has(i.id))) + sec('На сегодня', a.today.filter(i => !nw.has(i.id))); })()}
   ${!a.fresh.length && !a.over.length && !a.today.length ? '<h3>Мои задачи</h3><p class="hint" style="padding:0 8px">Срочного нет. Все задачи — во вкладке «Задачи».</p>' : ''}
@@ -8887,10 +8889,11 @@ function openBell(){
   const seen = readSet(NSEEN_KEY()); myTodo().forEach(i => seen.add(i.id)); writeSet(NSEEN_KEY(), seen); paintBell();
 }
 function paintBell(){
-  const n = (GUEST ? 0 : hotStages().length) + gateRequests().length + matsToReview().length + stageSubmissions().length + alertCount();
+  const n = (GUEST ? 0 : hotStages().length + kbStartedToday().length) + gateRequests().length + matsToReview().length + stageSubmissions().length + alertCount();
   const b = $('#bellCount'); if (b) b.innerHTML = n ? `<span class="badge">${n}</span>` : '';
 }
 document.addEventListener('click', e => {
+  const nk = e.target.closest?.('[data-ntfkb]'); if (nk){ const [pid] = nk.dataset.ntfkb.split('|'); layer.innerHTML = ''; if (projById(pid)){ ui.view = 'production'; ui.prodProject = pid; } render(); return; }
   if (e.target.closest?.('[data-ntfday]')){ layer.innerHTML = ''; ui.view = 'mytasks'; if (!GUEST) ui.dayAs = ''; render(); return; }
   if (e.target.id === 'ntfPerm'){ Notification.requestPermission().then(p => { if (p === 'granted'){ toast('Уведомления включены'); pushNotify(); } openBell(); }); }
 });
@@ -11406,11 +11409,35 @@ function myAlerts(){
   return { over:list.filter(i => i.due && i.due < t0), today:list.filter(i => i.due === t0), fresh:list.filter(i => !seen.has(i.id)) };
 }
 function alertCount(){ const a = myAlerts(); return new Set([...a.over, ...a.today, ...a.fresh].map(i => i.id)).size; }
+// автостарт: в день начала (у периода «от и до» — первый день, иначе — день срока) карточка доски сама переходит
+// из «К выполнению» в «В работе» и приходит уведомление «Сегодня начать». Срабатывает один раз на дату (x.autoSt) —
+// если вернуть карточку назад, повторно не перекинет. Пропущенные дни подхватываются за последние 3 дня.
+const kbStartDay = (x, t) => (t?.start_date && (!t?.due_date || t.start_date <= t.due_date) ? t.start_date : '') || x.start || t?.due_date || x.due_date || '';
+function kbAutoStart(){
+  if (GUEST || !db?.projects) return [];
+  const t0 = today(), from = addDays(t0, -3), moved = [];
+  db.projects.filter(p => p.state === 'active' && isInfoBoardP(p) && canMoveKb(p)).forEach(p => p.stages.filter(s => !isMaint(s)).forEach(s => (s.subs || []).forEach(x => {
+    if (x.cycle || x.done || x.kst === 'doing') return;
+    const t = (db.tasks || []).find(z => z.project_id === p.id && z.substage_id === x.id) || null;
+    const d = kbStartDay(x, t); if (!d || d > t0 || d < from || x.autoSt === d || kbStatus(p, s, x) !== 'todo') return;
+    x.kst = 'doing'; x.autoSt = d; addLog(p, `Задача «${x.name}» (${s.name}): в работе — сегодня день начала`); moved.push({ p, s, x, t, d });
+  })));
+  if (moved.length){
+    db.prefs = db.prefs || {}; const st = (db.prefs.kbStarted || []).filter(i => i.d >= from);
+    moved.forEach(m => st.push({ k:`${m.p.id}|${m.s.id}|${m.x.id}`, d:t0, title:m.x.name, pn:m.p.name, sn:m.s.name }));
+    db.prefs.kbStarted = st.slice(-60);
+    setTimeout(() => { commit(); toast(moved.length === 1 ? `Сегодня начать: «${moved[0].x.name}» — перенесено в «В работе»` : `Сегодня начать: ${moved.length} ${plural(moved.length, 'задача', 'задачи', 'задач')} — перенесены в «В работе»`); }, 0);
+  }
+  return moved;
+}
+// карточки, которые сегодня сами ушли в «В работе» (для колокольчика и уведомления браузера)
+const kbStartedToday = () => (db.prefs?.kbStarted || []).filter(i => i.d === today());
 // уведомления браузера (если человек разрешил): о новых задачах и раз в день — что на сегодня
 function pushNotify(){
   if (typeof Notification === 'undefined' || Notification.permission !== 'granted') return;
   const a = myAlerts(); const sent = readSet(NSENT_KEY());
   a.fresh.filter(i => !sent.has('new:' + i.id)).slice(0, 3).forEach(i => { try { new Notification('Новая задача', { body:`${i.title}${i.p ? ` — ${i.p.name}` : ''}${i.due ? `, срок ${fmt(i.due)}` : ''}`, tag:'kz-' + i.id }); } catch(e) {} sent.add('new:' + i.id); });
+  kbStartedToday().filter(i => !sent.has('start:' + i.k + ':' + i.d)).slice(0, 5).forEach(i => { try { new Notification('Сегодня нужно начать', { body:`${i.title} — ${i.pn}, ${i.sn}. Карточка перенесена в «В работе».`, tag:'kz-st-' + i.k }); } catch(e) {} sent.add('start:' + i.k + ':' + i.d); });
   const day = 'day:' + today(); const n = a.over.length + a.today.length;
   if (n && !sent.has(day)){ try { new Notification('Задачи на сегодня', { body:`${a.today.length ? `Сегодня: ${a.today.length}. ` : ''}${a.over.length ? `Просрочено: ${a.over.length}.` : ''}`.trim(), tag:'kz-day' }); } catch(e) {} sent.add(day); }
   const mr = matsToReview().filter(i => !sent.has('mat:' + i.m.id));
