@@ -3565,8 +3565,6 @@ body.pro .kb-col header .kb-n{background:transparent!important;border:1px solid 
 body.pro .pf-col,body.pro .kb-col{background:var(--surface)!important;border:1px solid var(--line)!important;border-radius:18px!important;box-shadow:none!important}
 body.pro .kb-col header{border-bottom:1px solid var(--line);padding-bottom:10px}
 /* карточки */
-body.pro .kb-card{background:var(--surface-2)!important;border:1px solid var(--line)!important;border-radius:14px!important;box-shadow:none!important}
-body.pro .kb-card:hover{border-color:var(--line-strong)!important;background:#1F1F24!important}
 /* плитки отделов — мягче */
 body.pro .kb-dbtn{border-radius:16px!important}
 body.pro .kb-dbtn:not([style*="--kh"]){background:var(--surface)!important;border:1px solid var(--line)!important}
@@ -3632,24 +3630,6 @@ body.pro .kb-add:focus-within{border-style:solid!important;border-color:#3A3A42!
 body.pro .kb-add:focus-within .kb-add-row{display:flex!important;gap:6px;padding:4px}
 body.pro .kb-add .kb-add-row select{background:#1C1C20!important;border:1px solid #2A2A30!important;border-radius:9px;height:32px;font-size:12.5px}
 /* карточка */
-body.pro .kb-card.kbx{display:flex;flex-direction:column;gap:8px;padding:14px 14px 12px!important;background:#18181B!important;border:1px solid #232328!important;border-radius:14px!important;transition:border-color .15s,transform .15s,background .15s}
-body.pro .kb-card.kbx:hover{background:#1C1C20!important;border-color:#33333A!important;transform:translateY(-1px)}
-body.pro .kb-card.kbx.late{box-shadow:inset 3px 0 0 #E5484D!important}
-body.pro .kbx-top .kb-dept{background:none!important;border:0!important;padding:0!important;gap:7px;font-size:12px;font-weight:500;color:#9C9CA5!important}
-body.pro .kbx-top .kb-dept .dept-tile{--ts:20px;border-radius:6px}
-body.pro .kbx-t{font-size:14.5px!important;font-weight:600!important;line-height:1.35;color:#F1F1F3}
-body.pro .kbx-d{font-size:12.5px;line-height:1.45;color:#8A8A93}
-body.pro .kbx-meta{gap:10px!important}
-body.pro .kbx-c{background:none!important;border:0!important;padding:0!important;font-size:12px;color:#8A8A93}
-body.pro .kbx-c.late{color:#F2777A!important}body.pro .kbx-c.soon{color:#E8B35A!important}body.pro .kbx-c.none{color:#6E6E76!important}
-body.pro .kb-type{background:rgba(255,255,255,.06)!important;color:#A3A3AC!important;border:0!important;border-radius:6px;padding:2px 7px;font-size:11px;font-weight:600}
-body.pro .kb-type.t-strat{background:rgba(232,179,90,.12)!important;color:#E8B35A!important}
-body.pro .kbx-bar{height:3px!important;background:rgba(255,255,255,.07)!important;border-radius:2px}body.pro .kbx-bar>i{background:#D9D9DE!important}
-body.pro .kbx-foot{border-top:1px solid #232328;padding-top:10px;margin-top:2px}
-body.pro .kbx-next{opacity:0;transition:opacity .15s;background:#F2F2F4!important;color:#0E0E10!important;border:0!important;border-radius:8px!important;font-weight:600}
-body.pro .kb-card:hover .kbx-next,body.pro .kb-card:focus-within .kbx-next{opacity:1}
-@media (hover:none){body.pro .kbx-next{opacity:1}}
-body.pro .kbx-ok{color:#5BD68A}
 /* «Входящие» — светло-синие */
 body.pro .in-fab{background:#BFD8FF!important;color:#0D1B33!important;border-color:transparent!important}
 body.pro .in-fab .in-ico{color:#0D1B33}body.pro .in-fab i{background:#0D1B33!important;color:#BFD8FF!important}
@@ -3683,27 +3663,6 @@ body.pro .kb-depts{margin-bottom:10px!important}
 body.pro .kb-col header{padding:2px 4px 8px!important}
 body.pro .kb-col .pf-cards{gap:8px!important}
 body.pro .kb-empty{padding:18px 0!important;font-size:12.5px}
-body.pro .kb-card.kbx{gap:6px!important;padding:11px 12px!important;border-radius:12px!important}
-body.pro .kb-card.kbx:hover{transform:none!important}
-body.pro .kbx-top{min-height:0;gap:6px}
-body.pro .kbx-top .kb-dept{font-size:11.5px!important}body.pro .kbx-top .kb-dept .dept-tile{--ts:16px!important;border-radius:5px}
-body.pro .kbx-pri svg{width:13px;height:13px}
-body.pro .kbx-t{font-size:13.5px!important;line-height:1.35!important;margin:0!important}
-body.pro .kbx-d{font-size:12px!important;-webkit-line-clamp:1!important;line-clamp:1;display:-webkit-box;-webkit-box-orient:vertical;overflow:hidden}
-body.pro .kbx-meta{gap:8px!important;row-gap:4px!important;align-items:center}
-body.pro .kbx-c{font-size:11.5px!important}body.pro .kbx-c svg{width:12px!important;height:12px!important}
-body.pro .kb-type.t-oper{display:none!important}
-body.pro .kb-type{font-size:10.5px!important;padding:1px 6px!important}
-body.pro .kbx-bar{height:2px!important;margin:0!important}
-body.pro .kbx-foot{border-top:0!important;padding-top:0!important;margin-top:0!important;min-height:0;display:flex!important;width:100%;align-items:center;justify-content:space-between;gap:8px}
-body.pro .kbx-foot .who-chip.none{display:none!important}
-body.pro .kbx-foot .who-chip{font-size:11.5px;transform:scale(.95);transform-origin:left center}
-body.pro .kbx-next{height:26px!important;padding:0 10px!important;font-size:11.5px!important;margin-left:auto!important;display:inline-flex!important;align-items:center}
-body.pro .kb-col.kb-done .kb-card.kbx{padding:9px 12px!important;opacity:.78}
-body.pro .kb-col.kb-done .kb-card.kbx:hover{opacity:1}
-body.pro .kb-col.kb-done .kbx-meta,body.pro .kb-col.kb-done .kbx-d,body.pro .kb-col.kb-done .kbx-bar,body.pro .kb-col.kb-done .kbx-foot{display:none!important}
-body.pro .kb-col.kb-done .kbx-t{color:#C9C9CF}
-body.pro .kb-col.kb-done .kbx-t::before{content:'✓';color:#5BD68A;margin-right:6px;font-weight:700}
 
 
 /* Launch PRO: шапка — фиксированная, прижата к самому верху, во всю ширину, без скруглений */
