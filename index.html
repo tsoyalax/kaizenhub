@@ -3737,6 +3737,18 @@ body.pro .kbx-bar{height:6px!important;border-radius:3px}
 body.pro .kbx-foot{padding-top:12px!important;border-top:1px solid rgba(255,255,255,.08)!important}
 body.pro .kbx-foot .who-chip{font-size:13.5px}
 body.pro .kbx-foot .kb-next.kbx-next{font-size:13px!important;padding:6px 14px!important;border-radius:999px!important}
+
+/* Launch PRO: все карточки одной высоты — название до 2 строк (место под 2 строки всегда), метки в одну строку, полоса у каждой; готовые — зелёные */
+body.pro .kb-card.kbx .kbx-d{display:none!important}
+body.pro .kb-card.kbx .kbx-t{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2;overflow:hidden;min-height:2.6em}
+body.pro .kb-card.kbx .kbx-meta{flex-wrap:nowrap!important;overflow:hidden;min-height:28px;mask-image:linear-gradient(90deg,#000 88%,transparent)}
+body.pro .kb-card.kbx .kbx-meta>*{flex:none}
+body.pro .kb-card.kbx .kbx-bar0{background:rgba(255,255,255,.06)!important}
+body.pro .kb-card.kbx .kbx-foot{height:46px;min-height:46px;box-sizing:border-box}
+body.pro .kb-card.kbx.st-done{background:color-mix(in srgb,#2BD576 13%,#1D2030)!important;border-color:color-mix(in srgb,#2BD576 45%,transparent)!important}
+body.pro .kb-card.kbx.st-done .kbx-t{text-decoration:none!important;color:var(--ink)!important}
+body.pro .kb-card.kbx.st-done .kbx-bar>i{background:#2BD576!important}
+body.pro .kb-card.kbx.st-done .kbx-foot{border-top-color:color-mix(in srgb,#2BD576 30%,transparent)!important}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="/config.js"></script>
@@ -8496,7 +8508,7 @@ function kbCardHtml({ p, s, x, st }, all, o = {}){
       ${rem && !done ? chip('kbx-rem', 'bell', esc(remShort(rem)), 'Напоминание') : ''}
       ${pr && pr.total ? chip(`kbx-ck${pr.n === pr.total ? ' full' : ''}`, 'ck', `${pr.n}/${pr.total}`, 'Чек-лист') : ''}
       ${nm ? chip('kbx-files', 'clip', nm, 'Файлы и ссылки') : ''}</span>
-    ${pr && pr.total && !done ? `<span class="kbx-bar"><i style="width:${pr.pct}%"></i></span>` : ''}
+    ${pr && pr.total && !done ? `<span class="kbx-bar"><i style="width:${pr.pct}%"></i></span>` : PRO ? `<span class="kbx-bar kbx-bar0"><i style="width:${done ? 100 : 0}%"></i></span>` : ''}
     <span class="kbx-foot">${whoChipP(p, x.cycle ? contentWho(p, s, x, t) : whoId(p, s, t))}${done ? `<span class="kbx-ok">${kbxI('done')}Готово</span>` : mv ? `<span class="kb-next kbx-next" role="button" tabindex="0" data-kbnext="${key}|${st === 'todo' ? 'doing' : 'done'}" title="${st === 'todo' ? 'Взять в работу' : 'Отметить готовой'}">${st === 'todo' ? 'В работу →' : 'Готово ✓'}</span>` : ''}</span></button>`;
 }
 document.addEventListener('click', e => { const d = e.target.closest?.('[data-tdday]'); if (!d) return; ui.tdDay = d.dataset.tdday; try { localStorage.setItem('kz-td-day', ui.tdDay); } catch(x) {} render(); });
