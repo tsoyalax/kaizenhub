@@ -3749,6 +3749,11 @@ body.pro .kb-card.kbx.st-done{background:color-mix(in srgb,#2BD576 13%,#18181B)!
 body.pro .kb-card.kbx.st-done .kbx-t{text-decoration:none!important;color:var(--ink)!important}
 body.pro .kb-card.kbx.st-done .kbx-bar>i{background:#2BD576!important}
 body.pro .kb-card.kbx.st-done .kbx-foot{border-top-color:color-mix(in srgb,#2BD576 30%,transparent)!important}
+
+.bs-dirs{margin:14px 0 22px}.bs-dirs h3{margin:0 0 4px;font-size:15px}.bs-dl{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:8px}
+.bs-dr{display:flex;align-items:center;gap:12px;padding:8px 10px;border-radius:12px;border:1px solid var(--line);background:var(--surface-2)}
+.bs-dr input{flex:1;min-width:0;height:38px;padding:0 12px;border-radius:9px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font:inherit;font-size:14px}
+.bs-dr small{color:var(--muted);font-size:12.5px;white-space:nowrap}.bs-dr .danger{color:var(--r)}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="/config.js"></script>
@@ -10175,7 +10180,15 @@ function renderBoardSettings(){
       <input value="${esc(s.name)}" maxlength="60" data-bsren="${p.id}|${s.id}" aria-label="Название отдела">
       <small>${(s.subs || []).length} ${plural((s.subs || []).length, 'задача', 'задачи', 'задач')}</small>
       <span class="bs-act"><button type="button" class="icon-btn" data-bsup="${p.id}|${s.id}" ${i ? '' : 'disabled'} aria-label="Выше">↑</button><button type="button" class="icon-btn" data-bsdown="${p.id}|${s.id}" ${i < list.length - 1 ? '' : 'disabled'} aria-label="Ниже">↓</button><button type="button" class="icon-btn" data-bsdel="${p.id}|${s.id}" ${list.length > 1 ? '' : 'disabled'} aria-label="Удалить отдел">${ICON_X}</button></span></li>`;
-  app.innerHTML = `${setNav()}<div class="panel set-panel"><h2>Доски и отделы</h2><p class="hint">Название площадки и её отделы. Здесь же — добавить или убрать отдел.</p>
+  // направления 12 недель: название и удаление (в Launch PRO строки направлений в «Дорожной карте» нет)
+  const dirs = typeof w12Dirs === 'function' ? w12Dirs().filter(w => w === db.prefs?.w12 ? (w.start || w.name) : true) : [];
+  const dirsHtml = dirs.length && !db.prefs?.life ? `<section class="bs-dirs"><h3>Направления 12 недель</h3><p class="hint">Название направления и удаление. Доски недель и задачи при удалении остаются.</p>
+    <ul class="bs-dl">${dirs.map(w => { const id = rtDirId(w); const main = w === db.prefs.w12; const bd = (() => { try { return w.start ? w12DirBoard(w) : null; } catch(e) { return null; } })();
+      return `<li class="bs-dr"><button type="button" class="bs-cov" data-cover="${bd?.id || ''}" ${bd ? `style="${coverStyle(bd)}"` : 'disabled'} aria-label="Обложка"><span>Обложка</span></button>
+        <input value="${esc(w12Name(w))}" maxlength="40" data-w12dname="${id}" aria-label="Название направления">
+        <small>${w.start ? `${(() => { try { const o = w12Calc(w).open; return o > 12 ? 'цикл завершён' : 'неделя ' + o + ' из 12'; } catch(e) { return ''; } })()}` : 'не начато'}</small>
+        ${main ? '<span class="hint">основное</span>' : `<button type="button" class="ghost danger" data-rtdir="${id}" data-w12dirdel>Удалить</button>`}</li>`; }).join('')}</ul></section>` : '';
+  app.innerHTML = `${setNav()}<div class="panel set-panel"><h2>Доски и отделы</h2>${dirsHtml}<p class="hint">Название площадки и её отделы. Здесь же — добавить или убрать отдел.</p>
     <label class="check sp-lifemode"><input type="checkbox" data-splife ${db.prefs?.life ? 'checked' : ''}> Это пространство для жизни: отделы «Здоровье, Семья, Дом…», без стратегических и операционных задач</label>
     ${boards.map(p => { const ds = p.stages.filter(x => !isMaint(x));
       return `<section class="bs-p"><div class="bs-hd"><button type="button" class="bs-cov" data-cover="${p.id}" style="${coverStyle(p)}" title="Обложка${w12OfBoard(p.id) ? ' направления' : ''}" aria-label="Обложка"><span>Обложка</span></button><input class="bs-name" value="${esc(p.name)}" maxlength="80" data-bsname="${p.id}" aria-label="Название площадки"><select data-bslife="${p.id}" aria-label="Работа или жизнь"><option value="work">Работа</option><option value="life" ${isLifeP(p) ? 'selected' : ''}>Жизнь</option></select><button class="ghost" data-open="${p.id}">Даты и архив</button></div>
@@ -10188,6 +10201,7 @@ document.addEventListener('change', e => {
   if (e.target.matches?.('[data-splife]')){ db.prefs = db.prefs || {}; if (e.target.checked) db.prefs.life = true; else delete db.prefs.life; commit(); render(); toast(e.target.checked ? 'Пространство — «Жизнь»' : 'Пространство — «Работа»'); return; }
   const lf = e.target.dataset?.bslife; if (lf){ const p = projById(lf); if (p){ if (e.target.value === 'life') p.life = true; else delete p.life; addLog(p, `Площадка: ${p.life ? 'жизнь' : 'работа'}`); commit(); render(); } return; }
   const r = e.target.dataset?.bsren; if (r){ const [p, s] = bsPS(r); if (p && s && !renameStage(p, s, e.target.value)) e.target.value = s.name; return; }
+  const dn = e.target.dataset?.w12dname; if (dn != null){ const w = w12Dirs().find(x => rtDirId(x) === dn); const v = e.target.value.trim().slice(0, 40); if (w && v){ w.name = v; commit(); render(); toast('Название направления сохранено'); } return; }
   const n = e.target.dataset?.bsname; if (n){ const p = projById(n); const v = e.target.value.trim().slice(0, 80); if (p && v && v !== p.name){ addLog(p, `Площадка переименована: «${p.name}» → «${v}»`); p.name = v; commit(); toast('Название сохранено'); } }
 });
 document.addEventListener('click', e => {
