@@ -72,6 +72,16 @@ const md = `# План
   if (wk < 12){ assert.equal(S.issues.filter(i => i.wk === wk + 1).length, 2); ok('несделанное перенесено на следующую'); }
   assert.equal(d.metric.log.at(-1).v, 55); assert.ok(/Платина/.test(w.document.querySelector('.toast').textContent)); ok('цифра цели записана, новое звание');
 
+  // доска: колонки по статусу, перетаскивание меняет статус; круг — по доле подзадач
+  app.ui.view = 'all'; app.ui.group = 'status'; app.render(); w.document.querySelector('[data-layout="board"]').click();
+  assert.deepEqual([...w.document.querySelectorAll('.kcol')].map(c => c.dataset.drop), ['status:backlog', 'status:todo', 'status:doing', 'status:done']); ok('доска: колонки статусов');
+  const card = w.document.querySelector('.kcol[data-drop="status:todo"] .kc') || w.document.querySelector('.kc'); const cid = card.dataset.card;
+  card.dispatchEvent(new w.Event('dragstart', { bubbles:true })); const col = w.document.querySelector('.kcol[data-drop="status:doing"] .kcol-b');
+  col.dispatchEvent(new w.Event('dragover', { bubbles:true, cancelable:true })); col.dispatchEvent(new w.Event('drop', { bubbles:true, cancelable:true }));
+  assert.equal(S.issues.find(i => i.id === cid).status, 'doing'); ok('перетаскивание карточки меняет статус');
+  const it = S.issues.find(i => i.id === cid); it.subs = [{ id:'a', t:'1', done:true }, { id:'b', t:'2', done:false }, { id:'c', t:'3', done:false }, { id:'d', t:'4', done:false }]; app.render();
+  const d1 = w.document.querySelector(`[data-card="${cid}"] .kc-t svg path`).getAttribute('d'); assert.ok(/A3\.5 3\.5 0 0 1 10\.50 7\.00Z/.test(d1), d1); ok('круг статуса — четверть при 1 из 4 подзадач');
+  w.document.querySelector('[data-layout="list"]').click();
   for (const v of ['road', 'tl', 'rank', 'my', 'all', 'settings', 'import', 'dir:' + d.id]){ app.ui.view = v; app.render(); }
   assert.equal(errors.length, 0, errors.join('\n')); ok('все экраны открываются без ошибок');
   assert.ok(JSON.parse(w.localStorage.getItem('kz-app-state')).dirs.length === 2); ok('без входа данные хранятся на устройстве');

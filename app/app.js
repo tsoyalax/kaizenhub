@@ -28,7 +28,7 @@ const TIERS = [[0, 'bronze', 'Бронза'], [15, 'silver', 'Серебро'], 
 const KEY = 'kz-app-state';
 let S = null, ref = null, saveT = null, dirty = false, syncNote = '';
 const blank = () => ({ v:1, cycle:{ start:mondayOf(today()) }, me:'', people:[], dirs:[], issues:[], weeks:{}, seq:{} });
-const ui = { view:'week', sel:null, q:'', group:'status', who:'', side:false, wkSel:0 };
+const ui = { view:'week', sel:null, q:'', group:'status', who:'', side:false, wkSel:0, layout:localStorage.getItem('kz-app-layout') || 'list' };
 try { Object.assign(ui, JSON.parse(sessionStorage.getItem('kz-app-ui') || '{}'), { sel:null }); } catch (e) {}
 
 function save(){
@@ -75,11 +75,21 @@ function newIssue(o){
 }
 
 // ---------- значки ----------
-function stIco(s){
+// доля сделанных подзадач — столько круга и заливаем (как в Linear); без подзадач «в работе» = половина
+const progOf = i => { const a = i.subs || []; return a.length ? a.filter(x => x.done).length / a.length : null; };
+const icoOf = i => stIco(i.status, progOf(i));
+function pie(c, f){
+  if (f >= 1) return `<circle cx="7" cy="7" r="3.5" fill="${c}"/>`;
+  if (f <= 0) return '';
+  const a = f * 2 * Math.PI, x = (7 + 3.5 * Math.sin(a)).toFixed(2), y = (7 - 3.5 * Math.cos(a)).toFixed(2);
+  return `<path d="M7 7L7 3.5A3.5 3.5 0 ${f > .5 ? 1 : 0} 1 ${x} ${y}Z" fill="${c}"/>`;
+}
+function stIco(s, f = null){
   const c = STATUS[s]?.[1] || '#888';
+  if ((s === 'todo' || s === 'backlog') && f > 0) return stIco('doing', f);
   if (s === 'done') return `<svg viewBox="0 0 14 14"><circle cx="7" cy="7" r="6" fill="${c}"/><path d="M4.2 7.2l2 2 3.6-4" stroke="#fff" stroke-width="1.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
   if (s === 'canceled') return `<svg viewBox="0 0 14 14"><circle cx="7" cy="7" r="6" fill="${c}"/><path d="M5 5l4 4M9 5l-4 4" stroke="#0F0F11" stroke-width="1.5" stroke-linecap="round"/></svg>`;
-  if (s === 'doing') return `<svg viewBox="0 0 14 14"><circle cx="7" cy="7" r="5.5" fill="none" stroke="${c}" stroke-width="1.5"/><path d="M7 3.5A3.5 3.5 0 0 1 7 10.5z" fill="${c}"/></svg>`;
+  if (s === 'doing') return `<svg viewBox="0 0 14 14"><circle cx="7" cy="7" r="5.5" fill="none" stroke="${c}" stroke-width="1.5"/>${pie(c, f == null ? .5 : Math.max(f, .08))}</svg>`;
   if (s === 'backlog') return `<svg viewBox="0 0 14 14"><circle cx="7" cy="7" r="5.5" fill="none" stroke="${c}" stroke-width="1.5" stroke-dasharray="2.2 2"/></svg>`;
   return `<svg viewBox="0 0 14 14"><circle cx="7" cy="7" r="5.5" fill="none" stroke="${c}" stroke-width="1.5"/></svg>`;
 }
@@ -129,7 +139,7 @@ function rowHtml(i, opts = {}){
   return `<div class="row${['done', 'canceled'].includes(i.status) ? ' done' : ''}${ui.sel === i.id ? ' sel' : ''}" data-row="${i.id}">
     <span class="ico" title="Приоритет">${priIco(i.pri)}<select data-set="pri" data-id="${i.id}" aria-label="Приоритет">${PRI.map(([l, v]) => `<option value="${v}" ${+i.pri === v ? 'selected' : ''}>${l}</option>`).join('')}</select></span>
     <span class="id">${esc(issueKey(i))}</span>
-    <span class="ico" title="${STATUS[i.status][0]}">${stIco(i.status)}<select data-set="status" data-id="${i.id}" aria-label="Статус">${Object.entries(STATUS).map(([k, v]) => `<option value="${k}" ${i.status === k ? 'selected' : ''}>${v[0]}</option>`).join('')}</select></span>
+    <span class="ico" title="${STATUS[i.status][0]}">${icoOf(i)}<select data-set="status" data-id="${i.id}" aria-label="Статус">${Object.entries(STATUS).map(([k, v]) => `<option value="${k}" ${i.status === k ? 'selected' : ''}>${v[0]}</option>`).join('')}</select></span>
     <span class="ttl" data-open="${i.id}">${esc(i.title || 'Без названия')}${sc ? `<small>${sc}</small>` : ''}</span>
     ${s && !opts.noStage ? `<span class="chip${s.paused ? ' paused' : ''}" title="Этап">${esc(s.name.replace(/^Этап\s*(\d+).*/i, 'Этап $1'))}</span>` : ''}
     ${p && !opts.noProj ? `<span class="chip prj" title="Блок"><span class="dot" style="background:${dirColor(d)}"></span>${esc(p.name)}</span>` : (d && !opts.noDir ? `<span class="chip prj"><span class="dot" style="background:${dirColor(d)}"></span>${esc(d.name)}</span>` : '')}
@@ -137,19 +147,53 @@ function rowHtml(i, opts = {}){
     ${i.due ? `<span class="chip${late ? ' late' : ''}" title="Срок">${fmt(i.due)}</span>` : ''}
     ${ava(i.who)}</div>`;
 }
+// группы для списка и колонки для доски: по статусу, блоку или направлению
+function groupsOf(list, opts = {}, board = false){
+  const by = ui.group;
+  if (by === 'proj'){
+    const dir = opts.dir ? dirById(opts.dir) : null;
+    const keys = dir ? [...(dir.projects || []).map(p => p.id), '_'] : [...new Set(list.map(i => i.proj || '_'))];
+    return keys.map(k => { const items = list.filter(i => (i.proj || '_') === k); const p = projById(k);
+      return { key:k, drop:'proj:' + (k === '_' ? '' : k), name:k === '_' ? 'Без блока' : p?.name || 'Блок', ico:`<span class="dot" style="background:${dirColor(k === '_' ? dir : dirOfProj(k))}"></span>`, items, add:{ proj:k === '_' ? '' : k, dir:items[0]?.dir || dir?.id || '' } }; })
+      .filter(g => g.items.length || (board && g.key !== '_'));
+  }
+  if (by === 'dir') return S.dirs.map(d => ({ key:d.id, drop:'dir:' + d.id, name:d.name, ico:`<span class="dot" style="background:${dirColor(d)}"></span>`, items:list.filter(i => i.dir === d.id), add:{ dir:d.id } })).filter(g => g.items.length || (board && d_active(g.key)));
+  const order = board ? ['backlog', 'todo', 'doing', 'done', 'canceled'] : ST_ORDER;
+  return order.map(s => ({ key:s, drop:'status:' + s, name:STATUS[s][0], ico:`<span class="ico">${stIco(s)}</span>`, items:list.filter(i => i.status === s), add:{ status:s } })).filter(g => g.items.length || (board && g.key !== 'canceled'));
+}
+const d_active = id => (dirById(id)?.status || 'active') !== 'hold';
+const sortIt = a => a.slice().sort((x, y) => (ST_ORDER.indexOf(x.status) - ST_ORDER.indexOf(y.status)) || ((x.pri || 9) - (y.pri || 9)) || String(x.due || '9').localeCompare(String(y.due || '9')));
 function groupedList(list, opts = {}){
   list = filtered(list); if (!list.length) return '';
-  const by = ui.group;
-  let groups;
-  if (by === 'proj') groups = [...list.reduce((m, i) => { const k = i.proj || '_'; if (!m.has(k)) m.set(k, []); m.get(k).push(i); return m; }, new Map())].map(([k, a]) => ({ key:k, name:k === '_' ? 'Без блока' : projById(k)?.name || 'Блок', ico:`<span class="dot" style="background:${dirColor(dirOfProj(k))}"></span>`, items:a, add:{ proj:k === '_' ? '' : k, dir:a[0].dir } }));
-  else if (by === 'dir') groups = S.dirs.map(d => ({ key:d.id, name:d.name, ico:`<span class="dot" style="background:${dirColor(d)}"></span>`, items:list.filter(i => i.dir === d.id), add:{ dir:d.id } })).filter(g => g.items.length);
-  else groups = ST_ORDER.map(s => ({ key:s, name:STATUS[s][0], ico:`<span class="ico">${stIco(s)}</span>`, items:list.filter(i => i.status === s), add:{ status:s } })).filter(g => g.items.length);
-  const sortIt = a => a.slice().sort((x, y) => (ST_ORDER.indexOf(x.status) - ST_ORDER.indexOf(y.status)) || ((x.pri || 9) - (y.pri || 9)) || String(x.due || '9').localeCompare(String(y.due || '9')));
-  return groups.map(g => `<div class="grp">${g.ico}${esc(g.name)}<span class="n">${g.items.length}</span><button class="add" data-new='${esc(JSON.stringify({ ...g.add, ...(opts.add || {}) }))}' title="Новая задача" aria-label="Новая задача">＋</button></div>${sortIt(g.items).map(i => rowHtml(i, opts)).join('')}`).join('');
+  return groupsOf(list, opts).map(g => `<div class="grp">${g.ico}${esc(g.name)}<span class="n">${g.items.length}</span><button class="add" data-new='${esc(JSON.stringify({ ...g.add, ...(opts.add || {}) }))}' title="Новая задача" aria-label="Новая задача">＋</button></div>${sortIt(g.items).map(i => rowHtml(i, opts)).join('')}`).join('');
 }
+// ---------- доска (канбан как в Linear) ----------
+function cardHtml(i, opts = {}){
+  const d = dirById(i.dir), p = projById(i.proj), s = stageOf(i); const late = i.due && i.due < today() && !['done', 'canceled'].includes(i.status);
+  const sc = (i.subs || []).length ? `${i.subs.filter(x => x.done).length}/${i.subs.length}` : '';
+  return `<div class="kc${['done', 'canceled'].includes(i.status) ? ' done' : ''}${ui.sel === i.id ? ' sel' : ''}" draggable="true" data-card="${i.id}" data-row="${i.id}">
+    <div class="kc-h"><span class="id">${esc(issueKey(i))}</span><span class="sp"></span>${ava(i.who)}</div>
+    <div class="kc-t"><span class="ico" title="${STATUS[i.status][0]}">${icoOf(i)}<select data-set="status" data-id="${i.id}" aria-label="Статус">${Object.entries(STATUS).map(([k, v]) => `<option value="${k}" ${i.status === k ? 'selected' : ''}>${v[0]}</option>`).join('')}</select></span><span class="tt">${esc(i.title || 'Без названия')}</span></div>
+    <div class="kc-m"><span class="ico pri" title="Приоритет">${priIco(i.pri)}<select data-set="pri" data-id="${i.id}" aria-label="Приоритет">${PRI.map(([l, v]) => `<option value="${v}" ${+i.pri === v ? 'selected' : ''}>${l}</option>`).join('')}</select></span>
+      ${p && ui.group !== 'proj' ? `<span class="chip prj"><span class="dot" style="background:${dirColor(d)}"></span>${esc(p.name)}</span>` : (d && ui.group !== 'dir' && !opts.noDir && !p ? `<span class="chip prj"><span class="dot" style="background:${dirColor(d)}"></span>${esc(d.name)}</span>` : '')}
+      ${s ? `<span class="chip${s.paused ? ' paused' : ''}">${esc(s.name.replace(/^Этап\s*(\d+).*/i, 'Этап $1'))}</span>` : ''}
+      ${i.wk && !opts.noWk ? `<span class="chip wk">Нед. ${i.wk}</span>` : ''}
+      ${i.due ? `<span class="chip${late ? ' late' : ''}">${fmt(i.due)}</span>` : ''}
+      ${sc ? `<span class="chip">☑ ${sc}</span>` : ''}</div></div>`;
+}
+function boardHtml(list, opts = {}){
+  list = filtered(list);
+  const cols = groupsOf(list, opts, true); if (!cols.length) return '';
+  return `<div class="kb">${cols.map(g => `<section class="kcol" data-drop="${esc(g.drop)}">
+    <div class="kcol-h">${g.ico}<b>${esc(g.name)}</b><span class="n">${g.items.length}</span><span class="sp"></span><button class="add" data-new='${esc(JSON.stringify({ ...g.add, ...(opts.add || {}) }))}' title="Новая задача" aria-label="Новая задача">＋</button></div>
+    <div class="kcol-b">${sortIt(g.items).map(i => cardHtml(i, opts)).join('')}<button class="kc-add" data-new='${esc(JSON.stringify({ ...g.add, ...(opts.add || {}) }))}'>＋ Задача</button></div></section>`).join('')}</div>`;
+}
+const issuesView = (list, opts = {}) => ui.layout === 'board' ? boardHtml(list, opts) : groupedList(list, opts);
+const LAY_I = { list:'<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M3 4h10M3 8h10M3 12h10"/></svg>', board:'<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="2" y="2.5" width="3.5" height="11" rx="1"/><rect x="6.25" y="2.5" width="3.5" height="7" rx="1"/><rect x="10.5" y="2.5" width="3.5" height="9" rx="1"/></svg>' };
 function listTools(groups = [['status', 'Статус'], ['proj', 'Блок'], ['dir', 'Направление']]){
   return `<div class="sub-top"><input placeholder="Поиск…" value="${esc(ui.q)}" data-q style="background:var(--panel);border:1px solid var(--line2);border-radius:6px;height:28px;padding:0 10px;outline:none;width:200px">
-    <span class="seg">${groups.map(([k, l]) => `<button class="${ui.group === k ? 'on' : ''}" data-group="${k}">${l}</button>`).join('')}</span>
+    <span class="seg lay"><button class="${ui.layout !== 'board' ? 'on' : ''}" data-layout="list" title="Список" aria-label="Список">${LAY_I.list}Список</button><button class="${ui.layout === 'board' ? 'on' : ''}" data-layout="board" title="Доска" aria-label="Доска">${LAY_I.board}Доска</button></span>
+    <span class="seg">${groups.map(([k, l]) => `<button class="${ui.group === k ? 'on' : ''}" data-group="${k}">${ui.layout === 'board' ? 'Колонки: ' + l.toLowerCase() : l}</button>`).join('')}</span>
     <select data-who style="background:var(--panel);border:1px solid var(--line2);border-radius:6px;height:28px;padding:0 8px"><option value="">Все люди</option>${S.people.map(p => `<option value="${p.id}" ${ui.who === p.id ? 'selected' : ''}>${esc(p.name)}</option>`).join('')}<option value="_" ${ui.who === '_' ? 'selected' : ''}>Не назначены</option></select></div>`;
 }
 
@@ -165,18 +209,18 @@ function viewWeek(){
       <div style="flex:1;min-width:240px"><small style="color:var(--tx3)">Цель недели</small><input class="wkg" style="margin:4px 0 0" data-wkgoal="${n}" value="${esc(goal)}" placeholder="Чего добиться за неделю ${n}"></div>
       <div style="width:220px"><small style="color:var(--tx3)">Выполнено ${dn} из ${a.length}</small><div class="bar" style="margin-top:8px"><i style="width:${pct(dn, a.length)}%"></i></div></div></div>
     ${listTools()}
-    ${groupedList(a, { noWk:true, add:{ wk:n } }) || `<div class="empty"><h3>На неделю ${n} пока ничего не взято</h3><p>Выберите задачи из плана направлений — они попадут в эту неделю.</p><div class="acts"><button class="tbtn pri" data-plan>Взять задачи из плана</button><button class="tbtn" data-new='${JSON.stringify({ wk:n })}'>Новая задача</button></div></div>`}
+    ${issuesView(a, { noWk:true, add:{ wk:n } }) || `<div class="empty"><h3>На неделю ${n} пока ничего не взято</h3><p>Выберите задачи из плана направлений — они попадут в эту неделю.</p><div class="acts"><button class="tbtn pri" data-plan>Взять задачи из плана</button><button class="tbtn" data-new='${JSON.stringify({ wk:n })}'>Новая задача</button></div></div>`}
     ${regs.length ? `<div class="grp">Регулярные · каждую неделю<span class="n">${regs.filter(x => x.r.done === n).length}/${regs.length}</span></div>${regs.map(({ d, r }) => `<div class="reg${r.done === n ? ' done' : ''}"><input type="checkbox" data-regck="${r.id}" ${r.done === n ? 'checked' : ''} aria-label="Сделано на этой неделе"><span class="dot" style="background:${dirColor(d)}"></span><input class="tx" data-regt="${r.id}" value="${esc(r.t)}"><span class="chip">${esc(d.name)}</span></div>`).join('')}` : ''}`;
 }
 function viewMy(){
   $('#top').innerHTML = topHtml('Мои задачи', `<button class="tbtn" data-new>＋ Задача</button>`);
   if (!S.me){ $('#body').innerHTML = `<div class="empty"><h3>Кто вы в команде?</h3><p>Выберите себя в «Настройках» — здесь появятся ваши задачи.</p><div class="acts"><button class="tbtn pri" data-go="settings">Открыть настройки</button></div></div>`; return; }
   const a = S.issues.filter(i => i.who === S.me);
-  $('#body').innerHTML = listTools() + (groupedList(a) || '<div class="empty"><h3>На вас ничего не назначено</h3></div>');
+  $('#body').innerHTML = listTools() + (issuesView(a) || '<div class="empty"><h3>На вас ничего не назначено</h3></div>');
 }
 function viewAll(){
   $('#top').innerHTML = topHtml('Все задачи', `<button class="tbtn" data-new>＋ Задача</button>`);
-  $('#body').innerHTML = listTools() + (groupedList(S.issues) || emptyStart());
+  $('#body').innerHTML = listTools() + (issuesView(S.issues) || emptyStart());
 }
 const emptyStart = () => `<div class="empty"><h3>Начните с плана на 12 недель</h3><p>Загрузите план из файла .md — направления, блоки, задачи, этапы и регулярные дела разложатся сами. Или создайте направление вручную.</p><div class="acts"><button class="tbtn pri" data-go="import">Импорт плана</button><button class="tbtn" data-newdir>Новое направление</button></div></div>`;
 function viewDir(id){
@@ -201,7 +245,7 @@ function viewDir(id){
   } else {
     // задачи по блокам, внутри блока — этапами
     const blocks = [...(d.projects || []), { id:'', name:'Без блока' }];
-    body = listTools([['proj', 'Блок'], ['status', 'Статус']]) + (ui.group === 'status' ? groupedList(its, { noDir:true }) : blocks.map(p => {
+    body = listTools([['proj', 'Блок'], ['status', 'Статус']]) + (ui.layout === 'board' ? boardHtml(its, { noDir:true, dir:d.id, add:{ dir:d.id } }) : ui.group === 'status' ? groupedList(its, { noDir:true }) : blocks.map(p => {
       const a = filtered(its.filter(i => (i.proj || '') === p.id)); if (!a.length && !p.id) return ''; let prev = null;
       return `<div class="grp"><span class="dot" style="background:${dirColor(d)}${p.status && p.status !== 'active' ? ';opacity:.4' : ''}"></span>${esc(p.name)}${p.status && p.status !== 'active' ? `<span class="chip paused">${DSTAT[p.status][0]}</span>` : ''}<span class="n">${a.filter(i => i.status === 'done').length}/${a.length}</span><button class="add" data-new='${esc(JSON.stringify({ dir:d.id, proj:p.id }))}' aria-label="Новая задача">＋</button></div>
         ${p.note ? `<div class="note">${esc(p.note)}</div>` : ''}
@@ -368,7 +412,7 @@ function drawer(){
         ${(i.subs || []).map(x => `<div class="si${x.done ? ' done' : ''}"><input type="checkbox" data-subck="${x.id}" ${x.done ? 'checked' : ''} aria-label="Готово"><input class="tx" data-subt="${x.id}" value="${esc(x.t)}">${x.n ? `<small style="color:var(--tx3)">${esc(x.n)}</small>` : ''}<button class="x" data-subdel="${x.id}" aria-label="Удалить">×</button></div>`).join('')}
         <div class="si"><span style="width:14px;color:var(--tx3)">＋</span><input class="tx" data-subnew placeholder="Добавить подзадачу и нажать Enter"></div></div></div>
     <div class="dr-side">
-      ${sel('status', Object.entries(STATUS).map(([k, v]) => [k, v[0], `<span class="ico">${stIco(k)}</span>`]), i.status, 'Статус')}
+      ${sel('status', Object.entries(STATUS).map(([k, v]) => [k, v[0], `<span class="ico">${k === i.status ? icoOf(i) : stIco(k)}</span>`]), i.status, 'Статус')}
       ${sel('pri', PRI.map(([l, v]) => [v, l, `<span class="ico">${priIco(v)}</span>`]), +i.pri || 0, 'Приоритет')}
       ${sel('who', [['', 'Не назначен', ava('')], ...S.people.map(x => [x.id, x.name, ava(x.id)])], i.who || '', 'Исполнитель')}
       <hr>
@@ -464,7 +508,7 @@ function planModal(){
   const by = S.dirs.map(d => ({ d, a:cand.filter(i => i.dir === d.id) })).filter(x => x.a.length);
   modal(`<form class="modal" data-planf style="width:min(720px,94vw)"><div class="mh">Взять задачи в неделю ${n}</div><div class="mb" style="max-height:56vh;overflow:auto">
     <input class="wkg" data-pq placeholder="Поиск…">
-    ${by.map(({ d, a }) => `<div style="margin-top:10px;font-weight:600;display:flex;align-items:center;gap:8px"><span class="dot" style="background:${dirColor(d)}"></span>${esc(d.name)}</div>${a.map(i => `<label class="cl-row" data-pi="${esc(norm(i.title))}"><input type="checkbox" name="i" value="${i.id}"><span class="ico">${stIco(i.status)}</span><span>${esc(i.title)}</span>${projById(i.proj) ? `<span class="chip">${esc(projById(i.proj).name)}</span>` : ''}${i.wk ? `<span class="chip wk">нед. ${i.wk}</span>` : ''}</label>`).join('')}`).join('') || '<p style="color:var(--tx3)">Все открытые задачи уже в этой неделе.</p>'}
+    ${by.map(({ d, a }) => `<div style="margin-top:10px;font-weight:600;display:flex;align-items:center;gap:8px"><span class="dot" style="background:${dirColor(d)}"></span>${esc(d.name)}</div>${a.map(i => `<label class="cl-row" data-pi="${esc(norm(i.title))}"><input type="checkbox" name="i" value="${i.id}"><span class="ico">${icoOf(i)}</span><span>${esc(i.title)}</span>${projById(i.proj) ? `<span class="chip">${esc(projById(i.proj).name)}</span>` : ''}${i.wk ? `<span class="chip wk">нед. ${i.wk}</span>` : ''}</label>`).join('')}`).join('') || '<p style="color:var(--tx3)">Все открытые задачи уже в этой неделе.</p>'}
     </div><div class="mf"><span class="sp"></span><button type="button" class="tbtn gh" data-cancel>Отмена</button><button class="tbtn pri">Взять в неделю</button></div></form>`, m => {
     m.querySelector('[data-pq]').focus();
     m.addEventListener('input', e => { if (e.target.dataset.pq == null) return; const q = norm(e.target.value); m.querySelectorAll('[data-pi]').forEach(r => r.hidden = q && !r.dataset.pi.includes(q)); });
@@ -479,7 +523,7 @@ function closeWeekModal(n){
   const ms = S.dirs.filter(d => d.metric && d.status !== 'hold');
   modal(`<form class="modal" data-clf style="width:min(680px,94vw)"><div class="mh">Закрыть неделю ${n} · ${fmt(weekStart(n))} – ${fmt(weekEnd(n))}</div><div class="mb" style="max-height:60vh;overflow:auto">
     <div style="display:flex;align-items:baseline;gap:12px;margin:6px 0 4px"><span class="big-n">${pct(dn.length, a.length)}%</span><span style="color:var(--tx2)">выполнено ${dn.length} из ${a.length}${S.weeks[n]?.goal ? ` · цель: ${esc(S.weeks[n].goal)}` : ''}</span></div>
-    ${open.length ? `<h4 style="margin:14px 0 4px;font-size:12.5px;color:var(--tx2)">Не сделано — перенести на неделю ${Math.min(12, n + 1)}?</h4>${open.map(i => `<label class="cl-row"><input type="checkbox" name="carry" value="${i.id}" checked><span class="ico">${stIco(i.status)}</span><span>${esc(i.title)}</span></label>`).join('')}` : ''}
+    ${open.length ? `<h4 style="margin:14px 0 4px;font-size:12.5px;color:var(--tx2)">Не сделано — перенести на неделю ${Math.min(12, n + 1)}?</h4>${open.map(i => `<label class="cl-row"><input type="checkbox" name="carry" value="${i.id}" checked><span class="ico">${icoOf(i)}</span><span>${esc(i.title)}</span></label>`).join('')}` : ''}
     ${ms.length ? `<h4 style="margin:16px 0 4px;font-size:12.5px;color:var(--tx2)">Цифры целей на конец недели</h4>${ms.map(d => `<div class="cl-row"><span class="dot" style="background:${dirColor(d)}"></span><span>${esc(d.metric.name)} <small style="color:var(--tx3)">· ${esc(d.name)}</small></span><input name="m:${d.id}" inputmode="decimal" value="${metricNow(d.metric)}" style="width:110px;background:var(--panel);border:1px solid var(--line2);border-radius:6px;padding:4px 8px;outline:none"></div>`).join('')}` : ''}
     <div class="field"><label>Итог недели: что сработало, что мешало</label><textarea name="note" rows="3"></textarea></div></div>
     <div class="mf"><span class="sp"></span><button type="button" class="tbtn gh" data-cancel>Отмена</button><button class="tbtn pri">Закрыть неделю</button></div></form>`, m => {
@@ -527,6 +571,7 @@ document.addEventListener('click', e => {
   if ((b = q('[data-row]')) && !q('select') && !q('.ico')) return openIssue(b.dataset.row);
   if (q('[data-closedr]')){ ui.sel = null; return render(); }
   if ((b = q('[data-group]'))){ ui.group = b.dataset.group; return render(); }
+  if ((b = q('[data-layout]'))){ ui.layout = b.dataset.layout; try { localStorage.setItem('kz-app-layout', ui.layout); } catch (x) {} return render(); }
   if ((b = q('[data-dtab]'))){ ui.dtab = b.dataset.dtab; return render(); }
   if ((b = q('[data-wk]'))){ ui.wkSel = +b.dataset.wk; return render(); }
   if ((b = q('[data-wksel]'))){ ui.wkSel = +b.dataset.wksel; return render(); }
@@ -564,6 +609,19 @@ document.addEventListener('change', e => {
   if (ds.cyc != null && el.value){ S.cycle.start = mondayOf(el.value); return commit(); }
   if (ds.imp != null){ const f = el.files?.[0]; if (f) f.text().then(importMd); el.value = ''; }
 });
+// перетаскивание карточек между колонками
+let dragId = null;
+document.addEventListener('dragstart', e => { const c = e.target.closest?.('[data-card]'); if (!c) return; dragId = c.dataset.card; try { e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', dragId); } catch (x) {} setTimeout(() => c.classList.add('drag'), 0); });
+document.addEventListener('dragend', () => { dragId = null; $$('.kc.drag').forEach(x => x.classList.remove('drag')); $$('.kcol.over').forEach(x => x.classList.remove('over')); });
+document.addEventListener('dragover', e => { const col = e.target.closest?.('[data-drop]'); if (!col || !dragId) return; e.preventDefault(); if (e.dataTransfer) e.dataTransfer.dropEffect = 'move'; $$('.kcol.over').forEach(x => x !== col && x.classList.remove('over')); col.classList.add('over'); });
+document.addEventListener('drop', e => { const col = e.target.closest?.('[data-drop]'); if (!col || !dragId) return; e.preventDefault(); moveCard(dragId, col.dataset.drop); dragId = null; });
+function moveCard(id, drop){
+  const i = S.issues.find(x => x.id === id); if (!i) return; const [k, v] = [drop.slice(0, drop.indexOf(':')), drop.slice(drop.indexOf(':') + 1)];
+  if (k === 'status'){ if (i.status === v) return render(); i.status = v; if (v === 'done') (i.subs || []).forEach(x => x.done = true); }
+  else if (k === 'proj'){ if ((i.proj || '') === v) return render(); i.proj = v; if (v) i.dir = dirOfProj(v)?.id || i.dir; }
+  else if (k === 'dir'){ if (i.dir === v) return render(); i.dir = v; i.proj = ''; i.st = ''; }
+  commit();
+}
 document.addEventListener('input', e => {
   if (e.target.dataset.q != null){ ui.q = e.target.value; const pos = e.target.selectionStart; render(); const el = $('[data-q]'); if (el){ el.focus(); el.setSelectionRange(pos, pos); } }
   if (e.target.classList.contains('dr-ttl')){ e.target.style.height = 'auto'; e.target.style.height = e.target.scrollHeight + 'px'; }
