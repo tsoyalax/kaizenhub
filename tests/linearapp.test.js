@@ -119,7 +119,35 @@ const md = `# План
   const res = sent.at(-2).content.filter(b => b.type === 'tool_result'); assert.equal(res.length, 3); assert.ok(res[2].is_error); ok('все результаты инструментов одним сообщением, ошибка помечена');
   assert.equal(app.findIssue(key).log.at(-1).by, 'agent'); ok('правки агента видны в истории');
   w.document.querySelector('[data-ag-undo]').click(); assert.equal(app.findIssue(key).status, 'backlog'); assert.equal(app.S.issues.length, n0); ok('«Отменить изменения агента» возвращает данные');
-  for (const v of ['road', 'tl', 'rank', 'my', 'all', 'settings', 'import', 'dir:' + d.id]){ app.ui.view = v; app.render(); }
+  // стратегические задачи
+  const pl = app.parseList('★ Запустить канал\n  - снять ролик\n[S] Найти инвестора\nОтветить на письма #стратегия\nОбычная');
+  assert.deepEqual(pl.map(x => [x.t, x.kind]), [['Запустить канал', 'strat'], ['Найти инвестора', 'strat'], ['Ответить на письма', 'strat'], ['Обычная', '']]); assert.equal(pl[0].subs.length, 1); ok('импорт: ★, [S], #стратегия — стратегическая, метка убирается из названия');
+  const si = app.S.issues.find(i => i.status !== 'done' && !app.isStrat(i)); app.openIssue(si.id); const ks = w.document.querySelector('.drawer select[data-set="kind"]'); ks.value = 'strat'; ks.dispatchEvent(new w.Event('change', { bubbles:true }));
+  assert.ok(app.isStrat(si) && /Тип: стратегическая/.test(si.log.at(-1).t)); ok('тип задачи меняется в карточке и пишется в историю');
+  app.ui.sel = null; app.ui.view = 'all'; app.ui.f = { kind:['strat'] }; app.render();
+  const sv = [...w.document.querySelectorAll('.row')].map(r => app.S.issues.find(i => i.id === r.dataset.row));
+  assert.ok(sv.length && sv.every(app.isStrat) && w.document.querySelector('.row .ico.strat')); ok('фильтр «Тип»: только стратегические, у строк ромб');
+  app.ui.f = {}; app.ui.group = 'kind'; app.render(); assert.ok(/Стратегические/.test(w.document.querySelector('#body').textContent)); ok('группировка по типу'); app.ui.group = 'status';
+  step = 0; const k2 = app.issueKey(app.S.issues.find(i => !app.isStrat(i) && i.status !== 'done' && i !== si));
+  w.kzAgentTransport = async () => step++ === 0 ? { content:[{ type:'tool_use', id:'s1', name:'update_issues', input:{ updates:[{ key:k2, strategic:true, week:3 }] } }], stop_reason:'tool_use' } : { content:[{ type:'text', text:'ок' }], stop_reason:'end_turn' };
+  await w.kzAgent.send('сделай стратегической'); assert.ok(app.isStrat(app.findIssue(k2))); assert.ok([...w.document.querySelectorAll('.agent .acts')].some(x => x.textContent.includes(`${k2} — стратегическая, неделя 3`))); ok('агент ставит тип и пишет журнал со значениями');
+  // план по неделям: перенос в неделю
+  app.ui.view = 'plan'; app.render(); assert.ok(w.document.querySelector('.kb.plan .kcol.inbox')); const pi = app.S.issues.find(i => !+i.wk && i.status !== 'done');
+  // рейтинг: цель направления и новое значение
+  app.S.dirs.forEach(x => { x.status = 'active'; }); app.S.dirs[1].metric = null; app.ui.view = 'rank'; app.render(); const ms = w.document.querySelector(`form[data-mset="${app.S.dirs[1].id}"]`); assert.ok(ms, 'нет формы цели');
+  { ms.querySelector('[name=n]').value = 'Подписчики'; ms.querySelector('[name=s]').value = '0'; ms.querySelector('[name=t]').value = '1000'; ms.dispatchEvent(new w.Event('submit', { bubbles:true, cancelable:true }));
+    const dm = app.S.dirs.find(x => x.metric && x.metric.name === 'Подписчики'); assert.ok(dm && +dm.metric.target === 1000); ok('рейтинг: цель направления задаётся прямо в строке');
+    const mv = w.document.querySelector(`form[data-mval="${dm.id}"]`); mv.elements.v.value = '400'; mv.dispatchEvent(new w.Event('submit', { bubbles:true, cancelable:true }));
+    assert.equal(app.metricNow(dm.metric), 400); assert.ok(w.document.querySelector('.rrow .tico')); ok('рейтинг: новое значение и иконка звания'); }
+  // план по неделям: перетаскивание из «Не запланировано» в неделю 4
+  app.newIssue({ title:'Без недели', dir:app.S.dirs[0].id, status:'backlog' }); app.ui.view = 'plan'; app.ui.f = {}; app.ui.layout = 'list'; app.render(); const pcard = w.document.querySelector('.kcol.inbox [data-card]'); assert.ok(pcard, 'нет карточек во «Не запланировано»'); const pcid = pcard.dataset.card;
+  pcard.dispatchEvent(new w.Event('dragstart', { bubbles:true })); w.document.querySelector('[data-drop="wk:4"]').dispatchEvent(new w.Event('drop', { bubbles:true, cancelable:true }));
+  const ci = app.S.issues.find(i => i.id === pcid); assert.equal(+ci.wk, 4); assert.notEqual(ci.status, 'backlog'); ok('план: карточка перетаскивается в неделю и становится «К выполнению»');
+  // импорт списка в неделю
+  app.ui.view = 'import'; app.render(); const ta = w.document.querySelector('[data-imptext]'); ta.value = '★ Важное\nМелочь\n  - пункт'; ta.dispatchEvent(new w.Event('input', { bubbles:true }));
+  const iw = w.document.querySelector('[data-impwk]'); iw.value = '2'; iw.dispatchEvent(new w.Event('change', { bubbles:true })); const n1 = app.S.issues.length; w.document.querySelector('[data-impgo="list"]').click();
+  const nw = app.S.issues.slice(n1); assert.deepEqual(nw.map(i => [i.title, i.kind || '', +i.wk, (i.subs || []).length]), [['Важное', 'strat', 2, 0], ['Мелочь', '', 2, 1]]); assert.equal(app.ui.view, 'week'); ok('импорт списка: в неделю, с подпунктами и типом, затем открывается неделя');
+  for (const v of ['road', 'tl', 'rank', 'plan', 'my', 'all', 'settings', 'import', 'dir:' + d.id]){ app.ui.view = v; app.render(); }
   assert.equal(errors.length, 0, errors.join('\n')); ok('все экраны открываются без ошибок');
   assert.ok(JSON.parse(w.localStorage.getItem('kz-app-state')).dirs.length === 2); ok('без входа данные хранятся на устройстве');
   console.log(`\n${n} проверок пройдено`); process.exit(0);

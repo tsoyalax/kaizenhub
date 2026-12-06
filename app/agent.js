@@ -55,33 +55,41 @@ function stateText(){
       этапы: (d.stages || []).map(s => s.name + (s.paused ? ' [пауза]' : '')),
       регулярные: (d.regular || []).length })),
     задачи: S.issues.map(i => { const d = k.dirById(i.dir); const s = (d?.stages || []).find(x => x.id === i.st);
-      return [k.issueKey(i), i.title, i.status, 'p' + (i.pri || 0), i.wk ? 'нед' + i.wk : '', i.due || '', k.projById(i.proj)?.name || '', s ? s.name.replace(/^(Этап\s*\d+).*/i, '$1') : '',
+      return [k.issueKey(i), (i.kind === 'strat' ? '★ ' : '') + i.title, i.status, 'p' + (i.pri || 0), i.wk ? 'нед' + i.wk : '', i.due || '', k.projById(i.proj)?.name || '', s ? s.name.replace(/^(Этап\s*\d+).*/i, '$1') : '',
         k.person(i.who)?.name || '', (i.labels || []).map(id => k.labById(id)?.name).filter(Boolean).join(','), (i.subs || []).length ? `${i.subs.filter(x => x.done).length}/${i.subs.length}` : ''].join(' | ').replace(/( \| )+$/, ''); })
   };
-  return `<состояние>\nФормат задачи: ключ | название | статус | приоритет | неделя | срок | блок | этап | исполнитель | метки | подзадачи\n${JSON.stringify(compact)}\n</состояние>`;
+  return `<состояние>\nФормат задачи (★ — стратегическая): ключ | название | статус | приоритет | неделя | срок | блок | этап | исполнитель | метки | подзадачи\n${JSON.stringify(compact)}\n</состояние>`;
 }
 
 // ---------- инструменты ----------
+// длинный журнал сворачиваем: «Изменено задач: 12» + раскрыть; ошибки всегда видны
+function actsHtml(list){
+  const li = x => `<div class="${x.no ? 'no' : ''}">${esc(x.t)}</div>`, ok = list.filter(x => !x.no), bad = list.filter(x => x.no);
+  if (ok.length <= 4) return `<div class="acts">${list.map(li).join('')}</div>`;
+  const verb = ok.every(x => /^Создана/.test(x.t)) ? 'Создано задач' : ok.every(x => /^[^\s]+-\d+ — /.test(x.t)) ? 'Изменено задач' : 'Изменений';
+  return `<div class="acts"><details><summary><b>${verb}: ${ok.length}</b><span>показать</span></summary><div>${ok.map(li).join('')}</div></details>${bad.map(li).join('')}</div>`;
+}
 function applyIssue(i, f, by){
   const k = A(); const out = [];
-  if (f.direction != null && f.direction !== ''){ const d = dirOf(f.direction); if (k.applyProp(i, 'dir', d.id, by)) out.push('направление'); }
+  if (f.direction != null && f.direction !== ''){ const d = dirOf(f.direction); if (k.applyProp(i, 'dir', d.id, by)) out.push(`→ ${d.name}`); }
   const d = k.dirById(i.dir);
-  if (f.title != null && f.title.trim() && f.title.trim() !== i.title){ k.logIt(i, `Название: ${f.title.trim()}`, by); i.title = f.title.trim(); out.push('название'); }
+  if (f.title != null && f.title.trim() && f.title.trim() !== i.title){ k.logIt(i, `Название: ${f.title.trim()}`, by); i.title = f.title.trim(); out.push(`название «${i.title}»`); }
   if (f.description != null){ i.desc = String(f.description); k.logIt(i, 'Описание обновлено', by); out.push('описание'); }
-  if (f.status != null){ if (!k.STATUS[f.status]) throw new Error(`Нет статуса ${f.status}`); if (k.setStatus(i, f.status, by)) out.push('статус'); }
-  if (f.priority != null){ if (k.applyProp(i, 'pri', Math.max(0, Math.min(4, +f.priority || 0)), by)) out.push('приоритет'); }
-  if (f.week != null){ if (k.applyProp(i, 'wk', Math.max(0, Math.min(12, +f.week || 0)), by)) out.push('неделя'); }
-  if (f.due != null){ if (!okDate(f.due)) throw new Error(`Срок ${f.due}: нужен формат YYYY-MM-DD`); if (k.applyProp(i, 'due', f.due, by)) out.push('срок'); }
-  if (f.assignee != null){ if (k.applyProp(i, 'who', personOf(f.assignee), by)) out.push('исполнитель'); }
-  if (f.block != null){ const p = blockOf(d, f.block); if (k.applyProp(i, 'proj', p ? p.id : '', by)) out.push('блок'); }
-  if (f.stage != null){ const s = stageOf(d, f.stage); if (k.applyProp(i, 'st', s ? s.id : '', by)) out.push('этап'); }
-  for (const t of f.add_subtasks || []) if (String(t).trim()){ (i.subs = i.subs || []).push({ id:k.uid(), t:String(t).trim(), done:false }); out.push('подзадача'); }
+  if (f.status != null){ if (!k.STATUS[f.status]) throw new Error(`Нет статуса ${f.status}`); if (k.setStatus(i, f.status, by)) out.push(k.STATUS[f.status][0].toLowerCase()); }
+  if (f.priority != null){ if (k.applyProp(i, 'pri', Math.max(0, Math.min(4, +f.priority || 0)), by)) out.push(`приоритет: ${k.PRI.find(p => p[1] === i.pri)[0].toLowerCase()}`); }
+  if (f.strategic != null){ if (k.applyProp(i, 'kind', f.strategic ? 'strat' : '', by)) out.push(f.strategic ? 'стратегическая' : 'обычная'); }
+  if (f.week != null){ if (k.applyProp(i, 'wk', Math.max(0, Math.min(12, +f.week || 0)), by)) out.push(+i.wk ? `неделя ${i.wk}` : 'без недели'); }
+  if (f.due != null){ if (!okDate(f.due)) throw new Error(`Срок ${f.due}: нужен формат YYYY-MM-DD`); if (k.applyProp(i, 'due', f.due, by)) out.push(i.due ? `срок ${k.fmt(i.due)}` : 'без срока'); }
+  if (f.assignee != null){ if (k.applyProp(i, 'who', personOf(f.assignee), by)) out.push(k.person(i.who)?.name || 'без исполнителя'); }
+  if (f.block != null){ const p = blockOf(d, f.block); if (k.applyProp(i, 'proj', p ? p.id : '', by)) out.push(`блок: ${k.projById(i.proj)?.name || 'без блока'}`); }
+  if (f.stage != null){ const s = stageOf(d, f.stage); if (k.applyProp(i, 'st', s ? s.id : '', by)) out.push(s ? s.name.replace(/^(Этап\s*\d+).*/i, '$1') : 'без этапа'); }
+  for (const t of f.add_subtasks || []) if (String(t).trim()){ (i.subs = i.subs || []).push({ id:k.uid(), t:String(t).trim(), done:false }); out.push(`+ «${String(t).trim()}»`); }
   for (const t of f.complete_subtasks || []){ const q = norm(t); const s = (i.subs || []).find(x => !x.done && (norm(x.t) === q || norm(x.t).startsWith(q) || norm(x.t).includes(q)));
-    if (!s) throw new Error(`В ${k.issueKey(i)} нет открытой подзадачи «${t}»`); s.done = true; k.logIt(i, `Готово: ${s.t}`, by); out.push('подзадача ✓'); }
+    if (!s) throw new Error(`В ${k.issueKey(i)} нет открытой подзадачи «${t}»`); s.done = true; k.logIt(i, `Готово: ${s.t}`, by); out.push(`✓ «${s.t}»`); }
   if ((f.complete_subtasks || []).length && i.subs.every(x => x.done) && i.status !== 'done') k.setStatus(i, 'done', by);
   else if ((f.complete_subtasks || []).length && ['todo', 'backlog'].includes(i.status)) k.setStatus(i, 'doing', by);
-  for (const n of f.add_labels || []){ const l = k.labelByName(n, true); if (l && !(i.labels || []).includes(l.id)){ i.labels = [...(i.labels || []), l.id]; k.logIt(i, `Метка: ${l.name}`, by); out.push('метка'); } }
-  for (const n of f.remove_labels || []){ const l = k.labelByName(n, false); if (l && (i.labels || []).includes(l.id)){ i.labels = i.labels.filter(x => x !== l.id); out.push('метка −'); } }
+  for (const n of f.add_labels || []){ const l = k.labelByName(n, true); if (l && !(i.labels || []).includes(l.id)){ i.labels = [...(i.labels || []), l.id]; k.logIt(i, `Метка: ${l.name}`, by); out.push(`метка ${l.name}`); } }
+  for (const n of f.remove_labels || []){ const l = k.labelByName(n, false); if (l && (i.labels || []).includes(l.id)){ i.labels = i.labels.filter(x => x !== l.id); out.push(`− метка ${l.name}`); } }
   if (f.comment && String(f.comment).trim()){ k.logIt(i, String(f.comment).trim(), by, true); out.push('комментарий'); }
   return out;
 }
@@ -111,7 +119,7 @@ const TOOLS = {
   },
   get_issue({ key }){
     const k = A(), i = issueOf(key), d = k.dirById(i.dir);
-    return { text:JSON.stringify({ ключ:k.issueKey(i), название:i.title, описание:i.desc || '', статус:i.status, приоритет:i.pri || 0, неделя:i.wk || 0, срок:i.due || '', направление:d?.name, блок:k.projById(i.proj)?.name || '',
+    return { text:JSON.stringify({ ключ:k.issueKey(i), название:i.title, описание:i.desc || '', статус:i.status, стратегическая:i.kind === 'strat', приоритет:i.pri || 0, неделя:i.wk || 0, срок:i.due || '', направление:d?.name, блок:k.projById(i.proj)?.name || '',
       подзадачи:(i.subs || []).map(s => (s.done ? '[x] ' : '[ ] ') + s.t + (s.n ? ` (${s.n})` : '')), история:(i.log || []).slice(-25).map(x => `${x.at.slice(0, 16)} ${x.by === 'agent' ? 'агент' : 'человек'}${x.c ? ' (комментарий)' : ''}: ${x.t}`) }), acts:[] };
   },
   set_week_goal({ week, goal }){ const k = A(); const w = +week; if (!(w >= 1 && w <= 12)) throw new Error('Неделя 1–12'); (k.S.weeks[w] = k.S.weeks[w] || {}).goal = String(goal || '').trim(); return { text:'Цель недели сохранена', acts:[`Цель недели ${w}: ${goal}`] }; },
@@ -207,7 +215,7 @@ function pushUser(blocks){ const last = conv.at(-1); if (last && last.role === '
 const save = () => { try { sessionStorage.setItem('kz-agent-feed', JSON.stringify(feed.slice(-80))); } catch (e) {} };
 
 // ---------- панель ----------
-const SUGG = ['Спланируй мне эту неделю: возьми 7 главных задач', 'Что под риском и что застряло?', 'Отметь готовыми задачи, которые я сделал: …', 'Напиши обновления по направлениям за неделю'];
+const SUGG = ['Вот мои задачи, разложи их по направлениям: …', 'Разложи все незапланированные задачи по 12 неделям', 'Спланируй эту неделю: 7 главных задач', 'Отметь сделанным: …', 'Что под риском и что застряло?'];
 function paint(thinking){
   let el = $('#agentPanel');
   if (!open){ el?.remove(); return; }
@@ -218,7 +226,7 @@ function paint(thinking){
   const box = $('.msgs', el);
   box.innerHTML = (feed.length ? '' : `<div class="hint">Я вижу все направления, задачи и недели и могу их менять: создавать и закрывать задачи, брать их в неделю, двигать сроки, писать обновления и цифры целей.</div><div class="sugg">${SUGG.map(s => `<button data-ag-sugg>${esc(s)}</button>`).join('')}</div>`)
     + feed.map((m, n) => m.k === 'u' ? `<div class="m u">${esc(m.t)}</div>` : m.k === 'a' ? `<div class="m a">${esc(m.t)}</div>` : m.k === 'err' ? `<div class="m a err">${esc(m.t)}</div>`
-      : m.k === 'acts' ? `<div class="acts">${m.list.map(x => `<div class="${x.no ? 'no' : ''}">${esc(x.t)}</div>`).join('')}</div>`
+      : m.k === 'acts' ? actsHtml(m.list)
       : m.k === 'undo' && n === feed.length - 1 && undo ? `<button class="tbtn" data-ag-undo style="align-self:flex-start">↶ Отменить изменения агента</button>` : '').join('')
     + (busy || thinking ? `<div class="think">Думаю…</div>` : '');
   box.scrollTop = box.scrollHeight;
@@ -227,7 +235,7 @@ function paint(thinking){
 function toggle(v){ open = v ?? !open; paint(); if (open) setTimeout(() => $('#agentPanel textarea')?.focus(), 0); }
 document.addEventListener('click', e => {
   const q = s => e.target.closest(s);
-  if (q('[data-agent]')) return toggle();
+  { const b = q('[data-agent]'); if (b){ if (b.dataset.agent){ toggle(true); setTimeout(() => { const t = $('#agentPanel textarea'); if (t){ t.value = b.dataset.agent; t.focus(); } }, 0); return; } return toggle(); } }
   if (q('[data-ag-close]')) return toggle(false);
   if (q('[data-ag-new]')){ if (busy) return; conv = []; feed = []; undo = null; save(); return paint(); }
   if (q('[data-ag-undo]')){ if (undo && confirm('Вернуть данные к состоянию до изменений агента?')){ A().replaceState(undo); undo = null; feed.push({ k:'err', t:'Изменения агента отменены.' }); pushUser([{ type:'text', text:'(Человек отменил твои последние изменения кнопкой «Отменить».)' }]); save(); paint(); } return; }

@@ -33,7 +33,8 @@ const blank = () => ({ v:1, cycle:{ start:mondayOf(today()) }, me:'', people:[],
 const VIEW0 = (() => { try { return JSON.parse(localStorage.getItem('kz-app-view') || '{}'); } catch (e) { return {}; } })();
 const ui = { view:'week', sel:null, q:'', group:VIEW0.group || 'status', side:false, wkSel:0, layout:localStorage.getItem('kz-app-layout') || 'list',
   f:{}, ord:VIEW0.ord || 'pri', showDone:VIEW0.showDone !== false, hide:new Set(VIEW0.hide || []) };
-const saveView = () => { try { localStorage.setItem('kz-app-view', JSON.stringify({ group:ui.group, ord:ui.ord, showDone:ui.showDone, hide:[...ui.hide] })); localStorage.setItem('kz-app-layout', ui.layout); } catch (e) {} };
+const savedGroup = () => { try { return JSON.parse(localStorage.getItem('kz-app-view') || '{}').group || 'status'; } catch (e) { return 'status'; } };
+const saveView = () => { try { localStorage.setItem('kz-app-view', JSON.stringify({ group:ui.view.startsWith('dir:') ? savedGroup() : ui.group, ord:ui.ord, showDone:ui.showDone, hide:[...ui.hide] })); localStorage.setItem('kz-app-layout', ui.layout); } catch (e) {} };
 try { Object.assign(ui, JSON.parse(sessionStorage.getItem('kz-app-ui') || '{}'), { sel:null }); } catch (e) {}
 ui.pick = new Set(); ui.cur = null;
 
@@ -174,6 +175,7 @@ const I = {
   rank:'<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M5 2h6v4a3 3 0 0 1-6 0z"/><path d="M8 9v3M5.5 14h5"/></svg>',
   set:'<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><circle cx="8" cy="8" r="2"/><path d="M8 1.8v1.6M8 12.6v1.6M1.8 8h1.6M12.6 8h1.6M3.6 3.6l1.1 1.1M11.3 11.3l1.1 1.1M3.6 12.4l1.1-1.1M11.3 4.7l1.1-1.1"/></svg>',
   imp:'<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M8 2v8M5 7l3 3 3-3M3 13h10"/></svg>',
+  plan:'<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="1.5" y="2.5" width="3.5" height="11" rx="1"/><rect x="6.25" y="2.5" width="3.5" height="7" rx="1"/><rect x="11" y="2.5" width="3.5" height="9" rx="1"/></svg>',
   menu:'<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2.5 4.5h11M2.5 8h11M2.5 11.5h11"/></svg>',
   back:'<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M10 3L5 8l5 5"/></svg>'
 };
@@ -187,7 +189,7 @@ function paintSide(){
     <button class="newbtn" data-new>＋ Новая задача <kbd>C</kbd></button>
     <button class="nav agent-nav" data-agent><span class="ai">✦</span>Агент<kbd>⌘J</kbd></button><button class="nav" data-palette>${I.all}Команды<kbd>⌘K</kbd></button>
     ${nav('week', 'week', `Неделя ${n}`, open)}${nav('my', 'my', 'Мои задачи', S.issues.filter(i => i.who && i.who === S.me && !['done', 'canceled'].includes(i.status)).length)}${nav('all', 'all', 'Все задачи')}
-    <div class="sh">12 недель</div>${nav('road', 'road', 'Дорожная карта')}${nav('tl', 'tl', 'Таймлайн')}${nav('rank', 'rank', 'Рейтинг')}
+    <div class="sh">12 недель</div>${nav('plan', 'plan', 'План по неделям', S.issues.filter(i => !+i.wk && d_active(i.dir) && !['done', 'canceled'].includes(i.status)).length || '')}${nav('road', 'road', 'Дорожная карта')}${nav('tl', 'tl', 'Таймлайн')}${nav('rank', 'rank', 'Рейтинг')}
     <div class="sh">Направления <button data-newdir title="Новое направление" aria-label="Новое направление">＋</button></div>
     ${S.dirs.map(d => `<button class="nav${ui.view === 'dir:' + d.id ? ' on' : ''}" data-go="dir:${d.id}"><span class="dot" style="background:${dirColor(d)}${d.status && d.status !== 'active' ? ';opacity:.45' : ''}"></span><span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap${d.status && d.status !== 'active' ? ';color:var(--tx3)' : ''}">${esc(d.name)}</span>${d.status && d.status !== 'active' ? `<span class="cnt">${DSTAT[d.status][0].toLowerCase()}</span>` : ''}</button>`).join('') || '<div class="sync">Пока нет — создайте или загрузите план</div>'}
     <div class="foot">${nav('import', 'imp', 'Импорт плана')}${nav('settings', 'set', 'Настройки')}<div class="sync" id="syncNote">${esc(syncNote)}</div></div>`;
@@ -202,7 +204,13 @@ const DUE_V = [['late', 'Просрочено'], ['today', 'Сегодня'], ['
 const dueIs = (i, v) => { const t = today(), d = i.due, open = !['done', 'canceled'].includes(i.status);
   if (v === 'none') return !d; if (v === 'has') return !!d; if (!d) return false; if (v === 'late') return d < t && open; if (v === 'today') return d === t;
   if (v === 'week'){ const x = parse(t), e = new Date(x); e.setDate(x.getDate() + (7 - (x.getDay() || 7))); return d >= t && d <= iso(e); } return false; };
+// стратегическая задача — двигает цель цикла; обычная — операционка. Ромб как веха в Linear
+const STRAT_ICO = '<svg class="si-strat" viewBox="0 0 16 16" width="14" height="14"><path d="M8 1.8 14.2 8 8 14.2 1.8 8z" fill="#F2994A"/><path d="M8 5.2 10.8 8 8 10.8 5.2 8z" fill="#1c1c1f"/></svg>';
+const NORM_ICO = '<svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="#6B6B74" stroke-width="1.4"><path d="M8 2.5 13.5 8 8 13.5 2.5 8z"/></svg>';
+const isStrat = i => i.kind === 'strat';
+const stratMark = i => isStrat(i) ? `<span class="ico strat" title="Стратегическая задача">${STRAT_ICO}</span>` : '';
 const FF = {
+  kind:{ n:'Тип', ico:() => STRAT_ICO, vals:() => [{ v:'strat', n:'Стратегические', ico:STRAT_ICO }, { v:'norm', n:'Обычные', ico:NORM_ICO }], has:(i, v) => v === 'strat' ? isStrat(i) : !isStrat(i) },
   status:{ n:'Статус', ico:() => stIco('doing', .5), vals:() => ST_ORDER.map(k => ({ v:k, n:STATUS[k][0], ico:stIco(k) })), has:(i, v) => i.status === v },
   pri:{ n:'Приоритет', ico:() => priIco(2), vals:() => PRI.map(([l, x]) => ({ v:String(x), n:l, ico:priIco(x) })), has:(i, v) => String(+i.pri || 0) === v },
   who:{ n:'Исполнитель', ico:() => '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><circle cx="8" cy="5.5" r="2.5"/><path d="M3 13.5c.8-2.4 2.7-3.5 5-3.5s4.2 1.1 5 3.5"/></svg>', vals:() => [{ v:'_', n:'Не назначен', ico:'<span class="ava none"></span>' }, ...S.people.map(p => ({ v:p.id, n:p.name + (p.id === S.me ? ' (вы)' : ''), ico:ava(p.id) }))], has:(i, v) => v === '_' ? !i.who : i.who === v },
@@ -225,7 +233,7 @@ function rowHtml(i, opts = {}){
     <span class="ico pri" title="Приоритет">${priIco(i.pri)}<select data-set="pri" data-id="${i.id}" aria-label="Приоритет">${PRI.map(([l, v]) => `<option value="${v}" ${+i.pri === v ? 'selected' : ''}>${l}</option>`).join('')}</select></span>
     <span class="id">${esc(issueKey(i))}</span>
     <span class="ico" title="${STATUS[i.status][0]}">${icoOf(i)}<select data-set="status" data-id="${i.id}" aria-label="Статус">${Object.entries(STATUS).map(([k, v]) => `<option value="${k}" ${i.status === k ? 'selected' : ''}>${v[0]}</option>`).join('')}</select></span>
-    <span class="ttl" data-open="${i.id}">${esc(i.title || 'Без названия')}${sc ? `<small class="subs">${sc}</small>` : ''}</span>
+    ${stratMark(i)}<span class="ttl" data-open="${i.id}">${esc(i.title || 'Без названия')}${sc ? `<small class="subs">${sc}</small>` : ''}</span>
     ${s && !opts.noStage ? `<span class="chip stg${s.paused ? ' paused' : ''}" title="Этап">${esc(s.name.replace(/^Этап\s*(\d+).*/i, 'Этап $1'))}</span>` : ''}
     ${p && !opts.noProj ? `<span class="chip prj" title="Блок"><span class="dot" style="background:${dirColor(d)}"></span>${esc(p.name)}</span>` : (d && !opts.noDir ? `<span class="chip prj"><span class="dot" style="background:${dirColor(d)}"></span>${esc(d.name)}</span>` : '')}
     ${labChips(i)}
@@ -246,12 +254,16 @@ function groupsOf(list, opts = {}, board = false){
   if (by === 'dir') return S.dirs.map(d => ({ key:d.id, drop:'dir:' + d.id, name:d.name, ico:`<span class="dot" style="background:${dirColor(d)}"></span>`, items:list.filter(i => i.dir === d.id), add:{ dir:d.id } })).filter(g => g.items.length || (board && d_active(g.key)));
   if (by === 'pri') return [1, 2, 3, 4, 0].map(x => ({ key:'p' + x, drop:'pri:' + x, name:PRI.find(p => p[1] === x)[0], ico:`<span class="ico">${priIco(x)}</span>`, items:list.filter(i => (+i.pri || 0) === x), add:{ pri:x } })).filter(g => g.items.length || board);
   if (by === 'who') return [...S.people.map(p => ({ key:p.id, drop:'who:' + p.id, name:p.name, ico:ava(p.id), items:list.filter(i => i.who === p.id), add:{ who:p.id } })), { key:'_', drop:'who:', name:'Не назначен', ico:'<span class="ava none"></span>', items:list.filter(i => !person(i.who)), add:{} }].filter(g => g.items.length || (board && g.key !== '_'));
+  if (by === 'wk'){ const now = weekNow();
+    return Array.from({ length:13 }, (_, k) => ({ key:'w' + k, drop:'wk:' + k, name:k ? `Неделя ${k}` : 'Не запланировано', sub:k ? `${fmt(weekStart(k))} – ${fmt(weekEnd(k))}` : '', cls:k === now ? 'cur' : k && (closed(k) || k < now) ? 'past' : k ? '' : 'inbox',
+      ico:k ? `<span class="wkn">${k}</span>` : '<span class="ico">' + stIco('backlog') + '</span>', items:list.filter(i => (+i.wk || 0) === k), add:{ wk:k } })).filter(g => g.items.length || board); }
+  if (by === 'kind') return [{ key:'strat', drop:'kind:strat', name:'Стратегические', ico:`<span class="ico">${STRAT_ICO}</span>`, items:list.filter(isStrat), add:{ kind:'strat' } }, { key:'norm', drop:'kind:', name:'Обычные', ico:`<span class="ico">${NORM_ICO}</span>`, items:list.filter(i => !isStrat(i)), add:{} }].filter(g => g.items.length || board);
   if (by === 'none') return [{ key:'all', drop:'none:', name:'Все задачи', ico:'', items:list, add:{} }];
   const order = board ? ['backlog', 'todo', 'doing', 'done', 'canceled'] : ST_ORDER;
   return order.map(s => ({ key:s, drop:'status:' + s, name:STATUS[s][0], ico:`<span class="ico">${stIco(s)}</span>`, items:list.filter(i => i.status === s), add:{ status:s } })).filter(g => g.items.length || (board && g.key !== 'canceled'));
 }
 const d_active = id => (dirById(id)?.status || 'active') !== 'hold';
-const ORD = { pri:['Приоритет', (x, y) => ((x.pri || 9) - (y.pri || 9)) || String(x.due || '9').localeCompare(String(y.due || '9'))],
+const ORD = { pri:['Приоритет', (x, y) => ((x.pri || 9) - (y.pri || 9)) || (isStrat(y) - isStrat(x)) || String(x.due || '9').localeCompare(String(y.due || '9'))],
   due:['Срок', (x, y) => String(x.due || '9').localeCompare(String(y.due || '9')) || ((x.pri || 9) - (y.pri || 9))],
   created:['Создана', (x, y) => String(y.at || '').localeCompare(String(x.at || ''))],
   updated:['Обновлена', (x, y) => String(y.log?.at(-1)?.at || y.at || '').localeCompare(String(x.log?.at(-1)?.at || x.at || ''))],
@@ -266,7 +278,7 @@ function cardHtml(i, opts = {}){
   const d = dirById(i.dir), p = projById(i.proj), s = stageOf(i); const late = i.due && i.due < today() && !['done', 'canceled'].includes(i.status);
   const sc = (i.subs || []).length ? `${i.subs.filter(x => x.done).length}/${i.subs.length}` : '';
   return `<div class="kc${['done', 'canceled'].includes(i.status) ? ' done' : ''}${ui.sel === i.id ? ' sel' : ''}${ui.pick.has(i.id) ? ' pk' : ''}${ui.cur === i.id ? ' cur' : ''}" draggable="true" data-card="${i.id}" data-row="${i.id}">
-    <div class="kc-h"><span class="id">${esc(issueKey(i))}</span><span class="sp"></span>${ava(i.who)}</div>
+    <div class="kc-h">${stratMark(i)}<span class="id">${esc(issueKey(i))}</span><span class="sp"></span>${ava(i.who)}</div>
     <div class="kc-t"><span class="ico" title="${STATUS[i.status][0]}">${icoOf(i)}<select data-set="status" data-id="${i.id}" aria-label="Статус">${Object.entries(STATUS).map(([k, v]) => `<option value="${k}" ${i.status === k ? 'selected' : ''}>${v[0]}</option>`).join('')}</select></span><span class="tt">${esc(i.title || 'Без названия')}</span></div>
     <div class="kc-m"><span class="ico pri" title="Приоритет">${priIco(i.pri)}<select data-set="pri" data-id="${i.id}" aria-label="Приоритет">${PRI.map(([l, v]) => `<option value="${v}" ${+i.pri === v ? 'selected' : ''}>${l}</option>`).join('')}</select></span>
       ${p && ui.group !== 'proj' ? `<span class="chip prj"><span class="dot" style="background:${dirColor(d)}"></span>${esc(p.name)}</span>` : (d && ui.group !== 'dir' && !opts.noDir && !p ? `<span class="chip prj"><span class="dot" style="background:${dirColor(d)}"></span>${esc(d.name)}</span>` : '')}
@@ -278,26 +290,30 @@ function cardHtml(i, opts = {}){
 function boardHtml(list, opts = {}){
   list = filtered(list);
   const cols = groupsOf(list, opts, true); if (!cols.length) return '';
-  return `<div class="kb">${cols.map(g => `<section class="kcol" data-drop="${esc(g.drop)}">
-    <div class="kcol-h">${g.ico}<b>${esc(g.name)}</b><span class="n">${g.items.length}</span><span class="sp"></span><button class="add" data-new='${esc(JSON.stringify({ ...g.add, ...(opts.add || {}) }))}' title="Новая задача" aria-label="Новая задача">＋</button></div>
-    <div class="kcol-b">${sortIt(g.items).map(i => cardHtml(i, opts)).join('')}<button class="kc-add" data-new='${esc(JSON.stringify({ ...g.add, ...(opts.add || {}) }))}'>＋ Задача</button></div></section>`).join('')}</div>`;
+  const body = g => { if (!(opts.plan && g.key === 'w0')) return sortIt(g.items).map(i => cardHtml(i, opts)).join('');
+    const by = {}; g.items.forEach(i => { const k = i.proj || 'd:' + i.dir; (by[k] = by[k] || []).push(i); });
+    return Object.entries(by).map(([k, a]) => { const pr = projById(k), d = pr ? dirOfProj(k) : dirById(k.slice(2));
+      return `<div class="kgrp"><span class="dot" style="background:${dirColor(d)}"></span>${esc(pr?.name || d?.name || 'Без блока')}<span class="n">${a.length}</span></div>${sortIt(a).map(i => cardHtml(i, opts)).join('')}`; }).join(''); };
+  return `<div class="kb${opts.plan ? ' plan' : ''}">${cols.map(g => `<section class="kcol ${g.cls || ''}" data-drop="${esc(g.drop)}">
+    <div class="kcol-h">${g.ico}<b>${esc(g.name)}</b><span class="n">${g.items.length}</span>${g.sub ? `<small class="ksub">${g.sub}</small>` : ''}<span class="sp"></span><button class="add" data-new='${esc(JSON.stringify({ ...g.add, ...(opts.add || {}) }))}' title="Новая задача" aria-label="Новая задача">＋</button></div>
+    <div class="kcol-b">${body(g)}<button class="kc-add" data-new='${esc(JSON.stringify({ ...g.add, ...(opts.add || {}) }))}'>＋ Задача</button></div></section>`).join('')}</div>`;
 }
 const issuesView = (list, opts = {}) => ui.layout === 'board' ? boardHtml(list, opts) : groupedList(list, opts);
 const LAY_I = { list:'<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M3 4h10M3 8h10M3 12h10"/></svg>', board:'<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="2" y="2.5" width="3.5" height="11" rx="1"/><rect x="6.25" y="2.5" width="3.5" height="7" rx="1"/><rect x="10.5" y="2.5" width="3.5" height="9" rx="1"/></svg>' };
 const VI = { filter:'<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M2.5 4h11M4.5 8h7M6.5 12h3"/></svg>',
   display:'<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M2.5 4.5h5M10.5 4.5h3M2.5 11.5h2M7.5 11.5h6"/><circle cx="9" cy="4.5" r="1.5"/><circle cx="6" cy="11.5" r="1.5"/></svg>',
   search:'<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="7" cy="7" r="4.5"/><path d="M10.5 10.5l3 3"/></svg>' };
-const GROUPS_ALL = { status:'Статус', proj:'Блок', dir:'Направление', pri:'Приоритет', who:'Исполнитель', none:'Без группировки' };
+const GROUPS_ALL = { wk:'Неделя', kind:'Тип', status:'Статус', proj:'Блок', dir:'Направление', pri:'Приоритет', who:'Исполнитель', none:'Без группировки' };
 // строка над списком: «Фильтр», плашки фильтров, поиск, «Вид» — как в Linear
-function listTools(groups = [['status', 'Статус'], ['proj', 'Блок'], ['dir', 'Направление']]){
-  ui._groups = [...groups.map(g => g[0]), 'pri', 'who', 'none'].filter((x, k, a) => a.indexOf(x) === k);
+function listTools(groups = [['status', 'Статус'], ['proj', 'Блок'], ['dir', 'Направление']], o = {}){
+  ui._groups = [...groups.map(g => g[0]), 'wk', 'kind', 'pri', 'who', 'none'].filter((x, k, a) => a.indexOf(x) === k);
   if (!ui._groups.includes(ui.group)) ui.group = ui._groups[0];
   const chips = fOn().map(k => { const F = FF[k], sel = ui.f[k], vs = F.vals().filter(x => sel.includes(x.v));
     const val = vs.length === 1 ? `${vs[0].ico ? `<span class="fi">${vs[0].ico}</span>` : ''}${esc(vs[0].n)}` : `<span class="fis">${vs.slice(0, 3).map(x => x.ico ? `<span class="fi">${x.ico}</span>` : '').join('')}</span>${vs.length} ${k === 'lab' ? 'метки' : 'знач.'}`;
     return `<span class="fchip"><span class="fk"><span class="fi">${F.ico()}</span>${F.n}</span><span class="fo">${vs.length > 1 ? (k === 'lab' ? 'любая из' : 'любое из') : (k === 'lab' ? 'есть' : 'это')}</span><button type="button" class="fv" data-fpop="${k}">${val}</button><button type="button" class="fx" data-fclr="${k}" aria-label="Убрать фильтр">×</button></span>`; }).join('');
   return `<div class="vbar"><button type="button" class="vb${fOn().length ? '' : ' ghost'}" data-fpop="">${VI.filter}${fOn().length ? '' : 'Фильтр'}</button>${chips}${fOn().length ? '<button type="button" class="vb ghost clr" data-fclr="*">Сбросить</button>' : ''}
     <span class="sp"></span><label class="vsearch${ui.q ? ' on' : ''}">${VI.search}<input placeholder="Поиск" value="${esc(ui.q)}" data-q aria-label="Поиск задач"></label>
-    <button type="button" class="vb" data-dpop>${VI.display}Вид</button></div>`;
+    ${o.noView ? '' : `<button type="button" class="vb" data-dpop>${VI.display}Вид</button>`}</div>`;
 }
 // меню фильтра: сначала поле, потом значения с галочками; ввод ищет сразу по всем значениям
 function filterPop(anchor, field){
@@ -328,7 +344,7 @@ function filterPop(anchor, field){
   paint(); placePop(el, anchor); inp.focus();
 }
 // меню «Вид»: раскладка, группировка, порядок, выполненные, какие свойства показывать
-const PROPS = [['id', 'ID'], ['pri', 'Приоритет'], ['stage', 'Этап'], ['proj', 'Блок'], ['lab', 'Метки'], ['wk', 'Неделя'], ['due', 'Срок'], ['subs', 'Подзадачи'], ['who', 'Исполнитель']];
+const PROPS = [['id', 'ID'], ['kind', 'Тип'], ['pri', 'Приоритет'], ['stage', 'Этап'], ['proj', 'Блок'], ['lab', 'Метки'], ['wk', 'Неделя'], ['due', 'Срок'], ['subs', 'Подзадачи'], ['who', 'Исполнитель']];
 function displayPop(anchor){
   closeDatePop(); const el = document.createElement('div'); el.id = 'dpop'; el.className = 'dpop vpop'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', 'Вид');
   const paint = () => { el.innerHTML = `<div class="vlay"><button type="button" data-vl="list" class="${ui.layout !== 'board' ? 'on' : ''}">${LAY_I.list}Список</button><button type="button" data-vl="board" class="${ui.layout === 'board' ? 'on' : ''}">${LAY_I.board}Доска</button></div>
@@ -353,13 +369,19 @@ function viewWeek(){
     `<span class="seg"><button data-wk="${Math.max(1, n - 1)}" aria-label="Прошлая неделя">‹</button><button data-wk="${Math.min(12, n + 1)}" aria-label="Следующая неделя">›</button></span>
      <button class="tbtn" data-plan>＋ Взять задачи</button>${closed(n) ? '' : `<button class="tbtn pri" data-close="${n}">Закрыть неделю</button>`}`);
   const goal = S.weeks[n]?.goal || '';
-  $('#body').innerHTML = `<div style="padding:14px 18px;border-bottom:1px solid var(--line);display:flex;gap:18px;align-items:center;flex-wrap:wrap">
-      <div style="flex:1;min-width:240px"><small style="color:var(--tx3)">Цель недели</small><input class="wkg" style="margin:4px 0 0" data-wkgoal="${n}" value="${esc(goal)}" placeholder="Чего добиться за неделю ${n}"></div>
-      <div style="width:220px"><small style="color:var(--tx3)">Выполнено ${dn} из ${a.length}</small><div class="bar" style="margin-top:8px"><i style="width:${pct(dn, a.length)}%"></i></div></div>
-      ${a.length ? `<div class="burnw" title="Пунктир — идеальный темп, линия — сделано">${burnSvg(n)}</div>` : ''}</div>
+  const late = a.filter(i => i.due && i.due < today() && !['done', 'canceled'].includes(i.status)).length, doing = a.filter(i => i.status === 'doing').length;
+  const rdn = regs.filter(x => x.r.done === n).length, ropen = ui.regOpen ?? false;
+  const byDir = S.dirs.filter(d => d.status !== 'hold' && (d.regular || []).length);
+  if (!S.dirs.length){ $('#top').innerHTML = topHtml('Добро пожаловать', ''); $('#body').innerHTML = emptyStart(); return; }
+  $('#body').innerHTML = `<div class="wkhead">
+      <div class="wkg-box"><small>Цель недели</small><input class="wkg" data-wkgoal="${n}" value="${esc(goal)}" placeholder="Чего добиться за неделю ${n} — одной фразой"></div>
+      <div class="wkstat"><div class="wks-n"><b>${dn}</b>/${a.length}<small>сделано · ${pct(dn, a.length)}%</small></div><div class="bar"><i style="width:${pct(dn, a.length)}%"></i></div>
+        <div class="wks-m">${a.some(isStrat) ? `<span title="Стратегические задачи недели">${STRAT_ICO} ${a.filter(i => isStrat(i) && i.status === 'done').length}/${a.filter(isStrat).length} стратегических</span>` : ''}${doing ? `<span>${stIco('doing')} ${doing} в работе</span>` : ''}${late ? `<span class="late">${late} просрочено</span>` : ''}${regs.length ? `<span>${rdn}/${regs.length} регулярных</span>` : ''}</div></div>
+      ${a.length ? `<div class="burnw" title="Пунктир — ровный темп, линия — сделано по дням">${burnSvg(n)}</div>` : ''}</div>
     ${listTools()}
-    ${issuesView(a, { noWk:true, add:{ wk:n } }) || `<div class="empty"><h3>На неделю ${n} пока ничего не взято</h3><p>Выберите задачи из плана направлений — они попадут в эту неделю.</p><div class="acts"><button class="tbtn pri" data-plan>Взять задачи из плана</button><button class="tbtn" data-new='${JSON.stringify({ wk:n })}'>Новая задача</button></div></div>`}
-    ${regs.length ? `<div class="grp">Регулярные · каждую неделю<span class="n">${regs.filter(x => x.r.done === n).length}/${regs.length}</span></div>${regs.map(({ d, r }) => `<div class="reg${r.done === n ? ' done' : ''}"><input type="checkbox" data-regck="${r.id}" ${r.done === n ? 'checked' : ''} aria-label="Сделано на этой неделе"><span class="dot" style="background:${dirColor(d)}"></span><input class="tx" data-regt="${r.id}" value="${esc(r.t)}"><span class="chip">${esc(d.name)}</span></div>`).join('')}` : ''}`;
+    ${!S.dirs.length ? emptyStart() : issuesView(a, { noWk:true, add:{ wk:n } }) || `<div class="empty"><h3>На неделю ${n} пока ничего не взято</h3><p>Возьмите задачи из плана или разложите их на доске «План по неделям».</p><div class="acts"><button class="tbtn pri" data-plan>Взять задачи</button><button class="tbtn" data-go="plan">План по неделям</button><button class="tbtn gh" data-new='${JSON.stringify({ wk:n })}'>Новая задача</button></div></div>`}
+    ${regs.length ? `<button type="button" class="grp regh" data-regfold><span class="tw${ropen ? ' on' : ''}">›</span>Регулярные · каждую неделю<span class="n">${rdn}/${regs.length}</span><span class="bar mini"><i style="width:${pct(rdn, regs.length)}%;background:var(--ok)"></i></span></button>
+      ${ropen ? byDir.map(d => `<div class="regd"><span class="dot" style="background:${dirColor(d)}"></span>${esc(d.name)}<span class="n">${d.regular.filter(r => r.done === n).length}/${d.regular.length}</span></div>${d.regular.map(r => `<div class="reg${r.done === n ? ' done' : ''}"><input type="checkbox" data-regck="${r.id}" ${r.done === n ? 'checked' : ''} aria-label="Сделано на этой неделе"><input class="tx" data-regt="${r.id}" value="${esc(r.t)}"></div>`).join('')}`).join('') : ''}` : ''}`;
 }
 function viewMy(){
   $('#top').innerHTML = topHtml('Мои задачи', `<button class="tbtn" data-new>＋ Задача</button>`);
@@ -371,7 +393,19 @@ function viewAll(){
   $('#top').innerHTML = topHtml('Все задачи', `<button class="tbtn" data-new>＋ Задача</button>`);
   $('#body').innerHTML = listTools() + (issuesView(S.issues) || emptyStart());
 }
-const emptyStart = () => `<div class="empty"><h3>Начните с плана на 12 недель</h3><p>Загрузите план из файла .md — направления, блоки, задачи, этапы и регулярные дела разложатся сами. Или создайте направление вручную.</p><div class="acts"><button class="tbtn pri" data-go="import">Импорт плана</button><button class="tbtn" data-newdir>Новое направление</button></div></div>`;
+// ---------- план по неделям: доска на 12 недель, задачи перетаскиваются из «Не запланировано» ----------
+function viewPlan(){
+  const now = weekNow(), unpl = S.issues.filter(i => !+i.wk && d_active(i.dir) && !['done', 'canceled'].includes(i.status)).length;
+  $('#top').innerHTML = topHtml(`План по неделям <span class="crumb">· не запланировано ${unpl}</span>`, `<button class="tbtn gh" data-agent="Разложи все незапланированные задачи по 12 неделям" title="Агент разложит задачи по неделям">✦ Разложить с агентом</button><button class="tbtn" data-new='${JSON.stringify({ wk:0 })}'>＋ Задача</button>`);
+  const list = S.issues.filter(i => d_active(i.dir) || (ui.f.dir || []).includes(i.dir));
+  const g = ui.group; ui.group = 'wk'; const html = boardHtml(list, { noWk:true, plan:true }); ui.group = g;
+  $('#body').innerHTML = listTools([['wk', 'Неделя']], { noView:true }) + (S.issues.length ? `<div class="plan-hint">Перетащите задачи из «Не запланировано» в недели. Направления на холде скрыты — включите их фильтром «Направление».</div>${html}` : emptyStart());
+  if (ui.planScroll !== false){ const c = $(`#body .kcol.cur`); if (c) $('#body').scrollLeft = Math.max(0, c.offsetLeft - 340); ui.planScroll = false; }
+}
+const emptyStart = () => `<div class="empty start"><h3>Начните с плана на 12 недель</h3><p>Три шага: загрузите план → разложите задачи по неделям → работайте по «Неделе».</p>
+  <div class="steps"><button data-go="import"><b>1. Загрузить план</b><span>Вставьте текст из Claude или файл .md — направления, блоки и задачи разложатся сами</span></button>
+  <button data-agent="Вот мой план на 12 недель, разложи по направлениям, блокам и неделям: "><b>✦ Или попросите агента</b><span>«Вот мой план…» — Claude сам создаст направления, задачи и разложит их по неделям</span></button>
+  <button data-newdir><b>Создать направление</b><span>Начать с чистого листа</span></button></div></div>`;
 function viewDir(id){
   const d = dirById(id); if (!d){ ui.view = 'week'; return render(); }
   const tab = ui.dtab || 'issues'; const its = S.issues.filter(i => i.dir === d.id);
@@ -424,25 +458,29 @@ function routeSvg(sel){
 }
 function viewRoad(){
   const sel = ui.wkSel || defWeek(), now = weekNow(); const end = weekEnd(12);
-  const nClosed = Array.from({ length:12 }, (_, i) => closed(i + 1)).filter(Boolean).length;
-  const all = S.issues.filter(i => i.status !== 'canceled'); const allDone = all.filter(i => i.status === 'done').length;
-  $('#top').innerHTML = topHtml('Дорожная карта', `<button class="tbtn" data-go="tl">Таймлайн</button>`);
-  const a = weekIssues(sel);
-  $('#body').innerHTML = `<div class="page">
-    <div class="kpis"><div class="card kpi"><small>Цикл</small><b>${fmt(cycStart())} – ${fmt(end)}</b></div><div class="card kpi"><small>Сейчас</small><b>Неделя ${now} из 12</b></div>
-      <div class="card kpi"><small>Закрыто недель</small><b>${nClosed} из 12</b></div><div class="card kpi"><small>Общий прогресс</small><b>${pct(allDone, all.length)}%</b></div></div>
-    <div class="card">${routeSvg(sel)}</div>
-    <div class="wkc"><div class="card"><small style="color:var(--tx3)">${fmt(weekStart(sel))} – ${fmt(weekEnd(sel))}${closed(sel) ? ' · закрыта' : sel === now ? ' · идёт сейчас' : sel > now ? ' · впереди' : ''}</small><h3>Неделя ${sel}</h3>
-      <input class="wkg" data-wkgoal="${sel}" value="${esc(S.weeks[sel]?.goal || '')}" placeholder="Цель недели">
-      ${S.weeks[sel]?.closed ? `<p style="color:var(--tx2);margin:6px 0">Итог: ${S.weeks[sel].closed.done} из ${S.weeks[sel].closed.total} · ${esc(S.weeks[sel].closed.note || '')}</p>` : ''}
-      <div style="display:flex;gap:8px;margin-top:6px"><button class="tbtn" data-gowk="${sel}">Открыть неделю</button>${!closed(sel) && sel <= now ? `<button class="tbtn pri" data-close="${sel}">Закрыть неделю</button>` : ''}</div></div>
-    <div class="card"><h3>По направлениям</h3>${S.dirs.map(d => { const x = a.filter(i => i.dir === d.id); const dn = x.filter(i => i.status === 'done').length;
-      return `<div class="dl"><span class="dot" style="background:${dirColor(d)}"></span><b>${esc(d.name)}</b>${lastUpd(d) ? `<span class="hd" title="${HEALTH[lastUpd(d).health]?.[0]}" style="background:${HEALTH[lastUpd(d).health]?.[1]}"></span>` : ''}<span class="bar"><i style="width:${pct(dn, x.length)}%;background:${dirColor(d)}"></i></span><small style="color:var(--tx3);width:44px;text-align:right">${x.length ? `${dn}/${x.length}` : (d.status === 'active' ? '—' : DSTAT[d.status][0].toLowerCase())}</small></div>`; }).join('') || '<p style="color:var(--tx3)">Направлений пока нет</p>'}</div></div>
-    <div class="card" style="margin-top:14px"><h3 style="margin:0 0 4px">Темп по неделям</h3><small style="color:var(--tx3)">Сколько задач взято в неделю и сколько сделано</small>${velocitySvg(sel)}</div></div>`;
+  const nClosed = Array.from({ length:12 }, (_, i) => closed(i + 1)).filter(Boolean).length, rs = rankStats();
+  const planned = S.issues.filter(i => +i.wk && i.status !== 'canceled').length, unpl = S.issues.filter(i => !+i.wk && d_active(i.dir) && !['done', 'canceled'].includes(i.status)).length;
+  $('#top').innerHTML = topHtml('Дорожная карта', `<button class="tbtn gh" data-go="plan">План по неделям</button><button class="tbtn gh" data-go="tl">Таймлайн</button>`);
+  const a = weekIssues(sel), sdn = a.filter(i => i.status === 'done').length;
+  const prop = (l, v) => `<div class="rp"><span>${l}</span><div>${v}</div></div>`;
+  $('#body').innerHTML = `<div class="rpage">
+    <section class="rsec"><div class="rover">
+      ${prop('Цикл', `${fmt(cycStart())} – ${fmt(end)} <span class="mut">· неделя ${now} из 12</span>`)}
+      ${prop('Звание', `${tierIco(rs.T[1], 16)}${rs.T[2]} <span class="mut">${rs.wm.length ? rs.P + '% пути' : 'нет целей в цифрах'}</span>`)}
+      ${prop('Закрыто недель', `${ring(pct(nClosed, 12), 'var(--acc)', 14)}${nClosed} из 12`)}
+      ${prop('Запланировано', `${planned} задач <span class="mut">· без недели ${unpl}</span>${unpl ? ' <button class="lnk" data-go="plan">разложить</button>' : ''}`)}</div></section>
+    <section class="rsec"><div class="rsh">Путь 12 недель<span class="mut">нажмите на неделю</span></div><div class="route-w">${routeSvg(sel)}</div></section>
+    <section class="rsec"><div class="rsh">Неделя ${sel}<span class="mut">${fmt(weekStart(sel))} – ${fmt(weekEnd(sel))}${closed(sel) ? ' · закрыта' : sel === now ? ' · идёт сейчас' : sel > now ? ' · впереди' : ''}</span><span class="sp"></span><button class="tbtn gh" data-gowk="${sel}">Открыть</button>${!closed(sel) && sel <= now ? `<button class="tbtn" data-close="${sel}">Закрыть неделю</button>` : ''}</div>
+      ${prop('Цель', `<input class="inl" data-wkgoal="${sel}" value="${esc(S.weeks[sel]?.goal || '')}" placeholder="Чего добиться за неделю">`)}
+      ${prop('Задачи', a.length ? `${ring(pct(sdn, a.length), 'var(--ok)', 14)}${sdn} из ${a.length} сделано` : '<span class="mut">не запланированы</span> <button class="lnk" data-go="plan">запланировать</button>')}
+      ${S.weeks[sel]?.closed ? prop('Итог', `${S.weeks[sel].closed.done} из ${S.weeks[sel].closed.total}${S.weeks[sel].closed.note ? ` <span class="mut">· ${esc(S.weeks[sel].closed.note)}</span>` : ''}`) : ''}
+      <div class="rlist">${S.dirs.filter(d => d.status !== 'hold' || a.some(i => i.dir === d.id)).map(d => { const x = a.filter(i => i.dir === d.id); const dn = x.filter(i => i.status === 'done').length; const u = lastUpd(d);
+        return `<div class="rrow dirw" data-go="dir:${d.id}">${ring(pct(dn, x.length), dirColor(d), 16)}<span class="rn"><span class="dot" style="background:${dirColor(d)}"></span>${esc(d.name)}</span>${u ? `<span class="rt"><span class="hd" style="background:${HEALTH[u.health]?.[1]}"></span>${HEALTH[u.health]?.[0]}</span>` : '<span class="rt mut">—</span>'}<span class="rpct">${x.length ? `${dn}/${x.length}` : '—'}</span></div>`; }).join('')}</div></section>
+    <section class="rsec"><div class="rsh">Темп по неделям<span class="mut">сколько задач взято и сколько сделано</span></div>${velocitySvg(sel)}</section></div>`;
 }
 function weekStats(n){ const c = S.weeks[n]?.closed; if (c) return { done:c.done, total:c.total }; const a = weekIssues(n); return { done:a.filter(i => i.status === 'done').length, total:a.length }; }
 function velocitySvg(sel){
-  const st = Array.from({ length:12 }, (_, k) => weekStats(k + 1)); const mx = Math.max(4, ...st.map(x => x.total)); const W = 960, H = 150, bw = 46, gap = (W - 40 - bw * 12) / 11, now = weekNow();
+  const st = Array.from({ length:12 }, (_, k) => weekStats(k + 1)); const mx = Math.max(4, ...st.map(x => x.total)); const W = 960, H = 80, bw = 30, gap = (W - 40 - bw * 12) / 11, now = weekNow();
   return `<svg class="vel" viewBox="0 0 ${W} ${H + 30}" role="img" aria-label="Темп по неделям">${st.map((x, k) => { const X = 20 + k * (bw + gap), th = x.total / mx * H, dh = x.done / mx * H;
     return `<g data-wksel="${k + 1}" class="${k + 1 === sel ? 'sel' : ''}${k + 1 > now ? ' fut' : ''}"><rect class="t" x="${X}" y="${H - th}" width="${bw}" height="${Math.max(th, 1)}" rx="4"/><rect class="d" x="${X}" y="${H - dh}" width="${bw}" height="${dh}" rx="4"/>${x.total ? `<text x="${X + bw / 2}" y="${H - th - 6}" text-anchor="middle">${x.done}/${x.total}</text>` : ''}<text class="k" x="${X + bw / 2}" y="${H + 18}" text-anchor="middle">${k + 1}</text><title>Неделя ${k + 1}: сделано ${x.done} из ${x.total}</title></g>`; }).join('')}</svg>`;
 }
@@ -469,39 +507,143 @@ function viewTl(){
   const t0 = X(today());
   const rows = S.dirs.map(d => { const col = dirColor(d);
     const pr = (d.projects || []).map(p => { const [s, e] = projRange(p); const a = S.issues.filter(i => i.proj === p.id); const dn = a.filter(i => i.status === 'done').length;
-      const bar = s && e ? `<div class="tl-bar${(p.status && p.status !== 'active') || d.status !== 'active' ? ' pause' : ''}" data-editproj="${p.id}" style="left:${X(s)}px;width:${Math.max(DW, X(addDays(e, 1)) - X(s))}px;border-color:${col};background:color-mix(in srgb,${col} 14%,transparent)"><i class="fill" style="width:${pct(dn, a.length)}%;background:${col}"></i><span>${esc(p.name)}</span><span style="color:var(--tx3);font-weight:400">${dn}/${a.length}</span></div>`
-        : `<div class="tl-dia" data-editproj="${p.id}" title="Задайте даты блока" style="left:${Math.max(4, t0)}px;background:${col};opacity:.5"></div>`;
-      return `<div class="tl-r"><div class="tl-l" data-editproj="${p.id}" style="cursor:pointer"><span class="dot" style="background:${col}"></span><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(p.name)}</span><small>${s && e ? `${fmt(s)} – ${fmt(e)}` : 'без дат'}</small></div><div class="tl-g" style="width:${W}px">${grid}${bar}<div class="tl-today" style="left:${t0}px"></div></div></div>`; }).join('');
-    return `<div class="tl-r dir"><div class="tl-l"><span class="dot" style="background:${col}"></span>${esc(d.name)}<small>${DSTAT[d.status || 'active'][0]}</small></div><div class="tl-g" style="width:${W}px">${grid}<div class="tl-today${S.dirs[0] === d ? ' lbl' : ''}" style="left:${t0}px"></div></div></div>${pr}`; }).join('');
+      const auto = !(p.start && p.end);
+      const bar = s && e ? `<div class="tl-bar${(p.status && p.status !== 'active') || d.status !== 'active' ? ' pause' : ''}${auto ? ' auto' : ''}" data-tlbar="${p.id}" title="${auto ? 'По неделям задач. Потяните, чтобы задать даты' : 'Потяните, чтобы сдвинуть; края — изменить срок'}" style="left:${X(s)}px;width:${Math.max(DW, X(addDays(e, 1)) - X(s))}px;border-color:${col};background:color-mix(in srgb,${col} 14%,transparent)"><i class="fill" style="width:${pct(dn, a.length)}%;background:${col}"></i><span>${esc(p.name)}</span><span style="color:var(--tx3);font-weight:400">${dn}/${a.length}</span><i class="h l"></i><i class="h r"></i></div>`
+        : `<div class="tl-empty">Протяните мышкой по неделям, чтобы задать сроки блока</div>`;
+      return `<div class="tl-r"><div class="tl-l" data-editproj="${p.id}" style="cursor:pointer"><span class="dot" style="background:${col}"></span><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(p.name)}</span><small>${s && e ? `${fmt(s)} – ${fmt(e)}` : 'без дат'}</small></div><div class="tl-g" data-tlrow="${p.id}" style="width:${W}px">${grid}${bar}<div class="tl-today" style="left:${t0}px"></div></div></div>`; }).join('');
+    const open = (ui.tlOpen || {})[d.id] ?? d.status !== 'hold';
+    return `<div class="tl-r dir"><div class="tl-l" data-tlfold="${d.id}" style="cursor:pointer"><span class="tw${open ? ' on' : ''}">›</span><span class="dot" style="background:${col}"></span>${esc(d.name)}<small>${open ? DSTAT[d.status || 'active'][0] : `${(d.projects || []).length} блоков`}</small></div><div class="tl-g" style="width:${W}px">${grid}<div class="tl-today${S.dirs[0] === d ? ' lbl' : ''}" style="left:${t0}px"></div></div></div>${open ? pr : ''}`; }).join('');
   $('#body').innerHTML = S.dirs.length ? `<div class="tl" style="width:${W + 240}px"><div class="tl-h"><div class="tl-l"></div>${head}</div>${rows}</div>` : emptyStart();
-  if (ui.tlScroll !== false){ const b = $('#body'); b.scrollLeft = Math.max(0, t0 - 200); }
+  if (ui.tlScroll !== false){ const b = $('#body'); b.scrollLeft = Math.max(0, t0 - 200); ui.tlScroll = false; }
+  tlDrag.from = from; tlDrag.DW = DW;
 }
+// таймлайн: протянуть по пустому месту — задать сроки блока, потянуть полосу — сдвинуть, край — изменить
+const tlDrag = {};
+document.addEventListener('mousedown', e => {
+  const row = e.target.closest?.('[data-tlrow]'); if (!row || e.button) return; const p = projById(row.dataset.tlrow); if (!p) return;
+  const bar = e.target.closest('[data-tlbar]'), r = row.getBoundingClientRect(), DW = tlDrag.DW, day = x => Math.floor((x - r.left) / DW);
+  const [s0, e0] = projRange(p), d0 = day(e.clientX); let mode = 'new', a = d0, b = d0;
+  if (bar){ mode = e.target.classList.contains('l') ? 'l' : e.target.classList.contains('r') ? 'r' : 'move'; a = diff(s0, tlDrag.from); b = diff(e0, tlDrag.from); }
+  const A = a, B = b; let moved = false, ghost = bar;
+  if (!bar){ ghost = document.createElement('div'); ghost.className = 'tl-bar ghost'; row.appendChild(ghost); }
+  const draw = () => { ghost.style.left = Math.min(a, b) * DW + 'px'; ghost.style.width = (Math.abs(b - a) + 1) * DW + 'px'; };
+  const mv = ev => { const dd = day(ev.clientX) - d0; if (dd) moved = true;
+    if (mode === 'new'){ a = d0; b = d0 + dd; } else if (mode === 'move'){ a = A + dd; b = B + dd; } else if (mode === 'l') a = Math.min(B, A + dd); else b = Math.max(A, B + dd); draw(); };
+  const up = () => { document.removeEventListener('mousemove', mv); document.removeEventListener('mouseup', up);
+    if (!moved){ if (!bar) ghost.remove(); else projModal(p); return; }
+    let x = Math.min(a, b), y = Math.max(a, b); if (mode === 'new' && y - x < 6){ x = x - ((x + 7) % 7 + 7) % 7; y = x + 6; }
+    p.start = addDays(tlDrag.from, x); p.end = addDays(tlDrag.from, y); toast(`${p.name}: ${fmt(p.start)} – ${fmt(p.end)}`); commit(); };
+  e.preventDefault(); draw(); document.addEventListener('mousemove', mv); document.addEventListener('mouseup', up);
+});
 // ---------- рейтинг ----------
 const metricNow = m => (m.log || []).length ? +m.log.at(-1).v : (+m.start || 0);
 const metricPct = (m, v = metricNow(m)) => { const s = +m.start || 0, t = +m.target || 0; return t > s ? Math.round((v - s) / (t - s) * 100) : 0; };
 const tierOf = p => { let t = TIERS[0]; for (const x of TIERS) if (p >= x[0]) t = x; return t; };
 const nextTier = p => TIERS.find(x => x[0] > p);
 const nf = v => Number(v || 0).toLocaleString('ru-RU', { maximumFractionDigits:1 });
+// иконки званий в стиле Linear: шестиугольник цвета звания + знак (шевроны → звезда → камень → корона)
+const TCOL = { bronze:'#C9875B', silver:'#AEB6C2', gold:'#E2B93B', plat:'#7FC4CF', diamond:'#5EB1F7', ruby:'#E5484D', pearl:'#D7C4F2', legend:'#F5A524' };
+function tierIco(k, sz = 16){
+  const c = TCOL[k] || '#888', hex = '<path d="M8 1.2l5.9 3.4v6.8L8 14.8l-5.9-3.4V4.6z" fill="' + c + '" fill-opacity=".16" stroke="' + c + '" stroke-width="1.2" stroke-linejoin="round"/>';
+  const chev = n => Array.from({ length:n }, (_, j) => `<path d="M5.4 ${6.2 + j * 2.1 - (n - 1)}l2.6 1.6 2.6-1.6" fill="none" stroke="${c}" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/>`).join('');
+  const g = { bronze:chev(1), silver:chev(2), gold:chev(3),
+    plat:`<path d="M8 4.9l.95 1.95 2.15.3-1.55 1.5.37 2.13L8 9.77l-1.92 1.01.37-2.13-1.55-1.5 2.15-.3z" fill="${c}"/>`,
+    diamond:`<path d="M5.6 6.3h4.8L8 10.9z M5.6 6.3L6.6 4.9h2.8l1 1.4" fill="none" stroke="${c}" stroke-width="1.15" stroke-linejoin="round"/>`,
+    ruby:`<path d="M5.6 6.3L6.6 4.9h2.8l1 1.4L8 10.9z" fill="${c}"/>`,
+    pearl:`<circle cx="8" cy="8" r="2.4" fill="${c}"/><circle cx="7.2" cy="7.2" r=".7" fill="#fff" fill-opacity=".7"/>`,
+    legend:`<path d="M5.2 10.2V6.1l1.5 1.3L8 5.2l1.3 2.2 1.5-1.3v4.1z" fill="${c}"/>` }[k] || '';
+  return `<svg class="tico" width="${sz}" height="${sz}" viewBox="0 0 16 16" aria-hidden="true">${hex}${g}</svg>`;
+}
+// кольцо прогресса как у проектов Linear
+const ring = (p, c = 'var(--acc)', sz = 16) => { const r = 6, L = 2 * Math.PI * r, v = Math.max(0, Math.min(100, p)); return `<svg class="ring" width="${sz}" height="${sz}" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="${r}" fill="none" stroke="var(--line2)" stroke-width="2"/><circle cx="8" cy="8" r="${r}" fill="none" stroke="${c}" stroke-width="2" stroke-dasharray="${(L * v / 100).toFixed(2)} ${L.toFixed(2)}" stroke-linecap="round" transform="rotate(-90 8 8)"/></svg>`; };
+// звание направления = % цели в цифрах; общее звание = среднее по активным направлениям с целью
+const num = x => parseFloat(String(x ?? '').replace(',', '.').replace(/\s/g, ''));
+function setMetricVal(d, v){
+  if (!d.metric || !isFinite(v)) return; const before = tierOf(metricPct(d.metric)); const log = d.metric.log = d.metric.log || [];
+  if (log.length && log.at(-1).d === today()) log.at(-1).v = v; else log.push({ d:today(), v });
+  const after = tierOf(metricPct(d.metric)); commit(); toast(after[0] > before[0] ? `Новое звание: ${after[2]}` : `${d.metric.name}: ${nf(v)} ${d.metric.unit || ''}`);
+}
+const sparkSvg = m => { const pts = [{ v:+m.start || 0 }, ...(m.log || [])]; if (pts.length < 2) return ''; const mx = Math.max(+m.target || 0, ...pts.map(x => +x.v)), mn = Math.min(+m.start || 0, ...pts.map(x => +x.v)), W = 64, H = 16;
+  const xy = pts.map((x, k) => `${(k / (pts.length - 1) * W).toFixed(1)},${(H - (mx > mn ? (x.v - mn) / (mx - mn) : 0) * H).toFixed(1)}`).join(' ');
+  return `<svg class="spark" width="64" height="18" viewBox="-1 -1 ${W + 2} ${H + 2}" aria-hidden="true"><polyline points="${xy}"/></svg>`; };
+function rankStats(){
+  const ds = S.dirs.filter(d => d.status !== 'hold'), wm = ds.filter(d => d.metric && +d.metric.target > (+d.metric.start || 0));
+  const P = wm.length ? Math.round(wm.reduce((n, d) => n + Math.max(0, metricPct(d.metric)), 0) / wm.length) : 0, now = weekNow();
+  const past = Array.from({ length:now }, (_, k) => weekStats(k + 1)).filter(x => x.total);
+  const exec = past.length ? Math.round(past.reduce((n, x) => n + x.done / x.total, 0) / past.length * 100) : 0;
+  let streak = 0; for (let n = now - 1; n >= 1; n--){ const x = weekStats(n); if (x.total && x.done / x.total >= .7) streak++; else break; }
+  return { ds, wm, P, T:tierOf(P), NX:nextTier(P), exec, streak, now };
+}
 function viewRank(){
   $('#top').innerHTML = topHtml('Рейтинг', '');
-  const ds = S.dirs.filter(d => d.status !== 'hold');
-  $('#body').innerHTML = `<div class="page"><div class="ph"><div><h2>Рейтинг направлений</h2><p>Звание растёт вместе с цифрой цели. Цифру спрашивает «Закрыть неделю».</p></div></div>
-    <div class="rk">${ds.map(d => { const m = d.metric;
-      if (!m) return `<div class="card rkc"><div class="rkt"><img src="/ranks/bronze.png" alt="" style="opacity:.3"><div><h3>${esc(d.name)}</h3><small>Цель в цифрах не задана</small></div></div><button class="tbtn" data-metric="${d.id}">Задать цель</button></div>`;
-      const v = metricNow(m), p = metricPct(m, v), t = tierOf(p), nx = nextTier(p); const from = (+m.start || 0) + ((+m.target || 0) - (+m.start || 0)) * t[0] / 100, to = nx ? (+m.start || 0) + ((+m.target || 0) - (+m.start || 0)) * nx[0] / 100 : v;
-      return `<div class="card rkc"><div class="rkt"><img src="/ranks/${t[1]}.png" alt=""><div><small>${esc(d.name)}</small><h3>${t[2]}</h3><div class="rkn"><b>${nf(v)}</b>из ${nf(m.target)} ${esc(m.unit || '')} · ${Math.max(0, p)}%</div></div></div>
-        <div class="bar"><i style="width:${nx ? Math.max(0, Math.min(100, pct(v - from, to - from))) : 100}%;background:${dirColor(d)}"></i></div>
-        <small style="color:var(--tx2)">${nx ? `До звания «${nx[2]}» ещё ${nf(Math.max(0, to - v))} ${esc(m.unit || '')}` : 'Высшее звание'}</small>
-        <div class="tiers">${TIERS.map(x => `<img src="/ranks/${x[1]}.png" alt="${x[2]}" title="${x[2]} · ${x[0]}%" class="${p >= x[0] ? 'got' : ''}">`).join('')}</div>
-        ${(m.log || []).length ? `<div class="hist">${m.log.slice().reverse().slice(0, 8).map(e => `<span>${fmt(e.d)} — ${nf(e.v)} ${esc(m.unit || '')}</span>`).join('')}</div>` : ''}
-        <div style="display:flex;gap:8px"><button class="tbtn" data-metricv="${d.id}">Обновить цифру</button><button class="tbtn gh" data-metric="${d.id}">Цель</button></div></div>`; }).join('') || emptyStart()}</div></div>`;
+  const { ds, wm, P, T, NX, exec, streak, now } = rankStats(); if (!ds.length){ $('#body').innerHTML = emptyStart(); return; }
+  const ws = Array.from({ length:12 }, (_, k) => ({ n:k + 1, ...weekStats(k + 1) }));
+  const prop = (l, v) => `<div class="rp"><span>${l}</span><div>${v}</div></div>`;
+  const over = `<section class="rsec"><div class="rover">
+      ${prop('Звание', `${tierIco(T[1], 16)}<b>${T[2]}</b>${wm.length ? `<span class="mut">${P}% пути</span>` : '<span class="mut">задайте цель направлению</span>'}`)}
+      ${prop('До следующего', NX && wm.length ? `${tierIco(NX[1], 14)}${NX[2]} <span class="mut">ещё ${NX[0] - P}%</span>` : '<span class="mut">—</span>')}
+      ${prop('Выполнение', `${ring(exec, 'var(--ok)', 14)}${exec}% <span class="mut">задач по неделям</span>`)}
+      ${prop('Серия', `${streak} <span class="mut">${streak === 1 ? 'неделя' : 'недель'} подряд ≥ 70%</span>`)}
+      ${prop('Цикл', `Неделя ${now} из 12 <span class="mut">· до ${fmt(weekEnd(12))}</span>`)}</div></section>`;
+  const row = d => { const m = d.metric, col = dirColor(d);
+    if (!m || !(+m.target > (+m.start || 0))) return `<div class="rrow set"><span class="ring-e">${ring(0, col, 16)}</span><span class="rn"><span class="dot" style="background:${col}"></span>${esc(d.name)}</span>
+      <form class="mset" data-mset="${d.id}"><input name="n" placeholder="Что считаем" value="${esc(m?.name || '')}" required><input name="s" inputmode="decimal" placeholder="Сейчас" value="${m ? metricNow(m) : ''}"><input name="t" inputmode="decimal" placeholder="Цель" value="${m?.target || ''}" required><input name="u" placeholder="ед." value="${esc(m?.unit || '')}"><button class="tbtn">Задать цель</button></form></div>`;
+    const v = metricNow(m), p = metricPct(m, v), t = tierOf(p), nx = nextTier(p), base = +m.start || 0, span = (+m.target || 0) - base, to = nx ? base + span * nx[0] / 100 : v;
+    const dlt = (m.log || []).length ? v - (m.log.length > 1 ? +m.log.at(-2).v : base) : 0;
+    return `<div class="rrow">${ring(p, col, 16)}<span class="rn"><span class="dot" style="background:${col}"></span>${esc(d.name)}<small>${esc(m.name)}</small></span>
+      <span class="rt">${tierIco(t[1], 14)}${t[2]}</span>
+      <span class="rv"><b>${nf(v)}</b><span class="mut">/ ${nf(m.target)} ${esc(m.unit || '')}</span>${dlt ? `<em class="${dlt > 0 ? 'up' : 'dn'}">${dlt > 0 ? '+' : ''}${nf(dlt)}</em>` : ''}</span>
+      ${sparkSvg(m) || '<span class="spark"></span>'}<span class="rpct">${Math.max(0, p)}%</span>
+      <span class="rnx mut">${nx ? `до ${nx[2].toLowerCase()} ${nf(Math.max(0, to - v))}` : 'максимум'}</span>
+      <form class="mval" data-mval="${d.id}"><input name="v" inputmode="decimal" placeholder="Новая цифра" aria-label="Новая цифра для ${esc(d.name)}"></form>
+      <button class="tbtn gh ic" data-metric="${d.id}" title="Изменить цель" aria-label="Изменить цель">${I.set}</button></div>`; };
+  const table = `<section class="rsec"><div class="rsh">Недели<span class="mut">задачи сделано / взято и цифры целей</span></div><div class="rtw"><table class="rtab"><thead><tr><th></th>${ws.map(x => `<th class="${x.n === now ? 'cur' : ''}">${x.n}</th>`).join('')}</tr></thead><tbody>
+    <tr><td>Задачи</td>${ws.map(x => `<td class="${x.n === now ? 'cur' : ''}">${x.total ? `${ring(pct(x.done, x.total), 'var(--ok)', 12)}<span>${x.done}/${x.total}</span>` : x.n > now ? '' : '<span class="mut">—</span>'}</td>`).join('')}</tr>
+    ${wm.map(d => `<tr><td><span class="dot" style="background:${dirColor(d)}"></span>${esc(d.metric.name)}</td>${ws.map(x => { const e = (d.metric.log || []).filter(l => l.d >= weekStart(x.n) && l.d <= weekEnd(x.n)).at(-1); return `<td class="${x.n === now ? 'cur' : ''}">${e ? nf(e.v) : ''}</td>`; }).join('')}</tr>`).join('')}</tbody></table></div></section>`;
+  const ladder = `<section class="rsec"><div class="rsh">Звания<span class="mut">какую часть пути до цели прошли</span></div><div class="rlad">${TIERS.map(t => `<span class="rl${P >= t[0] && wm.length ? ' got' : ''}${t === T && wm.length ? ' cur' : ''}">${tierIco(t[1], 14)}${t[2]}<small>${t[0]}%</small></span>`).join('')}</div></section>`;
+  $('#body').innerHTML = `<div class="rpage">${over}<section class="rsec"><div class="rsh">Направления<span class="mut">цифра цели — обновляйте здесь или в «Закрыть неделю»</span></div><div class="rlist">${ds.map(row).join('')}</div></section>${table}${ladder}</div>`;
 }
 // ---------- импорт ----------
 function viewImport(){
   $('#top').innerHTML = topHtml('Импорт плана', '');
-  $('#body').innerHTML = `<div class="page" style="max-width:720px"><div class="ph"><div><h2>Импорт плана из файла</h2><p>Файл .md, как «План 12 недель — всё.md»: «## 1. Направление», «#### блок», «##### задача», «- [ ] пункты», «**Этап N…**», «### Регулярные…».</p></div></div>
-    <div class="card"><label class="tbtn pri" style="cursor:pointer">Выбрать файл .md<input type="file" accept=".md,.markdown,.txt,text/markdown,text/plain" data-imp hidden></label>
-    <p style="color:var(--tx3);margin:12px 0 0">Направления с тем же названием, что уже есть, пропускаются — ничего не задвоится.</p></div></div>`;
+  $('#body').innerHTML = `<div class="page" style="max-width:760px"><div class="ph"><div><h2>Загрузить план</h2><p>Вставьте текст из Claude, заметок или файла — или выберите файл .md. Сначала покажем, что создастся.</p></div></div>
+    <div class="card imp"><textarea data-imptext placeholder="Вставьте план.\n\nС заголовками (как «План 12 недель.md»):\n## 1. Направление\n#### Блок\n##### Задача\n- [ ] пункт\n\nИли просто список задач — по одной на строку:\n- Снять 10 роликов\n- Найти монтажёра\n  - разместить вакансию\n\n★ в начале строки — стратегическая задача">${esc(ui.impText || '')}</textarea>
+      <div class="imp-bar"><label class="tbtn" style="cursor:pointer">Файл .md<input type="file" accept=".md,.markdown,.txt,text/markdown,text/plain" data-imp hidden></label><span class="sp"></span><span class="imp-prev" id="impPrev"></span></div>
+      <div id="impOpts"></div></div>
+    <p style="color:var(--tx3);font-size:12px">Направления с тем же названием, что уже есть, не задваиваются. Текст в свободной форме лучше отдать агенту (⌘J): «вот мой план, разложи по направлениям и неделям».</p></div>`;
+  impPreview();
+}
+// метка стратегической задачи при импорте: «★ …», «[S] …», «… #стратегия»
+const stratTag = t => { const m = /^(★|⭐️?|\[(s|с|стр)\])\s*/i.exec(t) || null, h = /\s*#страт\S*/i.test(t);
+  return { kind:m || h ? 'strat' : '', t:t.replace(/^(★|⭐️?|\[(s|с|стр)\])\s*/i, '').replace(/\s*#страт\S*/ig, '').trim() }; };
+// простой список (без заголовков «##») → задачи выбранного направления
+function parseList(txt){
+  const out = []; for (const raw of String(txt || '').replace(/\r/g, '').split('\n')){ if (!raw.trim()) continue;
+    const ind = raw.match(/^\s*/)[0].replace(/\t/g, '  ').length, t = raw.trim().replace(/^([-*•]|\d+[.)]|\[[ xX]\])\s*/, '').replace(/^\[[ xX]\]\s*/, '').trim(); if (!t) continue;
+    const done = /^\s*([-*]\s*)?\[[xX]\]/.test(raw); const sk = stratTag(t);
+    if (ind >= 2 && out.length) out.at(-1).subs.push({ id:uid(), t:sk.t, done }); else out.push({ t:sk.t, kind:sk.kind, done, subs:[] }); }
+  return out;
+}
+function impPreview(){
+  const txt = ui.impText || '', box = $('#impPrev'), opts = $('#impOpts'); if (!box) return;
+  if (!txt.trim()){ box.textContent = ''; opts.innerHTML = ''; return; }
+  const dirs = /^#{2}\s/m.test(txt) ? parseMd(txt) : [];
+  if (dirs.length){ const t = dirs.reduce((n, d) => n + d.tasks.length, 0), bl = dirs.reduce((n, d) => n + (d.projects || []).length, 0);
+    box.textContent = `Направлений: ${dirs.length} · блоков: ${bl} · задач: ${t}`;
+    opts.innerHTML = `<div class="imp-list">${dirs.map(d => `<div><b>${esc(d.name)}</b>${d.status && d.status !== 'active' ? ` <small>${DSTAT[d.status][0].toLowerCase()}</small>` : ''} — ${d.tasks.length} задач${S.dirs.some(x => norm(x.name) === norm(d.name)) ? ' <small>(уже есть, пропустим)</small>' : ''}</div>`).join('')}</div><button class="tbtn pri" data-impgo="md">Загрузить план</button>`; return; }
+  const items = parseList(txt); box.textContent = `Задач: ${items.length}`;
+  const dSel = dirById(ui.impDir) || (ui.impDir === '_new' ? null : S.dirs[0]); if (dSel && !ui.impDir) ui.impDir = dSel.id;
+  opts.innerHTML = `<div class="imp-list">${items.slice(0, 12).map(x => `<div>${x.kind ? `<span class="ico strat">${STRAT_ICO}</span>` : x.done ? '✓ ' : '· '}${esc(x.t)}${x.subs.length ? ` <small>+ ${x.subs.length} пункт.</small>` : ''}</div>`).join('')}${items.length > 12 ? `<small>и ещё ${items.length - 12}…</small>` : ''}</div>
+    <div class="imp-row">В направление <select data-impdir>${S.dirs.map(d => `<option value="${d.id}" ${ui.impDir === d.id ? 'selected' : ''}>${esc(d.name)}</option>`).join('')}<option value="_new" ${!S.dirs.length || ui.impDir === '_new' ? 'selected' : ''}>Новое направление…</option></select>${!dSel ? `<input class="imp-nd" data-impnd value="${esc(ui.impNd ?? 'Входящие')}" placeholder="Название направления">` : ''}
+    ${dSel && (dSel.projects || []).length ? `блок <select data-impproj><option value="">Без блока</option>${dSel.projects.map(p => `<option value="${p.id}" ${ui.impProj === p.id ? 'selected' : ''}>${esc(p.name)}</option>`).join('')}</select>` : ''}
+    в <select data-impwk><option value="0">Не планировать</option>${Array.from({ length:12 }, (_, k) => `<option value="${k + 1}" ${+ui.impWk === k + 1 ? 'selected' : ''}>Неделю ${k + 1}${k + 1 === weekNow() ? ' (текущую)' : ''}</option>`).join('')}</select>
+    <button class="tbtn pri" data-impgo="list">Добавить ${items.length} задач</button></div>`;
+}
+function importList(){
+  const items = parseList(ui.impText); if (!items.length) return; let d = dirById(ui.impDir);
+  if (!d || ui.impDir === '_new'){ const n = String(ui.impNd ?? 'Входящие').trim() || 'Входящие'; d = { id:uid(), key:keyOf(n), name:n.trim(), status:'active', color:COLORS[S.dirs.length % COLORS.length], projects:[], regular:[], stages:[] }; S.dirs.push(d); }
+  const wk = +ui.impWk || 0; const pj = (d.projects || []).some(p => p.id === ui.impProj) ? ui.impProj : ''; items.forEach(x => newIssue({ title:x.t, kind:x.kind || '', dir:d.id, proj:pj, status:x.done ? 'done' : wk ? 'todo' : 'backlog', subs:x.subs, wk }));
+  ui.impText = ''; ui.impNd = null; ui.impDir = d.id; toast(`Добавлено задач: ${items.length}`); ui.view = wk ? 'week' : 'plan'; if (wk) ui.wkSel = wk; commit();
 }
 function parseMd(md){
   const L = String(md || '').replace(/\r/g, '').split('\n'); const dirs = [];
@@ -520,7 +662,7 @@ function parseMd(md){
         if (sec !== 'tasks') continue; t = null; lastSub = null; if (stLv === 'block') st = null;
         if (/запуск плана|уточнить/i.test(tx)){ b = null; continue; }
         b = { id:uid(), name:strip(tx.replace(/^\d+(\.\d+)*\.?\s+/, '')), status:stOf(tx), note:'' }; d.projects.push(b); continue; }
-      if (lv === 5 && sec === 'tasks' && b){ t = { title:tx.replace(/^\d+(\.\d+)*\.?\s*/, ''), proj:b.id, subs:[], st:st?.id || '' }; d.tasks.push(t); tHead = true; lastSub = null; }
+      if (lv === 5 && sec === 'tasks' && b){ { const sk = stratTag(tx.replace(/^\d+(\.\d+)*\.?\s*/, '')); t = { title:sk.t, kind:sk.kind, proj:b.id, subs:[], st:st?.id || '' }; } d.tasks.push(t); tHead = true; lastSub = null; }
       continue; }
     if (!d) continue; const tl = line.trim(); if (!tl || /^(---|\||```)/.test(tl)) continue;
     if (sec === 'goal'){ if (!d.goal && !/^[-\d]/.test(tl)) d.goal = clean(tl).slice(0, 400); continue; }
@@ -552,7 +694,7 @@ function importMd(text){
   for (const g of add){
     const d = { id:uid(), key:keyOf(g.name), name:g.name, status:g.status, goal:g.goal, color:COLORS[S.dirs.length % COLORS.length], projects:g.projects, regular:g.regular, stages:g.stages, metric:null };
     S.dirs.push(d); first = first || d;
-    for (const t of g.tasks){ newIssue({ dir:d.id, proj:t.proj, title:t.title, st:t.st, subs:t.subs, status:t.done || (t.subs.length && t.subs.every(s => s.done)) ? 'done' : 'backlog' }); n++; }
+    for (const t of g.tasks){ newIssue({ dir:d.id, proj:t.proj, title:t.title, kind:t.kind || '', st:t.st, subs:t.subs, status:t.done || (t.subs.length && t.subs.every(s => s.done)) ? 'done' : 'backlog' }); n++; }
   }
   ui.view = 'dir:' + first.id; ui.group = 'proj'; commit(); toast(`Загружено: ${add.length} ${plural(add.length, 'направление', 'направления', 'направлений')}, ${n} ${plural(n, 'задача', 'задачи', 'задач')}`);
 }
@@ -578,7 +720,7 @@ function drawer(){
   const d = dirById(i.dir); const p = projById(i.proj); const s = stageOf(i);
   const sel = (k, opts, cur, label) => `<div class="prop"><span>${label}</span><label class="pv">${opts.find(o => String(o[0]) === String(cur))?.[2] || ''}<b${cur === '' || cur == null || cur === 0 ? ' class="mut"' : ''}>${esc(opts.find(o => String(o[0]) === String(cur))?.[1] || '—')}</b><select data-set="${k}" data-id="${i.id}">${opts.map(o => `<option value="${esc(o[0])}" ${String(o[0]) === String(cur) ? 'selected' : ''}>${esc(o[1])}</option>`).join('')}</select></label></div>`;
   const html = `<aside class="drawer" role="dialog" aria-label="Задача ${esc(issueKey(i))}"><div class="dr-main">
-      <div class="dr-top">${d ? `<span class="dot" style="background:${dirColor(d)}"></span>${esc(d.name)}${p ? ` › ${esc(p.name)}` : ''} ›` : ''} ${esc(issueKey(i))}<span class="sp"></span><button class="tbtn gh" data-closedr aria-label="Закрыть">✕</button></div>
+      <div class="dr-top">${d ? `<span class="dot" style="background:${dirColor(d)}"></span>${esc(d.name)}${p ? ` › ${esc(p.name)}` : ''} ›` : ''} ${esc(issueKey(i))}<span class="sp"></span><button class="tbtn gh nav2" data-drnav="-1" title="Предыдущая (K)" aria-label="Предыдущая задача">‹</button><button class="tbtn gh nav2" data-drnav="1" title="Следующая (J)" aria-label="Следующая задача">›</button><button class="tbtn gh" data-closedr aria-label="Закрыть">✕</button></div>
       <textarea class="dr-ttl" rows="1" data-f="title" placeholder="Название задачи">${esc(i.title)}</textarea>
       <textarea class="dr-desc" data-f="desc" placeholder="Описание, ссылки, критерии готовности…">${esc(i.desc || '')}</textarea>
       <div class="subs"><h4>Подзадачи ${i.subs?.length ? `<span style="color:var(--tx3)">${i.subs.filter(x => x.done).length}/${i.subs.length}</span>` : ''}</h4>
@@ -590,6 +732,7 @@ function drawer(){
     <div class="dr-side">
       ${sel('status', Object.entries(STATUS).map(([k, v]) => [k, v[0], `<span class="ico">${k === i.status ? icoOf(i) : stIco(k)}</span>`]), i.status, 'Статус')}
       ${sel('pri', PRI.map(([l, v]) => [v, l, `<span class="ico">${priIco(v)}</span>`]), +i.pri || 0, 'Приоритет')}
+      ${sel('kind', [['', 'Обычная', `<span class="ico">${NORM_ICO}</span>`], ['strat', 'Стратегическая', `<span class="ico">${STRAT_ICO}</span>`]], i.kind || '', 'Тип')}
       ${sel('who', [['', 'Не назначен', ava('')], ...S.people.map(x => [x.id, x.name, ava(x.id)])], i.who || '', 'Исполнитель')}
       <hr>
       <div class="prop"><span>Метки</span><div class="pv labs">${(i.labels || []).map(labById).filter(Boolean).map(l => labChip(l, true)).join('')}<button type="button" class="chip add" data-labpop="${i.id}" aria-label="Добавить метку" title="Добавить метку">＋</button></div></div>
@@ -611,6 +754,7 @@ function bulkBar(){
   const sl = (k, label, opts) => `<label class="tbtn">${label}<select data-set="${k}" data-id="${f}" data-bulk><option value="" disabled selected>${label}</option>${opts}</select></label>`;
   L.insertAdjacentHTML('beforeend', `<div class="bulk"><b>${ui.pick.size} ${plural(ui.pick.size, 'задача', 'задачи', 'задач')}</b>
     ${sl('status', 'Статус', Object.entries(STATUS).map(([k, v]) => `<option value="${k}">${v[0]}</option>`).join(''))}
+    ${sl('kind', 'Тип', '<option value="strat">Стратегическая</option><option value="">Обычная</option>')}
     ${sl('pri', 'Приоритет', PRI.map(([l, v]) => `<option value="${v}">${l}</option>`).join(''))}
     ${sl('wk', 'Неделя', `<option value="0">Не в неделе</option>` + Array.from({ length:12 }, (_, k) => `<option value="${k + 1}">Неделя ${k + 1}</option>`).join(''))}
     <button type="button" class="tbtn" data-bulklabpop>Метка</button>
@@ -712,9 +856,10 @@ const closeModal = () => $('#layer .scrim')?.remove();
 function newIssueModal(pre = {}){
   const d0 = dirById(pre.dir) || dirById(ui.view.startsWith('dir:') ? ui.view.slice(4) : '') || S.dirs.find(d => d.status === 'active') || S.dirs[0];
   if (!d0){ toast('Сначала создайте направление'); return newDirModal(); }
-  const v = { status:pre.status || 'todo', pri:0, who:pre.who || '', dir:d0.id, proj:pre.proj ?? '', wk:pre.wk ?? (ui.view === 'week' ? (ui.wkSel || defWeek()) : 0), due:'' };
+  const v = { kind:pre.kind || '', status:pre.status || 'todo', pri:0, who:pre.who || '', dir:d0.id, proj:pre.proj ?? '', wk:pre.wk ?? (ui.view === 'week' ? (ui.wkSel || defWeek()) : 0), due:'' };
   const chips = () => { const d = dirById(v.dir);
     return `<label class="pick"><span class="ico">${stIco(v.status)}</span>${STATUS[v.status][0]}<select data-nv="status">${Object.entries(STATUS).map(([k, x]) => `<option value="${k}" ${v.status === k ? 'selected' : ''}>${x[0]}</option>`).join('')}</select></label>
+      <label class="pick"><span class="ico">${v.kind === 'strat' ? STRAT_ICO : NORM_ICO}</span>${v.kind === 'strat' ? 'Стратегическая' : 'Обычная'}<select data-nv="kind"><option value="">Обычная</option><option value="strat" ${v.kind === 'strat' ? 'selected' : ''}>Стратегическая</option></select></label>
       <label class="pick"><span class="ico">${priIco(+v.pri)}</span>${PRI.find(x => x[1] === +v.pri)[0]}<select data-nv="pri">${PRI.map(([l, x]) => `<option value="${x}" ${+v.pri === x ? 'selected' : ''}>${l}</option>`).join('')}</select></label>
       <label class="pick">${ava(v.who)}${esc(person(v.who)?.name || 'Исполнитель')}<select data-nv="who"><option value="">Не назначен</option>${S.people.map(p => `<option value="${p.id}" ${v.who === p.id ? 'selected' : ''}>${esc(p.name)}</option>`).join('')}</select></label>
       <label class="pick"><span class="dot" style="background:${dirColor(d)}"></span>${esc(d.name)}<select data-nv="dir">${S.dirs.map(x => `<option value="${x.id}" ${v.dir === x.id ? 'selected' : ''}>${esc(x.name)}</option>`).join('')}</select></label>
@@ -729,7 +874,7 @@ function newIssueModal(pre = {}){
     m.addEventListener('change', e => { const k = e.target.dataset.nv; if (!k) return; v[k] = e.target.value; if (k === 'dir') v.proj = ''; m.querySelector('[data-chips]').innerHTML = chips(); });
     m.addEventListener('click', e => { const b = e.target.closest('[data-nvdue]'); if (b) datePop(b, v.due, x => { v.due = x; m.querySelector('[data-chips]').innerHTML = chips(); }); });
     m.addEventListener('submit', e => { e.preventDefault(); const t = m.querySelector('[name=t]').value.trim(); if (!t) return;
-      const i = newIssue({ title:t, desc:m.querySelector('[name=d]').value.trim(), status:v.status, pri:+v.pri, who:v.who, dir:v.dir, proj:v.proj, wk:+v.wk, due:v.due });
+      const i = newIssue({ kind:v.kind, title:t, desc:m.querySelector('[name=d]').value.trim(), status:v.status, pri:+v.pri, who:v.who, dir:v.dir, proj:v.proj, wk:+v.wk, due:v.due });
       const more = m.querySelector('[name=more]').checked; save(); render(); toast(`${issueKey(i)} создана`);
       if (more){ m.querySelector('[name=t]').value = ''; m.querySelector('[name=d]').value = ''; m.querySelector('[name=t]').focus(); } else closeModal(); });
     m.addEventListener('keydown', e => { if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)){ e.preventDefault(); m.requestSubmit(); } });
@@ -834,11 +979,12 @@ function toast(t){ $$('.toast').forEach(x => x.remove()); const el = document.cr
 // ---------- отрисовка ----------
 function render(){
   if (!S) return;
+  if (!S.dirs.length && ['road', 'rank', 'tl', 'plan', 'my', 'all'].includes(ui.view)) ui.view = 'week'; // пустой аккаунт — сразу «С чего начать»
   try { sessionStorage.setItem('kz-app-ui', JSON.stringify({ view:ui.view, group:ui.group, dtab:ui.dtab, tlz:ui.tlz })); } catch (e) {}
   const b = $('#body'); const keep = b.scrollTop; const same = render.last === ui.view; render.last = ui.view;
-  paintSide(); b.className = [...ui.hide].map(k => 'hp-' + k).join(' ');
+  paintSide(); b.className = ['body', ...[...ui.hide].map(k => 'hp-' + k)].join(' ');
   const v = ui.view;
-  if (v === 'week') viewWeek(); else if (v === 'my') viewMy(); else if (v === 'all') viewAll(); else if (v === 'road') viewRoad();
+  if (v === 'week') viewWeek(); else if (v === 'my') viewMy(); else if (v === 'all') viewAll(); else if (v === 'plan') viewPlan(); else if (v === 'road') viewRoad();
   else if (v === 'tl') viewTl(); else if (v === 'rank') viewRank(); else if (v === 'import') viewImport(); else if (v === 'settings') viewSettings();
   else if (v.startsWith('dir:')) viewDir(v.slice(4)); else { ui.view = 'week'; return render(); }
   if (same && v !== 'tl') b.scrollTop = keep;
@@ -849,6 +995,10 @@ function render(){
 const findSub = id => { for (const i of S.issues){ const s = (i.subs || []).find(x => x.id === id); if (s) return { i, s }; } return {}; };
 const findReg = id => { for (const d of S.dirs){ const r = (d.regular || []).find(x => x.id === id); if (r) return { d, r }; } return {}; };
 document.addEventListener('click', e => {
+  { const b = e.target.closest?.('[data-drnav]'); if (b){ const ids = [...new Set($$('#body [data-row]').map(x => x.dataset.row))]; const k = ids.indexOf(ui.sel); const nx = ids[k + +b.dataset.drnav]; if (nx){ ui.cur = nx; openIssue(nx); } else toast(+b.dataset.drnav > 0 ? 'Это последняя задача в списке' : 'Это первая задача в списке'); return; } }
+  if (e.target.closest?.('[data-regfold]')){ ui.regOpen = !ui.regOpen; return render(); }
+  { const b = e.target.closest?.('[data-tlfold]'); if (b){ const d = dirById(b.dataset.tlfold); ui.tlOpen = ui.tlOpen || {}; ui.tlOpen[d.id] = !((ui.tlOpen[d.id]) ?? d.status !== 'hold'); return render(); } }
+  { const b = e.target.closest?.('[data-impgo]'); if (b){ if (b.dataset.impgo === 'md'){ importMd(ui.impText); ui.impText = ''; } else importList(); return; } }
   { const b = e.target.closest?.('[data-fpop],[data-dpop],[data-fclr]'); if (b){ const d = b.dataset;
     if (d.fclr != null){ if (d.fclr === '*') ui.f = {}; else delete ui.f[d.fclr]; return render(); }
     if (d.fpop != null) return filterPop(b, d.fpop); return displayPop(b); } }
@@ -862,7 +1012,7 @@ document.addEventListener('click', e => {
   if (q('[data-scrim]') && e.target.matches('[data-scrim]')) return closeModal();
   if (q('[data-cancel]')) return closeModal();
   if ((b = q('[data-side]'))){ ui.side = !ui.side; return paintSide(); }
-  if ((b = q('[data-go]'))){ ui.view = b.dataset.go; ui.sel = null; ui.side = false; ui.q = ''; ui.group = ui.view.startsWith('dir:') ? 'proj' : 'status'; if (ui.view === 'week') ui.wkSel = 0; ui.tlScroll = true; return render(); }
+  if ((b = q('[data-go]'))){ ui.view = b.dataset.go; ui.sel = null; ui.side = false; ui.q = ''; ui.group = ui.view.startsWith('dir:') ? 'proj' : savedGroup(); if (ui.view === 'week') ui.wkSel = 0; ui.tlScroll = true; ui.planScroll = true; return render(); }
   if ((b = q('[data-new]'))){ let pre = {}; try { pre = JSON.parse(b.dataset.new || '{}'); } catch (x) {} return newIssueModal(pre); }
   if (q('[data-palette]')) return palette();
   if (q('[data-newdir]')) return newDirModal();
@@ -923,14 +1073,15 @@ document.addEventListener('change', e => {
   if (ds.subt){ const { s } = findSub(ds.subt); if (s){ s.t = el.value.trim(); save(); } return; }
   if (ds.f){ const i = S.issues.find(x => x.id === ui.sel); if (i){ i[ds.f] = el.value.trim(); save(); render(); } return; }
   if (ds.cyc != null && el.value){ S.cycle.start = mondayOf(el.value); return commit(); }
-  if (ds.imp != null){ const f = el.files?.[0]; if (f) f.text().then(importMd); el.value = ''; }
+  if (ds.imp != null){ const f = el.files?.[0]; if (f) f.text().then(t => { ui.impText = t; const ta = $('[data-imptext]'); if (ta) ta.value = t; impPreview(); }); el.value = ''; }
+  if (ds.impdir != null){ ui.impDir = el.value; ui.impProj = ''; return impPreview(); } if (ds.impnd != null){ ui.impNd = el.value; return; } if (ds.impproj != null){ ui.impProj = el.value; return; } if (ds.impwk != null){ ui.impWk = el.value; return; }
 });
 // одно изменение свойства задачи — с записью в историю
 function applyProp(i, k, v, by = 'me'){
   if (k === 'status') return setStatus(i, v, by);
   if (String(i[k] ?? '') === String(v ?? '')) return false;
-  const name = { pri:'Приоритет', wk:'Неделя', due:'Срок', who:'Исполнитель', dir:'Направление', proj:'Блок', st:'Этап' }[k] || k;
-  const show = x => k === 'pri' ? PRI.find(p => p[1] === +x)?.[0] : k === 'wk' ? (+x ? `неделя ${x}` : 'не в неделе') : k === 'due' ? (x ? fmt(x) : 'без срока') : k === 'who' ? (person(x)?.name || 'не назначен') : k === 'dir' ? dirById(x)?.name : k === 'proj' ? (projById(x)?.name || 'без блока') : k === 'st' ? (dirById(i.dir)?.stages || []).find(z => z.id === x)?.name || 'без этапа' : x;
+  const name = { kind:'Тип', pri:'Приоритет', wk:'Неделя', due:'Срок', who:'Исполнитель', dir:'Направление', proj:'Блок', st:'Этап' }[k] || k;
+  const show = x => k === 'kind' ? (x === 'strat' ? 'стратегическая' : 'обычная') : k === 'pri' ? PRI.find(p => p[1] === +x)?.[0] : k === 'wk' ? (+x ? `неделя ${x}` : 'не в неделе') : k === 'due' ? (x ? fmt(x) : 'без срока') : k === 'who' ? (person(x)?.name || 'не назначен') : k === 'dir' ? dirById(x)?.name : k === 'proj' ? (projById(x)?.name || 'без блока') : k === 'st' ? (dirById(i.dir)?.stages || []).find(z => z.id === x)?.name || 'без этапа' : x;
   logIt(i, `${name}: ${show(v) ?? '—'}`, by); i[k] = v;
   if (k === 'dir'){ i.proj = ''; i.st = ''; } if (k === 'wk' && v && i.status === 'backlog') i.status = 'todo';
   return true;
@@ -948,14 +1099,20 @@ function moveCard(id, drop){
   else if (k === 'dir'){ if (i.dir === v) return render(); i.dir = v; i.proj = ''; i.st = ''; }
   else if (k === 'pri'){ if ((+i.pri || 0) === +v) return render(); applyProp(i, 'pri', +v); }
   else if (k === 'who'){ if ((i.who || '') === v) return render(); applyProp(i, 'who', v); }
+  else if (k === 'wk'){ if ((+i.wk || 0) === +v) return render(); applyProp(i, 'wk', +v); }
+  else if (k === 'kind'){ if ((i.kind || '') === v) return render(); applyProp(i, 'kind', v); }
   else return render();
   commit();
 }
 document.addEventListener('input', e => {
+  if (e.target.dataset.imptext != null){ ui.impText = e.target.value; return impPreview(); }
   if (e.target.dataset.q != null){ ui.q = e.target.value; const pos = e.target.selectionStart; render(); const el = $('[data-q]'); if (el){ el.focus(); el.setSelectionRange(pos, pos); } }
   if (e.target.classList.contains('dr-ttl')){ e.target.style.height = 'auto'; e.target.style.height = e.target.scrollHeight + 'px'; }
 });
 document.addEventListener('submit', e => {
+  if (e.target.matches('[data-mset]')){ e.preventDefault(); const d = dirById(e.target.dataset.mset), f = n => e.target.elements[n].value.trim(); const st = num(f('s')) || 0, tg = num(f('t'));
+    if (!(tg > st)) return toast('Цель должна быть больше, чем сейчас'); d.metric = { name:f('n'), unit:f('u'), start:st, target:tg, log:[] }; commit(); return toast(`Цель задана: ${d.metric.name} → ${nf(tg)}`); }
+  if (e.target.matches('[data-mval]')){ e.preventDefault(); const v = num(e.target.elements.v.value); if (!isFinite(v)) return; return setMetricVal(dirById(e.target.dataset.mval), v); }
   if (e.target.matches('[data-cmt]')){ e.preventDefault(); const t = e.target.t.value.trim(); const i = S.issues.find(x => x.id === ui.sel); if (i && t){ logIt(i, t, 'me', true); commit(); setTimeout(() => { const a = $('.dr-main'); if (a) a.scrollTop = a.scrollHeight; }, 0); } return; }
   if (e.target.matches('[data-ladd]')){ e.preventDefault(); const l = labelByName(e.target.n.value, true); if (l) commit(); return; }
   if (e.target.matches('[data-padd]')){ e.preventDefault(); const n = e.target.n.value.trim(); if (!n) return; const p = { id:uid(), name:n }; S.people.push(p); if (!S.me) S.me = p.id; commit(); }
@@ -998,7 +1155,7 @@ async function boot(){
   } catch (e) { console.warn(e); syncNote = 'Нет связи с облаком — работаю на устройстве'; render(); }
 }
 render.last = null;
-window.kzApp = { get S(){ return S; }, ui, render, commit, save, toast, parseMd, importMd, newIssue, weekNow, defWeek, weekStart, weekEnd, closed, issueKey, findIssue, dirById, projById, person,
+window.kzApp = { isStrat, parseList, get S(){ return S; }, ui, render, commit, save, toast, parseMd, importMd, newIssue, weekNow, defWeek, weekStart, weekEnd, closed, issueKey, findIssue, dirById, projById, person,
   setStatus, applyProp, logIt, labelByName, labById, addUpdate, lastUpd, HEALTH, STATUS, DSTAT, PRI, metricNow, metricPct, tierOf, keyOf, uid, today, fmt, palette, openIssue, COLORS,
   replaceState(x){ S = x; commit(); }, snapshot(){ return JSON.parse(JSON.stringify(S)); } };
 boot();
