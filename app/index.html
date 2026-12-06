@@ -168,6 +168,46 @@ kbd{font:11px var(--f);color:var(--tx3);border:1px solid var(--line2);border-rad
 .kc-m .ico.pri{width:20px;height:20px;border:1px solid var(--line2);border-radius:5px;display:inline-grid;place-items:center}
 .kc-add{border:0;background:none;color:var(--tx3);text-align:left;padding:6px 8px;border-radius:6px;font-size:12.5px;opacity:0}.kcol:hover .kc-add{opacity:1}.kc-add:hover{background:var(--raise);color:var(--tx2)}
 .seg.lay button{display:inline-flex;align-items:center;gap:5px}.seg.lay svg{width:14px;height:14px}
+/* метки, история, обновления, графики */
+.chip.lab{color:var(--tx2)}.chip.lab .x{border:0;background:none;color:var(--tx3);padding:0 0 0 2px;font-size:13px;line-height:1}.chip.lab .x:hover{color:var(--tx)}
+.pv.labs{flex-wrap:wrap;gap:4px;padding:4px 0}.pv.labs:hover{background:none}
+.chip.add{position:relative;cursor:pointer;border-style:dashed;color:var(--tx3)}.chip.add:hover{color:var(--tx)}.chip.add select{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%}
+.act{margin-top:26px;border-top:1px solid var(--line);padding-top:14px}.act h4{margin:0 0 8px;font-size:12.5px;color:var(--tx2);font-weight:500}
+.ev{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px;padding:5px 0;font-size:12.5px;color:var(--tx2)}.ev .who{color:var(--tx);font-weight:500}.ev .who.ag{color:#B4A7FF}.ev time{margin-left:auto;color:var(--tx3);font-size:11.5px}
+.ev.cm{background:var(--raise);border:1px solid var(--line2);border-radius:8px;padding:8px 10px;margin:6px 0}.ev.cm .txt{flex-basis:100%;color:var(--tx);white-space:pre-wrap;order:3}
+.cmt{display:flex;flex-direction:column;gap:6px;margin-top:10px}.cmt textarea{background:var(--raise);border:1px solid var(--line2);border-radius:8px;padding:8px 10px;outline:none;resize:vertical}.cmt .tbtn{align-self:flex-end}
+.chip.hl{cursor:pointer;background:none}.chip.hl:hover{color:var(--tx);background:var(--hover)}
+.upd-last{display:flex;align-items:baseline;gap:6px;margin:0 18px 10px;padding:8px 12px;border:1px solid var(--line2);border-radius:8px;color:var(--tx2);cursor:pointer;font-size:12.5px}.upd-last b{color:var(--tx);font-weight:500}.upd-last time{margin-left:auto;color:var(--tx3);white-space:nowrap;padding-left:10px}.upd-last .dot{width:8px;height:8px;border-radius:50%;align-self:center}
+.updc{margin:0 18px 10px;padding:12px 14px;border:1px solid var(--line2);border-radius:10px;background:var(--panel)}.updc .h{display:flex;align-items:center;gap:8px}.updc .h span:last-child{margin-left:auto;color:var(--tx3);font-size:12px}.updc .dot{width:9px;height:9px;border-radius:50%}.updc p{margin:8px 0 0;white-space:pre-wrap;color:var(--tx2)}
+.hd{width:8px;height:8px;border-radius:50%;flex:none}
+.hpick{display:flex;gap:8px;margin-bottom:10px}.hpick label{display:flex;align-items:center;gap:7px;padding:6px 10px;border:1px solid var(--line2);border-radius:8px;cursor:pointer;color:var(--tx2)}.hpick label:has(input:checked){border-color:var(--acc);color:var(--tx);background:rgba(94,106,210,.1)}.hpick input{display:none}.hpick .dot{width:9px;height:9px;border-radius:50%}
+.burnw{flex:none}.burn{width:260px;height:78px;display:block}.burn line.sc{stroke:var(--line2);stroke-dasharray:2 3}.burn line.id{stroke:var(--tx3);stroke-dasharray:4 4}.burn polyline.dn{fill:none;stroke:var(--acc2);stroke-width:2}.burn circle.dn{fill:var(--acc2)}.burn text{fill:var(--tx3);font-size:9px}
+.vel{width:100%;height:auto;display:block;margin-top:10px}.vel rect.t{fill:var(--raise);stroke:var(--line2)}.vel rect.d{fill:var(--acc)}.vel .fut rect.d{fill:none}.vel text{fill:var(--tx2);font-size:11px}.vel text.k{fill:var(--tx3)}.vel g{cursor:pointer}.vel g.sel rect.t{stroke:var(--acc2)}.vel g:hover rect.t{fill:var(--hover)}
+/* выбор задач и массовые действия */
+.pkb{width:14px;height:14px;border:1px solid var(--line2);border-radius:4px;flex:none;margin-left:-6px;opacity:0;cursor:pointer}.row:hover .pkb,.row.pk .pkb{opacity:1}
+.row.pk{background:rgba(94,106,210,.09)}.row.pk .pkb{background:var(--acc);border-color:var(--acc);box-shadow:inset 0 0 0 2px #1a1a2e}
+.row.cur{box-shadow:inset 2px 0 0 var(--acc)}.kc.cur{border-color:var(--acc2)}.kc.pk{background:rgba(94,106,210,.12);border-color:rgba(94,106,210,.6)}
+.bulk{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);display:flex;align-items:center;gap:6px;background:var(--raise);border:1px solid var(--line2);border-radius:10px;padding:6px 8px 6px 14px;box-shadow:0 14px 40px rgba(0,0,0,.55);z-index:44;animation:fd .12s}
+.bulk b{font-weight:500;margin-right:6px}.bulk label.tbtn{position:relative}.bulk label select{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%}
+/* меню команд ⌘K */
+.pal{width:min(620px,94vw)}.pal .big{width:100%;border:0;border-bottom:1px solid var(--line2);background:none;padding:14px 16px;font-size:15px;outline:none}
+.pal .pl{max-height:52vh;overflow:auto;padding:6px}.pal .pg{padding:8px 10px 4px;font-size:11.5px;color:var(--tx3)}
+.pal .pi{display:flex;align-items:center;gap:10px;width:100%;border:0;background:none;text-align:left;padding:8px 10px;border-radius:6px;color:var(--tx)}.pal .pi.on,.pal .pi:hover{background:var(--hover)}.pal .pi kbd{margin-left:auto}.pal .pi span:not(.ico){flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* AI-агент */
+.agent{position:fixed;top:0;right:0;bottom:0;width:min(440px,100vw);background:var(--panel);border-left:1px solid var(--line2);box-shadow:-20px 0 60px rgba(0,0,0,.45);z-index:46;display:flex;flex-direction:column;animation:slin .16s ease-out}
+.agent .ah{display:flex;align-items:center;gap:8px;height:46px;padding:0 10px 0 16px;border-bottom:1px solid var(--line);font-weight:600}.agent .ah .sp{flex:1}
+.agent .ah i{width:20px;height:20px;border-radius:6px;background:linear-gradient(135deg,#8A5CF6,#5E6AD2);display:grid;place-items:center;font-style:normal;font-size:11px;color:#fff}
+.agent .msgs{flex:1;overflow:auto;padding:14px 16px;display:flex;flex-direction:column;gap:10px}
+.agent .m{max-width:92%;padding:9px 12px;border-radius:10px;white-space:pre-wrap;word-break:break-word;line-height:1.5}
+.agent .m.u{align-self:flex-end;background:var(--acc);color:#fff;border-bottom-right-radius:3px}.agent .m.a{align-self:flex-start;background:var(--raise);border:1px solid var(--line2);border-bottom-left-radius:3px}
+.agent .m.err{border-color:rgba(235,87,87,.5);color:#F3A3A3}
+.agent .acts{align-self:flex-start;display:flex;flex-direction:column;gap:3px;font-size:12px;color:var(--tx2)}.agent .acts div::before{content:"✓ ";color:var(--ok)}.agent .acts div.no::before{content:"✕ ";color:var(--bad)}
+.agent .think{align-self:flex-start;color:var(--tx3);font-size:12.5px;display:flex;gap:6px;align-items:center}.agent .think::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--acc2);animation:pulse 1s infinite}
+@keyframes pulse{50%{opacity:.25}}
+.agent .hint{color:var(--tx3);font-size:12.5px}.agent .sugg{display:flex;flex-direction:column;gap:6px;margin-top:8px}.agent .sugg button{text-align:left;border:1px solid var(--line2);background:var(--raise);border-radius:8px;padding:8px 10px;color:var(--tx2)}.agent .sugg button:hover{color:var(--tx);background:var(--hover)}
+.agent form{border-top:1px solid var(--line);padding:10px;display:flex;flex-direction:column;gap:6px}.agent textarea{background:var(--raise);border:1px solid var(--line2);border-radius:8px;padding:9px 11px;outline:none;resize:none;min-height:64px;max-height:200px}
+.agent form .row2{display:flex;gap:6px;align-items:center}.agent form .row2 small{color:var(--tx3);flex:1}
+.agent-nav .ai{width:16px;text-align:center;color:#B4A7FF}.nav kbd{margin-left:auto}
 .mtop{display:none}
 @media (max-width:760px){
   .shell{grid-template-columns:1fr}.side{position:fixed;inset:0 25% 0 0;z-index:45;transform:translateX(-105%);transition:transform .2s}.side.open{transform:none;box-shadow:20px 0 60px rgba(0,0,0,.5)}
@@ -185,5 +225,6 @@ kbd{font:11px var(--f);color:var(--tx3);border:1px solid var(--line2);border-rad
 <script src="/config.js"></script>
 <script src="/claude-shim.js"></script>
 <script src="/app/app.js"></script>
+<script src="/app/agent.js"></script>
 </body>
 </html>

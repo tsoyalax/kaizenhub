@@ -13,6 +13,7 @@ const parse = s => { const [y, m, d] = String(s).split('-').map(Number); return 
 const addDays = (s, n) => { const d = parse(s); d.setDate(d.getDate() + n); return iso(d); };
 const diff = (a, b) => Math.round((parse(a) - parse(b)) / 864e5);
 const MON = ['янв', 'фев', 'мар', 'апр', 'мая', 'июн', 'июл', 'авг', 'сен', 'окт', 'ноя', 'дек'];
+const fmtAt = s => { if (!s) return ''; const d = new Date(s); return `${d.getDate()} ${MON[d.getMonth()]}, ${pad(d.getHours())}:${pad(d.getMinutes())}`; };
 const fmt = s => { if (!s) return ''; const d = parse(s); return `${d.getDate()} ${MON[d.getMonth()]}`; };
 const plural = (n, a, b, c) => { n = Math.abs(n) % 100; const k = n % 10; return n > 10 && n < 20 ? c : k > 1 && k < 5 ? b : k === 1 ? a : c; };
 const norm = s => String(s || '').toLowerCase().replace(/ё/g, 'е').replace(/\s+/g, ' ').trim();
@@ -30,6 +31,7 @@ let S = null, ref = null, saveT = null, dirty = false, syncNote = '';
 const blank = () => ({ v:1, cycle:{ start:mondayOf(today()) }, me:'', people:[], dirs:[], issues:[], weeks:{}, seq:{} });
 const ui = { view:'week', sel:null, q:'', group:'status', who:'', side:false, wkSel:0, layout:localStorage.getItem('kz-app-layout') || 'list' };
 try { Object.assign(ui, JSON.parse(sessionStorage.getItem('kz-app-ui') || '{}'), { sel:null }); } catch (e) {}
+ui.pick = new Set(); ui.cur = null;
 
 function save(){
   try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {}
@@ -68,6 +70,30 @@ const initials = n => String(n || '?').trim().split(/\s+/).map(w => w[0]).join('
 const hue = s => { let h = 0; for (const c of String(s)) h = (h * 31 + c.charCodeAt(0)) % 360; return h; };
 const keyOf = name => { const w = String(name).replace(/[^\p{L}\s]/gu, ' ').trim().split(/\s+/).filter(Boolean); const k = (w.length > 1 ? w.map(x => x[0]).join('') : (w[0] || 'KZ').slice(0, 3)).toUpperCase().slice(0, 3);
   let out = k, i = 2; while (S.dirs.some(d => d.key === out)) out = k + i++; return out; };
+// обновления направлений (как project updates в Linear): здоровье + короткий текст
+const HEALTH = { on:['В графике', '#4CB782'], risk:['Под риском', '#F2C94C'], off:['Отстаём', '#EB5757'] };
+const lastUpd = d => (d?.updates || []).at(-1);
+const healthChip = (d, btn = true) => { const u = lastUpd(d); const h = HEALTH[u?.health];
+  return `<${btn ? `button data-upd="${d.id}"` : 'span'} class="chip hl" title="${u ? esc(fmtAt(u.at)) : 'Обновлений ещё не было'}">${h ? `<span class="dot" style="background:${h[1]}"></span>${h[0]}` : '＋ Обновление'}</${btn ? 'button' : 'span'}>`; };
+function addUpdate(d, health, text, by = 'me'){ (d.updates = d.updates || []).push({ id:uid(), at:new Date().toISOString(), health, text:String(text || '').trim(), wk:defWeek(), by }); }
+const LCOLORS = ['#5E6AD2', '#F2994A', '#4CB782', '#BB87FC', '#EB5757', '#26B5CE', '#F2C94C', '#E066A6', '#9B9BA3'];
+const labById = id => (S.labels || []).find(l => l.id === id);
+function labelByName(name, create){
+  const n = String(name || '').trim(); if (!n) return null; S.labels = S.labels || [];
+  let l = S.labels.find(x => norm(x.name) === norm(n));
+  if (!l && create){ l = { id:uid(), name:n, color:LCOLORS[S.labels.length % LCOLORS.length] }; S.labels.push(l); }
+  return l;
+}
+const labChips = i => (i.labels || []).map(labById).filter(Boolean).map(l => `<span class="chip lab"><span class="dot" style="background:${l.color}"></span>${esc(l.name)}</span>`).join('');
+// история задачи: кто и что поменял (как «Activity» в Linear); by: 'me' | 'agent'
+function logIt(i, t, by = 'me', c = false){ (i.log = i.log || []).push({ at:new Date().toISOString(), by, t, ...(c ? { c:true } : {}) }); if (i.log.length > 200) i.log.splice(0, i.log.length - 200); }
+function setStatus(i, v, by = 'me'){
+  if (!STATUS[v] || i.status === v) return false;
+  logIt(i, `Статус: ${STATUS[i.status]?.[0] || i.status} → ${STATUS[v][0]}`, by); i.status = v;
+  if (v === 'done'){ i.doneAt = today(); (i.subs || []).forEach(x => x.done = true); } else delete i.doneAt;
+  return true;
+}
+const findIssue = k => { const s = String(k || '').trim().toUpperCase(); return S.issues.find(i => issueKey(i).toUpperCase() === s || i.id === k); };
 function newIssue(o){
   const d = dirById(o.dir) || S.dirs[0]; S.seq[d?.id || '_'] = (S.seq[d?.id || '_'] || 0) + 1;
   const i = Object.assign({ id:uid(), n:S.seq[d?.id || '_'], dir:d?.id || '', proj:'', title:'', desc:'', status:'todo', pri:0, who:'', due:'', wk:0, st:'', subs:[], at:new Date().toISOString() }, o, { dir:d?.id || '' });
@@ -119,6 +145,7 @@ function paintSide(){
   $('#side').className = 'side' + (ui.side ? ' open' : '');
   $('#side').innerHTML = `<div class="ws"><i>K</i>KaizenHub</div>
     <button class="newbtn" data-new>＋ Новая задача <kbd>C</kbd></button>
+    <button class="nav agent-nav" data-agent><span class="ai">✦</span>Агент<kbd>⌘J</kbd></button><button class="nav" data-palette>${I.all}Команды<kbd>⌘K</kbd></button>
     ${nav('week', 'week', `Неделя ${n}`, open)}${nav('my', 'my', 'Мои задачи', S.issues.filter(i => i.who && i.who === S.me && !['done', 'canceled'].includes(i.status)).length)}${nav('all', 'all', 'Все задачи')}
     <div class="sh">12 недель</div>${nav('road', 'road', 'Дорожная карта')}${nav('tl', 'tl', 'Таймлайн')}${nav('rank', 'rank', 'Рейтинг')}
     <div class="sh">Направления <button data-newdir title="Новое направление" aria-label="Новое направление">＋</button></div>
@@ -131,18 +158,20 @@ function topHtml(title, extra = ''){ return `<button class="tbtn gh mtop" data-s
 
 // ---------- список задач ----------
 function filtered(list){
-  const q = norm(ui.q); return list.filter(i => (!q || norm(i.title + ' ' + issueKey(i)).includes(q)) && (!ui.who || (ui.who === '_' ? !i.who : i.who === ui.who)));
+  const q = norm(ui.q); return list.filter(i => (!q || norm(i.title + ' ' + issueKey(i)).includes(q)) && (!ui.who || (ui.who === '_' ? !i.who : i.who === ui.who)) && (!ui.lab || (i.labels || []).includes(ui.lab)) && (!ui.pri || +i.pri === +ui.pri));
 }
 function rowHtml(i, opts = {}){
   const d = dirById(i.dir), p = projById(i.proj), s = stageOf(i); const late = i.due && i.due < today() && !['done', 'canceled'].includes(i.status);
   const sc = (i.subs || []).length ? `${i.subs.filter(x => x.done).length}/${i.subs.length}` : '';
-  return `<div class="row${['done', 'canceled'].includes(i.status) ? ' done' : ''}${ui.sel === i.id ? ' sel' : ''}" data-row="${i.id}">
+  return `<div class="row${['done', 'canceled'].includes(i.status) ? ' done' : ''}${ui.sel === i.id ? ' sel' : ''}${ui.pick.has(i.id) ? ' pk' : ''}${ui.cur === i.id ? ' cur' : ''}" data-row="${i.id}">
+    <span class="pkb" data-pick="${i.id}" title="Выбрать (X)" aria-label="Выбрать"></span>
     <span class="ico" title="Приоритет">${priIco(i.pri)}<select data-set="pri" data-id="${i.id}" aria-label="Приоритет">${PRI.map(([l, v]) => `<option value="${v}" ${+i.pri === v ? 'selected' : ''}>${l}</option>`).join('')}</select></span>
     <span class="id">${esc(issueKey(i))}</span>
     <span class="ico" title="${STATUS[i.status][0]}">${icoOf(i)}<select data-set="status" data-id="${i.id}" aria-label="Статус">${Object.entries(STATUS).map(([k, v]) => `<option value="${k}" ${i.status === k ? 'selected' : ''}>${v[0]}</option>`).join('')}</select></span>
     <span class="ttl" data-open="${i.id}">${esc(i.title || 'Без названия')}${sc ? `<small>${sc}</small>` : ''}</span>
     ${s && !opts.noStage ? `<span class="chip${s.paused ? ' paused' : ''}" title="Этап">${esc(s.name.replace(/^Этап\s*(\d+).*/i, 'Этап $1'))}</span>` : ''}
     ${p && !opts.noProj ? `<span class="chip prj" title="Блок"><span class="dot" style="background:${dirColor(d)}"></span>${esc(p.name)}</span>` : (d && !opts.noDir ? `<span class="chip prj"><span class="dot" style="background:${dirColor(d)}"></span>${esc(d.name)}</span>` : '')}
+    ${labChips(i)}
     ${i.wk && !opts.noWk ? `<span class="chip wk" title="Неделя цикла">Нед. ${i.wk}</span>` : ''}
     ${i.due ? `<span class="chip${late ? ' late' : ''}" title="Срок">${fmt(i.due)}</span>` : ''}
     ${ava(i.who)}</div>`;
@@ -171,7 +200,7 @@ function groupedList(list, opts = {}){
 function cardHtml(i, opts = {}){
   const d = dirById(i.dir), p = projById(i.proj), s = stageOf(i); const late = i.due && i.due < today() && !['done', 'canceled'].includes(i.status);
   const sc = (i.subs || []).length ? `${i.subs.filter(x => x.done).length}/${i.subs.length}` : '';
-  return `<div class="kc${['done', 'canceled'].includes(i.status) ? ' done' : ''}${ui.sel === i.id ? ' sel' : ''}" draggable="true" data-card="${i.id}" data-row="${i.id}">
+  return `<div class="kc${['done', 'canceled'].includes(i.status) ? ' done' : ''}${ui.sel === i.id ? ' sel' : ''}${ui.pick.has(i.id) ? ' pk' : ''}${ui.cur === i.id ? ' cur' : ''}" draggable="true" data-card="${i.id}" data-row="${i.id}">
     <div class="kc-h"><span class="id">${esc(issueKey(i))}</span><span class="sp"></span>${ava(i.who)}</div>
     <div class="kc-t"><span class="ico" title="${STATUS[i.status][0]}">${icoOf(i)}<select data-set="status" data-id="${i.id}" aria-label="Статус">${Object.entries(STATUS).map(([k, v]) => `<option value="${k}" ${i.status === k ? 'selected' : ''}>${v[0]}</option>`).join('')}</select></span><span class="tt">${esc(i.title || 'Без названия')}</span></div>
     <div class="kc-m"><span class="ico pri" title="Приоритет">${priIco(i.pri)}<select data-set="pri" data-id="${i.id}" aria-label="Приоритет">${PRI.map(([l, v]) => `<option value="${v}" ${+i.pri === v ? 'selected' : ''}>${l}</option>`).join('')}</select></span>
@@ -179,7 +208,7 @@ function cardHtml(i, opts = {}){
       ${s ? `<span class="chip${s.paused ? ' paused' : ''}">${esc(s.name.replace(/^Этап\s*(\d+).*/i, 'Этап $1'))}</span>` : ''}
       ${i.wk && !opts.noWk ? `<span class="chip wk">Нед. ${i.wk}</span>` : ''}
       ${i.due ? `<span class="chip${late ? ' late' : ''}">${fmt(i.due)}</span>` : ''}
-      ${sc ? `<span class="chip">☑ ${sc}</span>` : ''}</div></div>`;
+      ${labChips(i)}${sc ? `<span class="chip">☑ ${sc}</span>` : ''}</div></div>`;
 }
 function boardHtml(list, opts = {}){
   list = filtered(list);
@@ -194,7 +223,9 @@ function listTools(groups = [['status', 'Статус'], ['proj', 'Блок'], [
   return `<div class="sub-top"><input placeholder="Поиск…" value="${esc(ui.q)}" data-q style="background:var(--panel);border:1px solid var(--line2);border-radius:6px;height:28px;padding:0 10px;outline:none;width:200px">
     <span class="seg lay"><button class="${ui.layout !== 'board' ? 'on' : ''}" data-layout="list" title="Список" aria-label="Список">${LAY_I.list}Список</button><button class="${ui.layout === 'board' ? 'on' : ''}" data-layout="board" title="Доска" aria-label="Доска">${LAY_I.board}Доска</button></span>
     <span class="seg">${groups.map(([k, l]) => `<button class="${ui.group === k ? 'on' : ''}" data-group="${k}">${ui.layout === 'board' ? 'Колонки: ' + l.toLowerCase() : l}</button>`).join('')}</span>
-    <select data-who style="background:var(--panel);border:1px solid var(--line2);border-radius:6px;height:28px;padding:0 8px"><option value="">Все люди</option>${S.people.map(p => `<option value="${p.id}" ${ui.who === p.id ? 'selected' : ''}>${esc(p.name)}</option>`).join('')}<option value="_" ${ui.who === '_' ? 'selected' : ''}>Не назначены</option></select></div>`;
+    <select data-who style="background:var(--panel);border:1px solid var(--line2);border-radius:6px;height:28px;padding:0 8px"><option value="">Все люди</option>${S.people.map(p => `<option value="${p.id}" ${ui.who === p.id ? 'selected' : ''}>${esc(p.name)}</option>`).join('')}<option value="_" ${ui.who === '_' ? 'selected' : ''}>Не назначены</option></select>
+    ${(S.labels || []).length ? `<select data-labf style="background:var(--panel);border:1px solid var(--line2);border-radius:6px;height:28px;padding:0 8px"><option value="">Все метки</option>${S.labels.map(l => `<option value="${l.id}" ${ui.lab === l.id ? 'selected' : ''}>${esc(l.name)}</option>`).join('')}</select>` : ''}
+    <select data-prif style="background:var(--panel);border:1px solid var(--line2);border-radius:6px;height:28px;padding:0 8px"><option value="">Любой приоритет</option>${PRI.slice(1).map(([l, v]) => `<option value="${v}" ${+ui.pri === v ? 'selected' : ''}>${l}</option>`).join('')}</select></div>`;
 }
 
 // ---------- экраны ----------
@@ -207,7 +238,8 @@ function viewWeek(){
   const goal = S.weeks[n]?.goal || '';
   $('#body').innerHTML = `<div style="padding:14px 18px;border-bottom:1px solid var(--line);display:flex;gap:18px;align-items:center;flex-wrap:wrap">
       <div style="flex:1;min-width:240px"><small style="color:var(--tx3)">Цель недели</small><input class="wkg" style="margin:4px 0 0" data-wkgoal="${n}" value="${esc(goal)}" placeholder="Чего добиться за неделю ${n}"></div>
-      <div style="width:220px"><small style="color:var(--tx3)">Выполнено ${dn} из ${a.length}</small><div class="bar" style="margin-top:8px"><i style="width:${pct(dn, a.length)}%"></i></div></div></div>
+      <div style="width:220px"><small style="color:var(--tx3)">Выполнено ${dn} из ${a.length}</small><div class="bar" style="margin-top:8px"><i style="width:${pct(dn, a.length)}%"></i></div></div>
+      ${a.length ? `<div class="burnw" title="Пунктир — идеальный темп, линия — сделано">${burnSvg(n)}</div>` : ''}</div>
     ${listTools()}
     ${issuesView(a, { noWk:true, add:{ wk:n } }) || `<div class="empty"><h3>На неделю ${n} пока ничего не взято</h3><p>Выберите задачи из плана направлений — они попадут в эту неделю.</p><div class="acts"><button class="tbtn pri" data-plan>Взять задачи из плана</button><button class="tbtn" data-new='${JSON.stringify({ wk:n })}'>Новая задача</button></div></div>`}
     ${regs.length ? `<div class="grp">Регулярные · каждую неделю<span class="n">${regs.filter(x => x.r.done === n).length}/${regs.length}</span></div>${regs.map(({ d, r }) => `<div class="reg${r.done === n ? ' done' : ''}"><input type="checkbox" data-regck="${r.id}" ${r.done === n ? 'checked' : ''} aria-label="Сделано на этой неделе"><span class="dot" style="background:${dirColor(d)}"></span><input class="tx" data-regt="${r.id}" value="${esc(r.t)}"><span class="chip">${esc(d.name)}</span></div>`).join('')}` : ''}`;
@@ -227,18 +259,22 @@ function viewDir(id){
   const d = dirById(id); if (!d){ ui.view = 'week'; return render(); }
   const tab = ui.dtab || 'issues'; const its = S.issues.filter(i => i.dir === d.id);
   $('#top').innerHTML = topHtml(`<span class="dot" style="background:${dirColor(d)}"></span>${esc(d.name)}`,
-    `<span class="seg"><button class="${tab === 'issues' ? 'on' : ''}" data-dtab="issues">Задачи</button><button class="${tab === 'proj' ? 'on' : ''}" data-dtab="proj">Блоки</button><button class="${tab === 'reg' ? 'on' : ''}" data-dtab="reg">Регулярные</button></span>
+    `<span class="seg"><button class="${tab === 'issues' ? 'on' : ''}" data-dtab="issues">Задачи</button><button class="${tab === 'proj' ? 'on' : ''}" data-dtab="proj">Блоки</button><button class="${tab === 'reg' ? 'on' : ''}" data-dtab="reg">Регулярные</button><button class="${tab === 'upd' ? 'on' : ''}" data-dtab="upd">Обновления</button></span>
      <button class="tbtn" data-editdir="${d.id}">Изменить</button><button class="tbtn pri" data-new='${JSON.stringify({ dir:d.id })}'>＋ Задача</button>`);
   const done = its.filter(i => i.status === 'done').length;
   const head = `<div class="dhead"><span class="ic" style="background:${dirColor(d)}">${esc(d.key)}</span><div style="flex:1;min-width:0"><h2>${esc(d.name)}</h2><div class="goal" data-editdir="${d.id}">${d.goal ? esc(d.goal) : 'Добавьте цель направления'}</div></div>
     <label class="st"><i style="background:${DSTAT[d.status || 'active'][1]}"></i>${DSTAT[d.status || 'active'][0]}<select data-dstat="${d.id}" aria-label="Статус направления">${Object.entries(DSTAT).map(([k, v]) => `<option value="${k}" ${(d.status || 'active') === k ? 'selected' : ''}>${v[0]}</option>`).join('')}</select></label>
-    <div style="width:160px"><small style="color:var(--tx3)">${done} из ${its.length} готово</small><div class="bar" style="margin-top:6px"><i style="width:${pct(done, its.length)}%;background:${dirColor(d)}"></i></div></div></div>`;
+    ${healthChip(d)}
+    <div style="width:160px"><small style="color:var(--tx3)">${done} из ${its.length} готово</small><div class="bar" style="margin-top:6px"><i style="width:${pct(done, its.length)}%;background:${dirColor(d)}"></i></div></div></div>
+    ${lastUpd(d)?.text && tab !== 'upd' ? `<div class="upd-last" data-dtab="upd"><span class="dot" style="background:${HEALTH[lastUpd(d).health]?.[1]}"></span><b>${HEALTH[lastUpd(d).health]?.[0] || ''}</b> · ${esc(lastUpd(d).text)}<time>${fmtAt(lastUpd(d).at)}</time></div>` : ''}`;
   let body = '';
   if (tab === 'proj'){
     body = (d.projects || []).map(p => { const a = its.filter(i => i.proj === p.id); const dn = a.filter(i => i.status === 'done').length;
       return `<div class="prow"><label class="st" style="flex:none"><i style="background:${DSTAT[p.status || 'active'][1]}"></i>${DSTAT[p.status || 'active'][0]}<select data-pstat="${p.id}" aria-label="Статус блока">${Object.entries(DSTAT).map(([k, v]) => `<option value="${k}" ${(p.status || 'active') === k ? 'selected' : ''}>${v[0]}</option>`).join('')}</select></label>
         <span class="nm" data-editproj="${p.id}">${esc(p.name)}</span><span class="chip">${p.start ? fmt(p.start) : '—'} → ${p.end ? fmt(p.end) : '—'}</span><span class="bar"><i style="width:${pct(dn, a.length)}%;background:${dirColor(d)}"></i></span><span class="pc">${dn}/${a.length}</span></div>`; }).join('')
       + `<div style="padding:12px 18px"><button class="tbtn" data-newproj="${d.id}">＋ Блок</button></div>`;
+  } else if (tab === 'upd'){
+    body = `<div style="padding:12px 18px"><button class="tbtn pri" data-upd="${d.id}">＋ Написать обновление</button></div>` + ((d.updates || []).slice().reverse().map(u => `<div class="updc"><div class="h"><span class="dot" style="background:${HEALTH[u.health]?.[1]}"></span><b>${HEALTH[u.health]?.[0] || ''}</b><span>${u.by === 'agent' ? '✦ Агент · ' : ''}неделя ${u.wk || '—'} · ${fmtAt(u.at)}</span></div>${u.text ? `<p>${esc(u.text)}</p>` : ''}</div>`).join('') || '<div class="empty"><h3>Обновлений ещё нет</h3><p>Раз в неделю отмечайте, идёт ли направление по плану, и коротко — что сделано и что мешает. «Закрыть неделю» тоже спрашивает это.</p></div>');
   } else if (tab === 'reg'){
     body = (d.regular || []).map(r => `<div class="reg"><span class="chip">${esc([r.grp, r.when].filter(Boolean).join(' · ') || 'каждую неделю')}</span><input class="tx" data-regt="${r.id}" value="${esc(r.t)}"><button class="x" data-regdel="${r.id}" aria-label="Удалить">×</button></div>`).join('')
       + `<div style="padding:12px 18px"><button class="tbtn" data-newreg="${d.id}">＋ Регулярная задача</button></div>`;
@@ -284,7 +320,22 @@ function viewRoad(){
       ${S.weeks[sel]?.closed ? `<p style="color:var(--tx2);margin:6px 0">Итог: ${S.weeks[sel].closed.done} из ${S.weeks[sel].closed.total} · ${esc(S.weeks[sel].closed.note || '')}</p>` : ''}
       <div style="display:flex;gap:8px;margin-top:6px"><button class="tbtn" data-gowk="${sel}">Открыть неделю</button>${!closed(sel) && sel <= now ? `<button class="tbtn pri" data-close="${sel}">Закрыть неделю</button>` : ''}</div></div>
     <div class="card"><h3>По направлениям</h3>${S.dirs.map(d => { const x = a.filter(i => i.dir === d.id); const dn = x.filter(i => i.status === 'done').length;
-      return `<div class="dl"><span class="dot" style="background:${dirColor(d)}"></span><b>${esc(d.name)}</b><span class="bar"><i style="width:${pct(dn, x.length)}%;background:${dirColor(d)}"></i></span><small style="color:var(--tx3);width:44px;text-align:right">${x.length ? `${dn}/${x.length}` : (d.status === 'active' ? '—' : DSTAT[d.status][0].toLowerCase())}</small></div>`; }).join('') || '<p style="color:var(--tx3)">Направлений пока нет</p>'}</div></div></div>`;
+      return `<div class="dl"><span class="dot" style="background:${dirColor(d)}"></span><b>${esc(d.name)}</b>${lastUpd(d) ? `<span class="hd" title="${HEALTH[lastUpd(d).health]?.[0]}" style="background:${HEALTH[lastUpd(d).health]?.[1]}"></span>` : ''}<span class="bar"><i style="width:${pct(dn, x.length)}%;background:${dirColor(d)}"></i></span><small style="color:var(--tx3);width:44px;text-align:right">${x.length ? `${dn}/${x.length}` : (d.status === 'active' ? '—' : DSTAT[d.status][0].toLowerCase())}</small></div>`; }).join('') || '<p style="color:var(--tx3)">Направлений пока нет</p>'}</div></div>
+    <div class="card" style="margin-top:14px"><h3 style="margin:0 0 4px">Темп по неделям</h3><small style="color:var(--tx3)">Сколько задач взято в неделю и сколько сделано</small>${velocitySvg(sel)}</div></div>`;
+}
+function weekStats(n){ const c = S.weeks[n]?.closed; if (c) return { done:c.done, total:c.total }; const a = weekIssues(n); return { done:a.filter(i => i.status === 'done').length, total:a.length }; }
+function velocitySvg(sel){
+  const st = Array.from({ length:12 }, (_, k) => weekStats(k + 1)); const mx = Math.max(4, ...st.map(x => x.total)); const W = 960, H = 150, bw = 46, gap = (W - 40 - bw * 12) / 11, now = weekNow();
+  return `<svg class="vel" viewBox="0 0 ${W} ${H + 30}" role="img" aria-label="Темп по неделям">${st.map((x, k) => { const X = 20 + k * (bw + gap), th = x.total / mx * H, dh = x.done / mx * H;
+    return `<g data-wksel="${k + 1}" class="${k + 1 === sel ? 'sel' : ''}${k + 1 > now ? ' fut' : ''}"><rect class="t" x="${X}" y="${H - th}" width="${bw}" height="${Math.max(th, 1)}" rx="4"/><rect class="d" x="${X}" y="${H - dh}" width="${bw}" height="${dh}" rx="4"/>${x.total ? `<text x="${X + bw / 2}" y="${H - th - 6}" text-anchor="middle">${x.done}/${x.total}</text>` : ''}<text class="k" x="${X + bw / 2}" y="${H + 18}" text-anchor="middle">${k + 1}</text><title>Неделя ${k + 1}: сделано ${x.done} из ${x.total}</title></g>`; }).join('')}</svg>`;
+}
+// график недели (burn-up, как у циклов Linear): взято — сделано по дням
+function burnSvg(n){
+  const a = weekIssues(n); const W = 260, H = 64, X = d => 8 + d * (W - 16) / 6, scope = a.length || 1, Y = v => H - 4 - v / scope * (H - 12);
+  const upto = Math.min(6, Math.max(-1, diff(today(), weekStart(n))));
+  const doneBy = d => a.filter(i => i.status === 'done' && (!i.doneAt || i.doneAt <= addDays(weekStart(n), d))).length;
+  const pts = upto < 0 ? '' : Array.from({ length:upto + 1 }, (_, d) => `${X(d)},${Y(doneBy(d))}`).join(' ');
+  return `<svg class="burn" viewBox="0 0 ${W} ${H + 14}" role="img" aria-label="График недели"><line class="sc" x1="${X(0)}" y1="${Y(a.length)}" x2="${X(6)}" y2="${Y(a.length)}"/><line class="id" x1="${X(0)}" y1="${Y(0)}" x2="${X(6)}" y2="${Y(a.length)}"/>${pts ? `<polyline class="dn" points="${pts}"/><circle class="dn" cx="${X(upto)}" cy="${Y(doneBy(upto))}" r="3"/>` : ''}${['пн', 'вт', 'ср', 'чт', 'пт', 'сб', 'вс'].map((t, d) => `<text x="${X(d)}" y="${H + 12}" text-anchor="middle">${t}</text>`).join('')}</svg>`;
 }
 // ---------- таймлайн (как в Linear: строки — блоки, полосы от начала до цели) ----------
 function projRange(p){
@@ -410,12 +461,16 @@ function drawer(){
       <textarea class="dr-desc" data-f="desc" placeholder="Описание, ссылки, критерии готовности…">${esc(i.desc || '')}</textarea>
       <div class="subs"><h4>Подзадачи ${i.subs?.length ? `<span style="color:var(--tx3)">${i.subs.filter(x => x.done).length}/${i.subs.length}</span>` : ''}</h4>
         ${(i.subs || []).map(x => `<div class="si${x.done ? ' done' : ''}"><input type="checkbox" data-subck="${x.id}" ${x.done ? 'checked' : ''} aria-label="Готово"><input class="tx" data-subt="${x.id}" value="${esc(x.t)}">${x.n ? `<small style="color:var(--tx3)">${esc(x.n)}</small>` : ''}<button class="x" data-subdel="${x.id}" aria-label="Удалить">×</button></div>`).join('')}
-        <div class="si"><span style="width:14px;color:var(--tx3)">＋</span><input class="tx" data-subnew placeholder="Добавить подзадачу и нажать Enter"></div></div></div>
+        <div class="si"><span style="width:14px;color:var(--tx3)">＋</span><input class="tx" data-subnew placeholder="Добавить подзадачу и нажать Enter"></div></div>
+      <div class="act"><h4>Активность</h4>
+        ${(i.log || []).slice(-40).map(x => `<div class="ev${x.c ? ' cm' : ''}"><span class="who${x.by === 'agent' ? ' ag' : ''}">${x.by === 'agent' ? '✦ Агент' : esc(person(S.me)?.name || 'Вы')}</span>${x.c ? `<div class="txt">${esc(x.t)}</div>` : `<span class="txt">${esc(x.t)}</span>`}<time>${fmtAt(x.at)}</time></div>`).join('') || `<div class="ev"><span class="txt">Создана ${fmtAt(i.at)}</span></div>`}
+        <form class="cmt" data-cmt><textarea name="t" rows="2" placeholder="Комментарий… (⌘↵ — отправить)"></textarea><button class="tbtn">Отправить</button></form></div></div>
     <div class="dr-side">
       ${sel('status', Object.entries(STATUS).map(([k, v]) => [k, v[0], `<span class="ico">${k === i.status ? icoOf(i) : stIco(k)}</span>`]), i.status, 'Статус')}
       ${sel('pri', PRI.map(([l, v]) => [v, l, `<span class="ico">${priIco(v)}</span>`]), +i.pri || 0, 'Приоритет')}
       ${sel('who', [['', 'Не назначен', ava('')], ...S.people.map(x => [x.id, x.name, ava(x.id)])], i.who || '', 'Исполнитель')}
       <hr>
+      <div class="prop"><span>Метки</span><div class="pv labs">${(i.labels || []).map(labById).filter(Boolean).map(l => `<span class="chip lab"><span class="dot" style="background:${l.color}"></span>${esc(l.name)}<button class="x" data-labdel="${l.id}" aria-label="Убрать метку">×</button></span>`).join('')}<label class="chip add">＋<select data-labadd="${i.id}" aria-label="Добавить метку"><option value="">Добавить метку</option>${(S.labels || []).filter(l => !(i.labels || []).includes(l.id)).map(l => `<option value="${l.id}">${esc(l.name)}</option>`).join('')}<option value="_new">Новая метка…</option></select></label></div></div>
       ${sel('wk', [[0, 'Не в неделе'], ...Array.from({ length:12 }, (_, k) => [k + 1, `Неделя ${k + 1} · ${fmt(weekStart(k + 1))}`])], +i.wk || 0, 'Неделя')}
       <div class="prop"><span>Срок</span><label class="pv"><b class="${i.due ? '' : 'mut'}">${i.due ? fmt(i.due) : 'Без срока'}</b><input type="date" data-set="due" data-id="${i.id}" value="${i.due || ''}"></label></div>
       <hr>
@@ -426,7 +481,52 @@ function drawer(){
   if (old) old.outerHTML = html; else L.insertAdjacentHTML('beforeend', html);
   const t = $('.dr-ttl'); if (t){ t.style.height = 'auto'; t.style.height = t.scrollHeight + 'px'; }
 }
-function openIssue(id){ ui.sel = id; render(); }
+function openIssue(id){ ui.sel = id; ui.cur = id; render(); }
+// массовые действия над выбранными задачами (X или ⇧-клик), как в Linear
+function bulkBar(){
+  const L = $('#layer'); $('.bulk', L)?.remove(); ui.pick.forEach(id => { if (!S.issues.some(i => i.id === id)) ui.pick.delete(id); });
+  if (!ui.pick.size) return; const f = [...ui.pick][0];
+  const sl = (k, label, opts) => `<label class="tbtn">${label}<select data-set="${k}" data-id="${f}" data-bulk><option value="" disabled selected>${label}</option>${opts}</select></label>`;
+  L.insertAdjacentHTML('beforeend', `<div class="bulk"><b>${ui.pick.size} ${plural(ui.pick.size, 'задача', 'задачи', 'задач')}</b>
+    ${sl('status', 'Статус', Object.entries(STATUS).map(([k, v]) => `<option value="${k}">${v[0]}</option>`).join(''))}
+    ${sl('pri', 'Приоритет', PRI.map(([l, v]) => `<option value="${v}">${l}</option>`).join(''))}
+    ${sl('wk', 'Неделя', `<option value="0">Не в неделе</option>` + Array.from({ length:12 }, (_, k) => `<option value="${k + 1}">Неделя ${k + 1}</option>`).join(''))}
+    ${(S.labels || []).length ? `<label class="tbtn">Метка<select data-bulklab><option value="" disabled selected>Метка</option>${S.labels.map(l => `<option value="${l.id}">${esc(l.name)}</option>`).join('')}</select></label>` : ''}
+    <button class="tbtn gh danger" data-bulkdel>Удалить</button><button class="tbtn gh" data-bulkclr aria-label="Снять выбор">✕</button></div>`);
+}
+function togglePick(id){ if (ui.pick.has(id)) ui.pick.delete(id); else ui.pick.add(id); render(); }
+// меню команд ⌘K: переходы, действия и поиск задач в одном окне
+function palette(){
+  const n = ui.wkSel || defWeek(); const cur = S.issues.find(i => i.id === ui.sel);
+  const go = (v, t) => ({ t, g:'Перейти', run:() => { ui.view = v; ui.sel = null; ui.group = v.startsWith('dir:') ? 'proj' : 'status'; if (v === 'week') ui.wkSel = 0; render(); } });
+  const base = [
+    { t:'Новая задача', g:'Действия', k:'C', run:() => newIssueModal() },
+    { t:'Спросить агента', g:'Действия', k:'⌘J', run:() => window.kzAgent?.open() },
+    { t:`Взять задачи в неделю ${n}`, g:'Действия', run:() => { ui.view = 'week'; render(); planModal(); } },
+    ...(!closed(n) ? [{ t:`Закрыть неделю ${n}`, g:'Действия', run:() => closeWeekModal(n) }] : []),
+    { t:'Новое направление', g:'Действия', run:() => newDirModal() },
+    { t:ui.layout === 'board' ? 'Вид: список' : 'Вид: доска', g:'Действия', run:() => { ui.layout = ui.layout === 'board' ? 'list' : 'board'; try { localStorage.setItem('kz-app-layout', ui.layout); } catch (x) {} render(); } },
+    ...(cur ? [...Object.entries(STATUS).map(([k, v]) => ({ t:`${issueKey(cur)}: статус → ${v[0]}`, g:'Задача', run:() => { setStatus(cur, k); commit(); } })),
+      { t:`${issueKey(cur)}: взять в неделю ${n}`, g:'Задача', run:() => { applyProp(cur, 'wk', n); commit(); } },
+      ...PRI.slice(1).map(([l, v]) => ({ t:`${issueKey(cur)}: приоритет → ${l}`, g:'Задача', run:() => { applyProp(cur, 'pri', v); commit(); } }))] : []),
+    go('week', `Неделя ${n}`), go('my', 'Мои задачи'), go('all', 'Все задачи'), go('road', 'Дорожная карта'), go('tl', 'Таймлайн'), go('rank', 'Рейтинг'),
+    ...S.dirs.map(d => go('dir:' + d.id, d.name)), go('import', 'Импорт плана'), go('settings', 'Настройки')
+  ];
+  let sel = 0, items = [];
+  modal(`<div class="modal pal" role="dialog" aria-label="Команды"><input class="big" placeholder="Команда или поиск задачи…" autocomplete="off"><div class="pl"></div></div>`, m => {
+    const inp = m.querySelector('input'), box = m.querySelector('.pl');
+    const draw = () => { const q = norm(inp.value);
+      const iss = q ? S.issues.filter(i => norm(issueKey(i) + ' ' + i.title).includes(q)).slice(0, 8).map(i => ({ t:`${issueKey(i)} ${i.title}`, g:'Задачи', ico:icoOf(i), run:() => openIssue(i.id) })) : [];
+      items = [...base.filter(x => !q || norm(x.t + ' ' + x.g).includes(q)), ...iss]; sel = Math.min(sel, Math.max(0, items.length - 1)); let g = '';
+      box.innerHTML = items.map((x, k) => `${x.g !== g ? `<div class="pg">${(g = x.g)}</div>` : ''}<button class="pi${k === sel ? ' on' : ''}" data-pi="${k}">${x.ico ? `<span class="ico">${x.ico}</span>` : ''}<span>${esc(x.t)}</span>${x.k ? `<kbd>${x.k}</kbd>` : ''}</button>`).join('') || '<div class="pg">Ничего не нашлось</div>';
+      box.querySelector('.on')?.scrollIntoView?.({ block:'nearest' }); };
+    const run = k => { const x = items[k]; if (!x) return; closeModal(); x.run(); };
+    inp.addEventListener('input', () => { sel = 0; draw(); });
+    inp.addEventListener('keydown', e => { if (e.key === 'ArrowDown'){ e.preventDefault(); sel = Math.min(items.length - 1, sel + 1); draw(); } else if (e.key === 'ArrowUp'){ e.preventDefault(); sel = Math.max(0, sel - 1); draw(); } else if (e.key === 'Enter'){ e.preventDefault(); run(sel); } });
+    box.addEventListener('click', e => { const b = e.target.closest('[data-pi]'); if (b) run(+b.dataset.pi); });
+    draw(); inp.focus();
+  });
+}
 
 // ---------- окна ----------
 function modal(html, onMount){ const L = $('#layer'); $('.scrim', L)?.remove(); L.insertAdjacentHTML('beforeend', `<div class="scrim" data-scrim>${html}</div>`); onMount?.($('.scrim .modal', L)); }
@@ -503,6 +603,16 @@ function metricModal(d, onlyValue){
       if (before && after[0] > before[0]) toast(`Новое звание: ${after[2]}!`); });
   });
 }
+function updModal(d){
+  const cur = lastUpd(d)?.health || 'on';
+  modal(`<form class="modal" data-updf><div class="mh"><span class="dot" style="background:${dirColor(d)}"></span>${esc(d.name)} · обновление</div><div class="mb">
+    <div class="hpick">${Object.entries(HEALTH).map(([k, v]) => `<label><input type="radio" name="h" value="${k}" ${cur === k ? 'checked' : ''}><span class="dot" style="background:${v[1]}"></span>${v[0]}</label>`).join('')}</div>
+    <textarea name="t" rows="5" placeholder="Что сделано, что дальше, что мешает"></textarea></div>
+    <div class="mf"><span class="sp"></span><button type="button" class="tbtn gh" data-cancel>Отмена</button><button class="tbtn pri">Опубликовать</button></div></form>`, m => {
+    m.querySelector('textarea').focus();
+    m.addEventListener('submit', e => { e.preventDefault(); addUpdate(d, m.querySelector('[name=h]:checked').value, m.querySelector('[name=t]').value); closeModal(); commit(); toast('Обновление сохранено'); });
+  });
+}
 function planModal(){
   const n = ui.wkSel || defWeek(); const cand = S.issues.filter(i => !['done', 'canceled'].includes(i.status) && +i.wk !== n && dirById(i.dir)?.status !== 'hold');
   const by = S.dirs.map(d => ({ d, a:cand.filter(i => i.dir === d.id) })).filter(x => x.a.length);
@@ -525,6 +635,7 @@ function closeWeekModal(n){
     <div style="display:flex;align-items:baseline;gap:12px;margin:6px 0 4px"><span class="big-n">${pct(dn.length, a.length)}%</span><span style="color:var(--tx2)">выполнено ${dn.length} из ${a.length}${S.weeks[n]?.goal ? ` · цель: ${esc(S.weeks[n].goal)}` : ''}</span></div>
     ${open.length ? `<h4 style="margin:14px 0 4px;font-size:12.5px;color:var(--tx2)">Не сделано — перенести на неделю ${Math.min(12, n + 1)}?</h4>${open.map(i => `<label class="cl-row"><input type="checkbox" name="carry" value="${i.id}" checked><span class="ico">${icoOf(i)}</span><span>${esc(i.title)}</span></label>`).join('')}` : ''}
     ${ms.length ? `<h4 style="margin:16px 0 4px;font-size:12.5px;color:var(--tx2)">Цифры целей на конец недели</h4>${ms.map(d => `<div class="cl-row"><span class="dot" style="background:${dirColor(d)}"></span><span>${esc(d.metric.name)} <small style="color:var(--tx3)">· ${esc(d.name)}</small></span><input name="m:${d.id}" inputmode="decimal" value="${metricNow(d.metric)}" style="width:110px;background:var(--panel);border:1px solid var(--line2);border-radius:6px;padding:4px 8px;outline:none"></div>`).join('')}` : ''}
+    ${S.dirs.filter(d => d.status === 'active').length ? `<h4 style="margin:16px 0 4px;font-size:12.5px;color:var(--tx2)">Как идут направления</h4>${S.dirs.filter(d => d.status === 'active').map(d => `<div class="cl-row"><span class="dot" style="background:${dirColor(d)}"></span><span>${esc(d.name)}</span><select name="h:${d.id}" style="background:var(--panel);border:1px solid var(--line2);border-radius:6px;padding:4px 8px">${Object.entries(HEALTH).map(([k, v]) => `<option value="${k}" ${(lastUpd(d)?.health || 'on') === k ? 'selected' : ''}>${v[0]}</option>`).join('')}</select></div>`).join('')}` : ''}
     <div class="field"><label>Итог недели: что сработало, что мешало</label><textarea name="note" rows="3"></textarea></div></div>
     <div class="mf"><span class="sp"></span><button type="button" class="tbtn gh" data-cancel>Отмена</button><button class="tbtn pri">Закрыть неделю</button></div></form>`, m => {
     m.addEventListener('submit', e => { e.preventDefault();
@@ -532,7 +643,9 @@ function closeWeekModal(n){
       carry.forEach(id => { const i = S.issues.find(x => x.id === id); if (i && nx !== n) i.wk = nx; });
       ms.forEach(d => { const v = parseFloat(String(m.querySelector(`[name="m:${d.id}"]`).value).replace(',', '.').replace(/\s/g, '')); if (!isFinite(v) || v === metricNow(d.metric)) return;
         const b = tierOf(metricPct(d.metric)); (d.metric.log = d.metric.log || []).push({ d:weekEnd(n) < today() ? weekEnd(n) : today(), v }); const a2 = tierOf(metricPct(d.metric)); if (a2[0] > b[0]) ups.push(`${d.name}: ${a2[2]}`); });
-      wk(n).closed = { at:new Date().toISOString(), done:dn.length, total:a.length, note:m.querySelector('[name=note]').value.trim() };
+      const note = m.querySelector('[name=note]').value.trim();
+      S.dirs.filter(d => d.status === 'active').forEach(d => { const h = m.querySelector(`[name="h:${d.id}"]`)?.value; if (h) addUpdate(d, h, note ? `Неделя ${n}: ${note}` : `Неделя ${n} закрыта`); });
+      wk(n).closed = { at:new Date().toISOString(), done:dn.length, total:a.length, note };
       closeModal(); if (ui.view === 'week' && (ui.wkSel || defWeek()) === n && nx !== n) ui.wkSel = nx; commit();
       toast(ups.length ? `Неделя ${n} закрыта · новое звание — ${ups.join(', ')}` : `Неделя ${n} закрыта · ${pct(dn.length, a.length)}%`); });
   });
@@ -550,7 +663,7 @@ function render(){
   else if (v === 'tl') viewTl(); else if (v === 'rank') viewRank(); else if (v === 'import') viewImport(); else if (v === 'settings') viewSettings();
   else if (v.startsWith('dir:')) viewDir(v.slice(4)); else { ui.view = 'week'; return render(); }
   if (same && v !== 'tl') b.scrollTop = keep;
-  drawer();
+  drawer(); bulkBar();
 }
 
 // ---------- события ----------
@@ -563,10 +676,15 @@ document.addEventListener('click', e => {
   if ((b = q('[data-side]'))){ ui.side = !ui.side; return paintSide(); }
   if ((b = q('[data-go]'))){ ui.view = b.dataset.go; ui.sel = null; ui.side = false; ui.q = ''; ui.group = ui.view.startsWith('dir:') ? 'proj' : 'status'; if (ui.view === 'week') ui.wkSel = 0; ui.tlScroll = true; return render(); }
   if ((b = q('[data-new]'))){ let pre = {}; try { pre = JSON.parse(b.dataset.new || '{}'); } catch (x) {} return newIssueModal(pre); }
+  if (q('[data-palette]')) return palette();
   if (q('[data-newdir]')) return newDirModal();
   if ((b = q('[data-editdir]'))) return newDirModal(dirById(b.dataset.editdir));
   if ((b = q('[data-newproj]'))) return projModal(null, b.dataset.newproj);
   if ((b = q('[data-editproj]'))) return projModal(projById(b.dataset.editproj));
+  if ((b = q('[data-pick]'))){ e.stopPropagation(); return togglePick(b.dataset.pick); }
+  if ((b = q('[data-row]')) && (e.shiftKey || e.metaKey || e.ctrlKey) && !q('select')){ e.preventDefault(); return togglePick(b.dataset.row); }
+  if (q('[data-bulkclr]')){ ui.pick.clear(); return render(); }
+  if (q('[data-bulkdel]')){ const n = ui.pick.size; if (confirm(`Удалить ${n} ${plural(n, 'задачу', 'задачи', 'задач')}? Это нельзя отменить.`)){ S.issues = S.issues.filter(i => !ui.pick.has(i.id)); ui.pick.clear(); if (!S.issues.some(i => i.id === ui.sel)) ui.sel = null; commit(); } return; }
   if ((b = q('[data-open]'))) return openIssue(b.dataset.open);
   if ((b = q('[data-row]')) && !q('select') && !q('.ico')) return openIssue(b.dataset.row);
   if (q('[data-closedr]')){ ui.sel = null; return render(); }
@@ -583,6 +701,8 @@ document.addEventListener('click', e => {
   if ((b = q('[data-metric]'))) return metricModal(dirById(b.dataset.metric));
   if ((b = q('[data-metricv]'))) return metricModal(dirById(b.dataset.metricv), true);
   if ((b = q('[data-stage]'))){ const [di, si] = b.dataset.stage.split(':'); const s = dirById(di)?.stages.find(x => x.id === si); if (s){ s.paused = !s.paused; commit(); } return; }
+  if ((b = q('[data-upd]'))) return updModal(dirById(b.dataset.upd));
+  if ((b = q('[data-labdel]'))){ const i = S.issues.find(x => x.id === ui.sel); if (i){ i.labels = (i.labels || []).filter(x => x !== b.dataset.labdel); commit(); } return; }
   if ((b = q('[data-subdel]'))){ const { i, s } = findSub(b.dataset.subdel); if (i){ i.subs.splice(i.subs.indexOf(s), 1); commit(); } return; }
   if ((b = q('[data-regdel]'))){ const { d, r } = findReg(b.dataset.regdel); if (d){ d.regular.splice(d.regular.indexOf(r), 1); commit(); } return; }
   if ((b = q('[data-newreg]'))){ const d = dirById(b.dataset.newreg); (d.regular = d.regular || []).push({ id:uid(), t:'Новая регулярная задача' }); commit(); setTimeout(() => { const el = $$('[data-regt]').at(-1); el?.focus(); el?.select(); }, 0); return; }
@@ -595,20 +715,37 @@ document.addEventListener('click', e => {
 });
 document.addEventListener('change', e => {
   const el = e.target, ds = el.dataset;
-  if (ds.set && ds.id){ const i = S.issues.find(x => x.id === ds.id); if (!i) return; let v = el.value;
-    if (ds.set === 'pri' || ds.set === 'wk') v = +v; i[ds.set] = v; if (ds.set === 'dir'){ i.proj = ''; i.st = ''; } if (ds.set === 'wk' && v && i.status === 'backlog') i.status = 'todo'; return commit(); }
+  if (ds.set && ds.id){ const ids = ui.pick?.has(ds.id) && ds.bulk != null ? [...ui.pick] : [ds.id]; let v = el.value; if (ds.set === 'pri' || ds.set === 'wk') v = +v;
+    for (const id of ids){ const i = S.issues.find(x => x.id === id); if (i) applyProp(i, ds.set, v); }
+    return commit(); }
+  if (ds.labadd){ const i = S.issues.find(x => x.id === ds.labadd); let id = el.value; if (!i || !id) return;
+    if (id === '_new'){ const n = prompt('Название метки (например, Reels, Пост, Найм)'); const l = labelByName(n, true); if (!l) return render(); id = l.id; }
+    i.labels = [...new Set([...(i.labels || []), id])]; logIt(i, `Метка: ${labById(id)?.name}`); return commit(); }
+  if (ds.bulklab != null && el.matches('select[data-bulklab]')){ const id = el.value; ui.pick.forEach(pid => { const i = S.issues.find(x => x.id === pid); if (i && !(i.labels || []).includes(id)){ i.labels = [...(i.labels || []), id]; logIt(i, `Метка: ${labById(id)?.name}`); } }); return commit(); }
+  if (ds.labf != null && el.matches('select[data-labf]')){ ui.lab = el.value; return render(); }
+  if (ds.prif != null && el.matches('select[data-prif]')){ ui.pri = el.value; return render(); }
   if (ds.dstat){ dirById(ds.dstat).status = el.value; return commit(); }
   if (ds.pstat){ projById(ds.pstat).status = el.value; return commit(); }
   if (ds.who != null && el.matches('select[data-who]')){ ui.who = el.value; return render(); }
   if (ds.wkgoal){ wk(+ds.wkgoal).goal = el.value.trim(); return save(); }
   if (ds.regt){ const { r } = findReg(ds.regt); if (r){ r.t = el.value.trim(); save(); } return; }
   if (ds.regck){ const { r } = findReg(ds.regck); if (r){ if (el.checked) r.done = ui.wkSel || defWeek(); else delete r.done; commit(); } return; }
-  if (ds.subck){ const { i, s } = findSub(ds.subck); if (s){ s.done = el.checked; if (i.subs.every(x => x.done) && i.status !== 'done') i.status = 'done'; else if (!el.checked && i.status === 'done') i.status = 'doing'; else if (el.checked && ['todo', 'backlog'].includes(i.status)) i.status = 'doing'; commit(); } return; }
+  if (ds.subck){ const { i, s } = findSub(ds.subck); if (s){ s.done = el.checked; if (el.checked) logIt(i, `Готово: ${s.t}`); if (i.subs.every(x => x.done) && i.status !== 'done') setStatus(i, 'done'); else if (!el.checked && i.status === 'done') setStatus(i, 'doing'); else if (el.checked && ['todo', 'backlog'].includes(i.status)) setStatus(i, 'doing'); commit(); } return; }
   if (ds.subt){ const { s } = findSub(ds.subt); if (s){ s.t = el.value.trim(); save(); } return; }
   if (ds.f){ const i = S.issues.find(x => x.id === ui.sel); if (i){ i[ds.f] = el.value.trim(); save(); render(); } return; }
   if (ds.cyc != null && el.value){ S.cycle.start = mondayOf(el.value); return commit(); }
   if (ds.imp != null){ const f = el.files?.[0]; if (f) f.text().then(importMd); el.value = ''; }
 });
+// одно изменение свойства задачи — с записью в историю
+function applyProp(i, k, v, by = 'me'){
+  if (k === 'status') return setStatus(i, v, by);
+  if (String(i[k] ?? '') === String(v ?? '')) return false;
+  const name = { pri:'Приоритет', wk:'Неделя', due:'Срок', who:'Исполнитель', dir:'Направление', proj:'Блок', st:'Этап' }[k] || k;
+  const show = x => k === 'pri' ? PRI.find(p => p[1] === +x)?.[0] : k === 'wk' ? (+x ? `неделя ${x}` : 'не в неделе') : k === 'due' ? (x ? fmt(x) : 'без срока') : k === 'who' ? (person(x)?.name || 'не назначен') : k === 'dir' ? dirById(x)?.name : k === 'proj' ? (projById(x)?.name || 'без блока') : k === 'st' ? (dirById(i.dir)?.stages || []).find(z => z.id === x)?.name || 'без этапа' : x;
+  logIt(i, `${name}: ${show(v) ?? '—'}`, by); i[k] = v;
+  if (k === 'dir'){ i.proj = ''; i.st = ''; } if (k === 'wk' && v && i.status === 'backlog') i.status = 'todo';
+  return true;
+}
 // перетаскивание карточек между колонками
 let dragId = null;
 document.addEventListener('dragstart', e => { const c = e.target.closest?.('[data-card]'); if (!c) return; dragId = c.dataset.card; try { e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', dragId); } catch (x) {} setTimeout(() => c.classList.add('drag'), 0); });
@@ -617,7 +754,7 @@ document.addEventListener('dragover', e => { const col = e.target.closest?.('[da
 document.addEventListener('drop', e => { const col = e.target.closest?.('[data-drop]'); if (!col || !dragId) return; e.preventDefault(); moveCard(dragId, col.dataset.drop); dragId = null; });
 function moveCard(id, drop){
   const i = S.issues.find(x => x.id === id); if (!i) return; const [k, v] = [drop.slice(0, drop.indexOf(':')), drop.slice(drop.indexOf(':') + 1)];
-  if (k === 'status'){ if (i.status === v) return render(); i.status = v; if (v === 'done') (i.subs || []).forEach(x => x.done = true); }
+  if (k === 'status'){ if (!setStatus(i, v)) return render(); }
   else if (k === 'proj'){ if ((i.proj || '') === v) return render(); i.proj = v; if (v) i.dir = dirOfProj(v)?.id || i.dir; }
   else if (k === 'dir'){ if (i.dir === v) return render(); i.dir = v; i.proj = ''; i.st = ''; }
   commit();
@@ -627,15 +764,28 @@ document.addEventListener('input', e => {
   if (e.target.classList.contains('dr-ttl')){ e.target.style.height = 'auto'; e.target.style.height = e.target.scrollHeight + 'px'; }
 });
 document.addEventListener('submit', e => {
+  if (e.target.matches('[data-cmt]')){ e.preventDefault(); const t = e.target.t.value.trim(); const i = S.issues.find(x => x.id === ui.sel); if (i && t){ logIt(i, t, 'me', true); commit(); setTimeout(() => { const a = $('.dr-main'); if (a) a.scrollTop = a.scrollHeight; }, 0); } return; }
   if (e.target.matches('[data-padd]')){ e.preventDefault(); const n = e.target.n.value.trim(); if (!n) return; const p = { id:uid(), name:n }; S.people.push(p); if (!S.me) S.me = p.id; commit(); }
 });
 document.addEventListener('keydown', e => {
   const t = e.target; const typing = t.matches?.('input,textarea,select,[contenteditable]');
   if (t.dataset?.subnew != null && e.key === 'Enter'){ e.preventDefault(); const i = S.issues.find(x => x.id === ui.sel); const v = t.value.trim(); if (i && v){ (i.subs = i.subs || []).push({ id:uid(), t:v, done:false }); commit(); setTimeout(() => $('[data-subnew]')?.focus(), 0); } return; }
   if (t.classList?.contains('dr-ttl') && e.key === 'Enter'){ e.preventDefault(); t.blur(); return; }
-  if (e.key === 'Escape'){ if ($('#layer .scrim')) return closeModal(); if (ui.sel){ ui.sel = null; return render(); } }
-  if (typing || e.metaKey || e.ctrlKey || e.altKey) return;
-  if (e.key === 'c' || e.key === 'с'){ e.preventDefault(); newIssueModal(); }
+  if (t.closest?.('[data-cmt]') && e.key === 'Enter' && (e.metaKey || e.ctrlKey)){ e.preventDefault(); t.closest('form').requestSubmit(); return; }
+  if ((e.metaKey || e.ctrlKey) && (e.key === 'k' || e.key === 'л' || e.code === 'KeyK')){ e.preventDefault(); return palette(); }
+  if ((e.metaKey || e.ctrlKey) && (e.key === 'j' || e.key === 'о' || e.code === 'KeyJ')){ e.preventDefault(); return window.kzAgent?.toggle(); }
+  if (e.key === 'Escape'){ if ($('#layer .scrim')) return closeModal(); if (ui.sel){ ui.sel = null; return render(); } if (ui.pick.size){ ui.pick.clear(); return render(); } }
+  if (typing || e.metaKey || e.ctrlKey || e.altKey || $('#layer .scrim')) return;
+  const code = e.code;
+  if (code === 'KeyC'){ e.preventDefault(); return newIssueModal(); }
+  if (code === 'Slash'){ const q = $('[data-q]'); if (q){ e.preventDefault(); q.focus(); } return; }
+  if (code === 'KeyJ' || code === 'KeyK' || e.key === 'ArrowDown' || e.key === 'ArrowUp'){
+    const ids = $$('#body [data-row]').map(x => x.dataset.row); if (!ids.length) return; e.preventDefault();
+    const k = ids.indexOf(ui.cur), dn = code === 'KeyJ' || e.key === 'ArrowDown'; ui.cur = ids[k < 0 ? 0 : Math.max(0, Math.min(ids.length - 1, k + (dn ? 1 : -1)))];
+    $$('#body .cur').forEach(x => x.classList.remove('cur')); const el = $(`#body [data-row="${ui.cur}"]`); el?.classList.add('cur'); el?.scrollIntoView?.({ block:'nearest' });
+    if (ui.sel) openIssue(ui.cur); return; }
+  if ((e.key === 'Enter' || code === 'KeyO') && ui.cur){ e.preventDefault(); return openIssue(ui.cur); }
+  if (code === 'KeyX' && ui.cur){ e.preventDefault(); return togglePick(ui.cur); }
 });
 
 // ---------- запуск ----------
@@ -655,6 +805,8 @@ async function boot(){
   } catch (e) { console.warn(e); syncNote = 'Нет связи с облаком — работаю на устройстве'; render(); }
 }
 render.last = null;
-window.kzApp = { get S(){ return S; }, ui, render, parseMd, importMd, newIssue, weekNow };
+window.kzApp = { get S(){ return S; }, ui, render, commit, save, toast, parseMd, importMd, newIssue, weekNow, defWeek, weekStart, weekEnd, closed, issueKey, findIssue, dirById, projById, person,
+  setStatus, applyProp, logIt, labelByName, labById, addUpdate, lastUpd, HEALTH, STATUS, DSTAT, PRI, metricNow, metricPct, tierOf, keyOf, uid, today, fmt, palette, openIssue, COLORS,
+  replaceState(x){ S = x; commit(); }, snapshot(){ return JSON.parse(JSON.stringify(S)); } };
 boot();
 })();

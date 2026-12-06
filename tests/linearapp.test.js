@@ -3,11 +3,11 @@ const fs = require('fs'), assert = require('assert');
 const { JSDOM, VirtualConsole } = require('jsdom');
 const root = __dirname + '/../';
 let html = fs.readFileSync(root + 'app/index.html', 'utf8').replace(/<script[^>]*src=[^>]*><\/script>/g, '');
-const js = fs.readFileSync(root + 'app/app.js', 'utf8');
+const js = fs.readFileSync(root + 'app/app.js', 'utf8'), agentJs = fs.readFileSync(root + 'app/agent.js', 'utf8');
 let n = 0; const ok = m => { n++; console.log('PASS ' + m); };
 const errors = []; const vc = new VirtualConsole(); vc.on('jsdomError', e => errors.push(String(e.message || e)));
 const dom = new JSDOM(html, { url:'https://kz.test/app/', runScripts:'outside-only', pretendToBeVisual:true, virtualConsole:vc });
-const w = dom.window; w.confirm = () => true; w.eval(js);
+const w = dom.window; w.confirm = () => true; w.eval(js); w.eval(agentJs);
 const app = w.kzApp;
 const md = `# План
 ## 1. Построение медиахолдинга
@@ -82,6 +82,29 @@ const md = `# План
   const it = S.issues.find(i => i.id === cid); it.subs = [{ id:'a', t:'1', done:true }, { id:'b', t:'2', done:false }, { id:'c', t:'3', done:false }, { id:'d', t:'4', done:false }]; app.render();
   const d1 = w.document.querySelector(`[data-card="${cid}"] .kc-t svg path`).getAttribute('d'); assert.ok(/A3\.5 3\.5 0 0 1 10\.50 7\.00Z/.test(d1), d1); ok('круг статуса — четверть при 1 из 4 подзадач');
   w.document.querySelector('[data-layout="list"]').click();
+  // статус, история, метки, обновления направления
+  const iss = S.issues.find(i => i.status !== 'done'); app.setStatus(iss, 'done');
+  assert.ok(iss.doneAt && iss.subs.every(x => x.done) && /Статус/.test(iss.log.at(-1).t)); ok('«Готово» ставит дату, закрывает подпункты и пишется в историю');
+  const lab = app.labelByName('срочно', true); app.applyProp(iss, 'labels', [lab.id]); assert.equal(app.labelByName('Срочно').id, lab.id); ok('метки находятся без учёта регистра');
+  app.addUpdate(d, 'risk', 'Отстаём по найму'); assert.equal(app.lastUpd(d).health, 'risk'); ok('обновление направления с состоянием');
+  // выбор нескольких и панель действий
+  app.ui.view = 'all'; app.render(); const rowAt = k => w.document.querySelectorAll('.row')[k];
+  rowAt(0).dispatchEvent(new w.MouseEvent('click', { bubbles:true, metaKey:true })); rowAt(1).dispatchEvent(new w.MouseEvent('click', { bubbles:true, metaKey:true }));
+  assert.equal(app.ui.pick.size, 2); assert.ok(w.document.querySelector('.bulk')); ok('⌘-клик выбирает задачи, появляется панель действий');
+  app.ui.pick.clear(); app.palette(); assert.ok(w.document.querySelectorAll('.pal').length); w.document.querySelector('.scrim')?.remove(); ok('меню команд ⌘K открывается');
+  // агент: Claude подменён, инструменты меняют данные, «Отменить» возвращает
+  const tgt = S.issues.find(i => i.status === 'backlog'), key = app.issueKey(tgt), n0 = S.issues.length; let step = 0, sent = null;
+  w.kzAgentTransport = async msgs => { sent = msgs; return step++ === 0
+    ? { content:[{ type:'text', text:'Делаю' }, { type:'tool_use', id:'t1', name:'update_issues', input:{ updates:[{ key, status:'doing', add_labels:['агент'] }] } },
+        { type:'tool_use', id:'t2', name:'create_issues', input:{ issues:[{ title:'Задача от агента', direction:d.key, priority:2 }] } },
+        { type:'tool_use', id:'t3', name:'update_issues', input:{ updates:[{ key:'НЕТ-999', status:'done' }] } }], stop_reason:'tool_use' }
+    : { content:[{ type:'text', text:'Готово' }], stop_reason:'end_turn' }; };
+  w.kzAgent.open(); await w.kzAgent.send('возьми задачу в работу');
+  assert.equal(app.findIssue(key).status, 'doing'); assert.equal(S.issues.length, n0 + 1); ok('агент меняет и создаёт задачи');
+  assert.ok(/<состояние>/.test(JSON.stringify(sent[0].content))); ok('агент получает состояние приложения');
+  const res = sent.at(-2).content.filter(b => b.type === 'tool_result'); assert.equal(res.length, 3); assert.ok(res[2].is_error); ok('все результаты инструментов одним сообщением, ошибка помечена');
+  assert.equal(app.findIssue(key).log.at(-1).by, 'agent'); ok('правки агента видны в истории');
+  w.document.querySelector('[data-ag-undo]').click(); assert.equal(app.findIssue(key).status, 'backlog'); assert.equal(app.S.issues.length, n0); ok('«Отменить изменения агента» возвращает данные');
   for (const v of ['road', 'tl', 'rank', 'my', 'all', 'settings', 'import', 'dir:' + d.id]){ app.ui.view = v; app.render(); }
   assert.equal(errors.length, 0, errors.join('\n')); ok('все экраны открываются без ошибок');
   assert.ok(JSON.parse(w.localStorage.getItem('kz-app-state')).dirs.length === 2); ok('без входа данные хранятся на устройстве');

@@ -579,6 +579,21 @@
   };
   sample.limits = async function () { return { images: { mediaTypes: OK_TYPES.slice(), maxCount: MAX_IMAGES } }; };
 
+  // AI-агент /app: один шаг разговора с Claude через нашу функцию /api/agent (инструменты выполняет сам /app)
+  var agent = async function (messages) {
+    await ensureSession();
+    var cur = await sb.auth.getSession();
+    var token = cur.data && cur.data.session ? cur.data.session.access_token : '';
+    var res;
+    try {
+      res = await fetch('/api/agent', { method: 'POST', headers: aiHeaders(token), body: JSON.stringify({ messages: messages }) });
+    } catch (e) { throw { code: 'unavailable', message: 'Нет связи с сервером. Проверьте интернет.' }; }
+    var body = null;
+    try { body = await res.json(); } catch (e) { /* пустой ответ */ }
+    if (!res.ok) throw { code: (body && body.error && body.error.code) || 'unavailable', message: (body && body.error && body.error.message) || ('Ошибка ' + res.status) };
+    return body;
+  };
+
   /* ----------------------------------------------------------------- files */
   // Файлы карточек: закрытая корзина kz-files, ссылки на скачивание — временные (1 час)
   var BUCKET = 'kz-files', MAX_FILE = 50 * 1024 * 1024;
@@ -619,6 +634,7 @@
       if (name === 'user') return user;
       if (name === 'db') return store;
       if (name === 'sample') return sample;
+      if (name === 'agent') return agent;
       if (name === 'files') return files;
       return null;
     }
