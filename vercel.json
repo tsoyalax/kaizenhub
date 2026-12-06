@@ -25,6 +25,14 @@
       "destination": "/index.html"
     },
     {
+      "source": "/app",
+      "destination": "/app/index.html"
+    },
+    {
+      "source": "/app/",
+      "destination": "/app/index.html"
+    },
+    {
       "source": "/igor",
       "destination": "/index.html"
     },

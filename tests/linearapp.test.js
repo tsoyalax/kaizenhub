@@ -1,0 +1,79 @@
+// /app — отдельное приложение в стиле Linear: разбор плана .md, неделя, закрытие недели, звание
+const fs = require('fs'), assert = require('assert');
+const { JSDOM, VirtualConsole } = require('jsdom');
+const root = __dirname + '/../';
+let html = fs.readFileSync(root + 'app/index.html', 'utf8').replace(/<script[^>]*src=[^>]*><\/script>/g, '');
+const js = fs.readFileSync(root + 'app/app.js', 'utf8');
+let n = 0; const ok = m => { n++; console.log('PASS ' + m); };
+const errors = []; const vc = new VirtualConsole(); vc.on('jsdomError', e => errors.push(String(e.message || e)));
+const dom = new JSDOM(html, { url:'https://kz.test/app/', runScripts:'outside-only', pretendToBeVisual:true, virtualConsole:vc });
+const w = dom.window; w.confirm = () => true; w.eval(js);
+const app = w.kzApp;
+const md = `# План
+## 1. Построение медиахолдинга
+### Главная цель
+Свой трафик и сеть блогеров.
+### Задачи
+#### 1.1. Контент-ферма
+**Этап 1. Ролики под VPN** — найм на паузе
+**Критерий:** связка найдена
+##### Нащупать ролики
+- [ ] Выбрать нишу
+  - заметка к пункту
+- [x] Собрать референсы
+**Этап 2. Масштабирование (на паузе)**
+##### Найм
+- [ ] Вакансия
+#### 1.2. Meta VPN и блогеры (ждут)
+- [ ] Список блогеров
+  - подпункт
+### Регулярные задачи
+#### Каждую неделю
+- [ ] Пятница — сводка просмотров
+## 2. Личный блог — на холде
+### Задачи
+#### Фундамент
+- [ ] Позиционирование
+`;
+(async () => {
+  const dirs = app.parseMd(md);
+  assert.equal(dirs.length, 2); ok('два направления');
+  const [m, b] = dirs;
+  assert.equal(m.goal, 'Свой трафик и сеть блогеров.'); ok('цель направления');
+  assert.equal(b.status, 'hold'); assert.equal(b.name, 'Личный блог'); ok('«на холде» → статус, без хвоста в названии');
+  assert.deepEqual(m.projects.map(p => [p.name, p.status]), [['Контент-ферма', 'active'], ['Meta VPN и блогеры', 'wait']]); ok('блоки и «(ждут)»');
+  assert.deepEqual(m.stages.map(s => [s.name, s.paused]), [['Этап 1. Ролики под VPN', false], ['Этап 2. Масштабирование', true]]); ok('этапы: пауза только по жирной части');
+  assert.equal(m.stages[0].crit, 'Критерий: связка найдена'); ok('критерий этапа');
+  const t = m.tasks.find(x => x.title === 'Нащупать ролики');
+  assert.equal(t.subs.length, 2); assert.equal(t.subs[0].n, 'заметка к пункту'); assert.equal(t.subs[1].done, true); assert.equal(t.st, m.stages[0].id); ok('задача-заголовок с подпунктами и этапом');
+  assert.equal(m.tasks.find(x => x.title === 'Найм').st, m.stages[1].id); ok('задача второго этапа');
+  const v = m.tasks.find(x => x.title === 'Список блогеров'); assert.equal(v.subs[0].t, 'подпункт'); ok('задача-чекбокс с подпунктом');
+  assert.equal(m.regular.length, 1); assert.equal(m.regular[0].grp, 'Каждую неделю'); ok('регулярные задачи');
+
+  app.importMd(md);
+  const S = app.S;
+  assert.equal(S.dirs.length, 2); assert.equal(S.issues.length, 4); ok('импорт: 2 направления, 4 задачи');
+  assert.ok(/^ПМ-\d+$/.test(w.document.querySelector('.row .id').textContent)); ok('ключи задач вида ПМ-1');
+  app.importMd(md); assert.equal(S.dirs.length, 2); ok('повторный импорт не задваивает');
+
+  // неделя: берём задачи и закрываем
+  const d = S.dirs[0]; d.metric = { name:'Просмотры', unit:'тыс.', start:0, target:100, log:[] };
+  const wk = app.weekNow(); app.ui.view = 'week'; app.ui.wkSel = 0; app.render();
+  w.document.querySelector('[data-plan]').click();
+  const boxes = [...w.document.querySelectorAll('.scrim [name="i"]')];
+  assert.equal(boxes.length, 3); ok('в неделю не предлагаются задачи направления на холде');
+  boxes.forEach(x => x.checked = true); w.document.querySelector('[data-planf]').requestSubmit();
+  assert.equal(S.issues.filter(i => i.wk === wk).length, 3); ok('задачи взяты в неделю');
+  S.issues.find(i => i.wk === wk).status = 'done'; app.render();
+  w.document.querySelector(`[data-close="${wk}"]`).click();
+  w.document.querySelector(`[name="m:${d.id}"]`).value = '55';
+  w.document.querySelector('[data-clf]').requestSubmit();
+  assert.ok(S.weeks[wk].closed); assert.equal(S.weeks[wk].closed.done, 1); ok('неделя закрыта с итогом');
+  if (wk < 12){ assert.equal(S.issues.filter(i => i.wk === wk + 1).length, 2); ok('несделанное перенесено на следующую'); }
+  assert.equal(d.metric.log.at(-1).v, 55); assert.ok(/Платина/.test(w.document.querySelector('.toast').textContent)); ok('цифра цели записана, новое звание');
+
+  for (const v of ['road', 'tl', 'rank', 'my', 'all', 'settings', 'import', 'dir:' + d.id]){ app.ui.view = v; app.render(); }
+  assert.equal(errors.length, 0, errors.join('\n')); ok('все экраны открываются без ошибок');
+  assert.ok(JSON.parse(w.localStorage.getItem('kz-app-state')).dirs.length === 2); ok('без входа данные хранятся на устройстве');
+  console.log(`\n${n} проверок пройдено`); process.exit(0);
+})().catch(e => { console.error('FAIL ' + e.message); process.exit(1); });
