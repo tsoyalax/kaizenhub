@@ -3888,6 +3888,26 @@ body.pro .wr .w12-rn.wr-col:hover{transform:none!important;border-color:var(--li
 body.pro .wr .w12-rn.wr-col.cur{border-color:#F2F2F4!important;background:#1E1E22!important;box-shadow:0 0 0 3px rgba(242,242,244,.08)!important}
 body.pro .wr .w12-rn.wr-col.done{background:#18181B!important;border-color:color-mix(in srgb,#2BD576 35%,transparent)!important}
 body.pro .wr .w12-rn.wr-col.past{border-color:var(--line)!important}
+
+/* Launch PRO: дорожная карта — тонкая линия маршрута */
+.rt-wrap{margin:4px -6px 6px;overflow-x:auto}.rt{display:block;width:100%;min-width:900px;height:auto}
+.rt-base{fill:none;stroke:rgba(255,255,255,.14);stroke-width:2;stroke-dasharray:2 7;stroke-linecap:round}
+.rt-done{fill:none;stroke:url(#rtGrad);stroke-width:3;stroke-linecap:round}
+.rt-n{cursor:pointer;outline:none}
+.rt-dot{fill:#121214;stroke:rgba(255,255,255,.35);stroke-width:1.5;transition:r .15s,stroke .15s}
+.rt-n.done .rt-dot,.rt-n.past .rt-dot{fill:#D9D9DE;stroke:#D9D9DE}
+.rt-ck{fill:none;stroke:#121214;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.rt-n.cur .rt-dot{fill:#F2F2F4;stroke:#F2F2F4}
+.rt-halo{fill:rgba(242,242,244,.06);stroke:rgba(242,242,244,.18);stroke-width:1}.rt-halo2{fill:rgba(242,242,244,.12)}
+@keyframes rtPulse{0%,100%{opacity:.5}50%{opacity:1}}.rt-halo{animation:rtPulse 2.4s ease-in-out infinite}
+.rt-n:hover .rt-dot{stroke:#F2F2F4}.rt-n.sel .rt-dot{stroke:#F2F2F4;stroke-width:2.5}
+.rt-k{fill:#E3E3E7;font:600 12px Inter,system-ui,sans-serif;letter-spacing:.01em}.rt-n.lock .rt-k{fill:#8A8A93}.rt-n.cur .rt-k{fill:#fff;font-weight:700}
+.rt-d{fill:#6E6E78;font:500 10.5px Inter,system-ui,sans-serif}.rt-n.cur .rt-d{fill:#A3A3AC}
+.rt-here rect{fill:#F2F2F4}.rt-here text{fill:#0E0E10;font:700 10.5px Inter,system-ui,sans-serif}
+.rt-start circle{fill:#6E6E78}.rt-start text,.rt-fin text{fill:#8A8A93;font:600 10.5px Inter,system-ui,sans-serif;letter-spacing:.04em}
+.rt-fin path{stroke:#8A8A93;stroke-width:1.5;fill:none}.rt-fin .rt-flag{fill:rgba(242,242,244,.85);stroke:none}
+
+body.pro .w12-road.wr svg.rt{position:static!important;inset:auto!important;width:100%!important;height:auto!important}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="/config.js"></script>
@@ -7888,6 +7908,32 @@ const w12Sel = open => { const n = +ui.w12Sel; return n >= 1 && n <= 12 ? n : Ma
 
 document.addEventListener('click', e => { const b = e.target.closest?.('[data-w12pick]'); if (!b) return; e.preventDefault(); e.stopPropagation(); ui.w12Sel = +b.dataset.w12pick; ui.pmWk = ui.w12Sel; render(); }, true);
 document.addEventListener('click', e => { if (e.target.closest?.('[data-w12dir]')) ui.w12Sel = null; }, true);
+// Launch PRO: сама дорожная карта — тонкая плавная линия маршрута с остановками-неделями (без «асфальта» и мультяшности)
+function w12RouteSvg(w, open, wk, closed, scores, sel){
+  const W = 1200, H = 250, N = 12, X0 = 70, X1 = W - 140;
+  const pts = Array.from({ length:N }, (_, i) => { const t = i / (N - 1); return [X0 + t * (X1 - X0), H / 2 + Math.sin(t * Math.PI * 1.6 + .3) * 38]; });
+  const seg = (a, b) => { let d = `M${a[0][0]} ${a[0][1]}`; for (let i = 0; i < a.length - 1; i++){ const p0 = a[i - 1] || a[i], p1 = a[i], p2 = a[i + 1], p3 = a[i + 2] || p2;
+    d += ` C${(p1[0] + (p2[0] - p0[0]) / 6).toFixed(1)} ${(p1[1] + (p2[1] - p0[1]) / 6).toFixed(1)}, ${(p2[0] - (p3[0] - p1[0]) / 6).toFixed(1)} ${(p2[1] - (p3[1] - p1[1]) / 6).toFixed(1)}, ${p2[0].toFixed(1)} ${p2[1].toFixed(1)}`; } return d; };
+  const cur = Math.min(open, 12); const full = seg(pts); const done = cur > 1 ? seg(pts.slice(0, cur)) : '';
+  const end = pts[N - 1]; const fin = addDays(w.start, 83);
+  const nodes = pts.map(([x, y], i) => { const n = i + 1; const ws = addDays(w.start, i * 7), we = addDays(ws, 6); const st = closed(n) ? 'done' : n === cur ? 'cur' : n > cur ? 'lock' : 'past';
+    const up = i % 2 === 0; const ly = up ? y - 30 : y + 34; const sc = scores[i];
+    return `<g class="rt-n ${st}${n === sel ? ' sel' : ''}" data-w12pick="${n}" role="button" tabindex="0" aria-label="Неделя ${n}">
+      ${st === 'cur' ? `<circle class="rt-halo" cx="${x}" cy="${y}" r="18"/><circle class="rt-halo2" cx="${x}" cy="${y}" r="11"/>` : ''}
+      <circle class="rt-dot" cx="${x}" cy="${y}" r="${st === 'cur' ? 7.5 : 6}"/>
+      ${st === 'done' ? `<path class="rt-ck" d="M${x - 2.8} ${y} l2 2 3.6 -3.8"/>` : ''}
+      <text class="rt-k" x="${x}" y="${ly}" text-anchor="middle">Неделя ${n}</text>
+      <text class="rt-d" x="${x}" y="${ly + (up ? -14 : 14)}" text-anchor="middle">${fmt(ws)} – ${fmt(we)}${sc != null && st !== 'lock' ? ` · ${sc}%` : ''}</text>
+      ${st === 'cur' ? `<g class="rt-here"><rect x="${x - 34}" y="${up ? y + 16 : y - 38}" width="68" height="22" rx="11"/><text x="${x}" y="${up ? y + 31 : y - 23}" text-anchor="middle">Вы здесь</text></g>` : ''}
+      <rect x="${x - 40}" y="${y - 60}" width="80" height="120" fill="transparent"/></g>`; }).join('');
+  return `<div class="rt-wrap"><svg class="rt" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Дорожная карта 12 недель">
+    <defs><linearGradient id="rtGrad" x1="0" x2="1"><stop offset="0" stop-color="#6E6E78"/><stop offset="1" stop-color="#F2F2F4"/></linearGradient></defs>
+    <path class="rt-base" d="${full}"/>${done ? `<path class="rt-done" d="${done}"/>` : ''}
+    <g class="rt-start"><circle cx="${pts[0][0] - 34}" cy="${pts[0][1]}" r="3"/><text x="${pts[0][0] - 34}" y="${pts[0][1] - 12}" text-anchor="middle">Старт</text></g>
+    ${nodes}
+    <g class="rt-fin"><path d="M${end[0] + 40} ${end[1] + 12} V${end[1] - 18}" /><path class="rt-flag" d="M${end[0] + 40} ${end[1] - 18} h18 l-5 6 5 6 h-18z"/><text x="${end[0] + 50}" y="${end[1] - 26}" text-anchor="middle">Финиш · ${fmt(fin)}</text></g>
+  </svg></div>`;
+}
 // Launch PRO: «Дорожная карта» без мультяшной дороги — строгая шкала 12 недель и сетка «направление × неделя»
 function w12RailHtml(w, open, wk, closed, scores){
   const t0 = today(); const sel = ui.w12Sel || Math.min(open, 12); const end = addDays(w.start, 83);
@@ -7911,7 +7957,7 @@ function w12RailHtml(w, open, wk, closed, scores){
   return `<section class="w12-road wr">
     <header class="wr-hd"><div><small>Цикл 12 недель</small><b>${fmt(w.start)} – ${fmt(end)}</b></div>
       <div class="wr-kpi"><span><small>Пройдено недель</small><b>${nClosed} из 12</b></span><span><small>Время цикла</small><b>${calPct}%</b></span><span><small>Осталось</small><b>${Math.max(0, diffDays(end, t0) + 1)} ${plural(Math.max(0, diffDays(end, t0) + 1), 'день', 'дня', 'дней')}</b></span></div></header>
-    <div class="wr-rail"><i class="wr-track"><b style="width:${calPct}%"></b></i><div class="wr-cols">${cols}</div></div>
+    ${w12RouteSvg(w, open, wk, closed, scores, sel)}
     ${grid}</section>`;
 }
 function w12RoadHtml(w, open, wk, closed, scores){
