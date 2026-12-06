@@ -3758,6 +3758,20 @@ body.pro .kb-card.kbx.st-done .kbx-foot{border-top-color:color-mix(in srgb,#2BD5
 /* Telegram Mini App: окно Telegram уже со своей шапкой — без лишних отступов сверху, свайп вниз не закрывает доску при прокрутке */
 html.tg-app,html.tg-app body{overscroll-behavior:none}
 html.tg-app body.pro-m{padding-top:0!important}
+
+.ipn-cyc{display:flex;align-items:center;min-height:42px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:var(--surface-2);color:var(--ink);font-size:14px;font-weight:500}
+
+body.pro .pf-allh{display:flex;align-items:flex-end;justify-content:space-between;margin:8px 0 18px!important;padding:0!important}
+body.pro .pf-allh h2{margin:4px 0 0;font-size:32px;font-weight:700}body.pro .pf-allh .pf-kick{font-size:11.5px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--muted)}
+body.pro .kb-card .ab-ip{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;color:var(--ink);padding:2px 8px 2px 6px;border-radius:999px;background:rgba(255,255,255,.06)}
+body.pro .kb-card .ab-ip i{width:8px;height:8px;border-radius:50%;background:var(--bc)}
+
+.w12-dirsw{margin:10px 0 4px}.w12-dirsw>small{display:block;font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:6px}
+.w12-dirsw ul{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.w12-dirsw li{display:grid;grid-template-columns:10px minmax(80px,1fr) 1.2fr auto auto;align-items:center;gap:10px;font-size:13px}
+.w12-dd{width:10px;height:10px;border-radius:50%;background:var(--dc)}.w12-dirsw b{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.w12-db{height:6px;border-radius:3px;background:rgba(255,255,255,.08);overflow:hidden}.w12-db i{display:block;height:100%;background:var(--dc)}
+.w12-dirsw small{color:var(--muted);font-size:12px;white-space:nowrap}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="/config.js"></script>
@@ -3985,7 +3999,7 @@ const infoBoard = () => { const all = infoBoards(); let cur = all.find(p => p.id
   if (cur) return cur;   // по умолчанию — основная площадка (первая), а не последняя запущенная
   const live = all.filter(p => p.state !== 'completed'); return live.find(p => p.id === INFO_BOARD_ID) || live[0] || all[0]; };
 // «Все» в строке инфоповодов: просроченные и ближайшие задачи всех инфоповодов и общий таймлайн (ui.infoAll)
-const infoAllOn = () => !PRO && !!ui.infoAll && ui.view === 'production' && (typeof catBoards === 'function' ? catBoards() : infoBoards()).length > 1;
+const infoAllOn = () => !!ui.infoAll && ui.view === 'production' && (typeof catBoards === 'function' ? catBoards() : infoBoards()).length > 1;
 // состояние инфоповода словами — в шапке воронки (на вкладках инфоповодов плашек нет)
 const ipState = p => { const t0 = today(); return p.state === 'completed' ? 'завершён' : (p.start_date || '') > t0 ? `старт ${fmt(p.start_date)}` : p.start_date ? `идёт с ${fmt(p.start_date)}` : 'идёт'; };
 // направление «12 недель» — одной кнопкой в ряду площадок: открывает доску актуальной недели (первой незакрытой),
@@ -3993,7 +4007,7 @@ const ipState = p => { const t0 = today(); return p.state === 'completed' ? 'з�
 function w12DirBoard(w){ const c = w12Calc(w); for (let n = Math.min(c.open, 12); n >= 1; n--){ const b = c.brd(n); if (b) return b; } return null; }
 function ipDirChips(all, cur){
   return w12Dirs().filter(w => w.start).map(w => { const b = w12DirBoard(w); if (!b || !all.includes(b)) return '';
-    const on = !infoAllOn() && cur === b; const n = w12OfBoard(b.id)?.n;
+    const on = !(PRO ? !!ui.infoAll : infoAllOn()) && cur === b; const n = w12OfBoard(b.id)?.n;
     return `<button class="ip-chip ip-dir${on ? ' on' : ''}" role="tab" aria-selected="${on}" data-ipsel="${b.id}" title="${esc(w12Name(w))} · актуальная доска — неделя ${n}">${boardIco(b)}<b>${esc(w12Name(w))}</b><small class="ip-wk">нед. ${n}</small></button>`; }).join('');
 }
 // «Работа» и «Жизнь» — раздельно: переключатель над площадками, «Все» и список — только своей категории
@@ -4005,8 +4019,8 @@ function infoTabsHtml(){
   const all = catBoards(); const cur = infoBoard(); const t0 = today(); const hasLife = infoBoards().some(isLifeP);
   const seg = `<span class="ip-cat kind-seg" role="group" aria-label="Работа или жизнь"><button type="button" data-ipcat="work" aria-pressed="${ipCat() === 'work'}">${IP_KIND_SVG('work')}Работа</button><button type="button" data-ipcat="life" aria-pressed="${ipCat() === 'life'}">${IP_KIND_SVG('life')}Жизнь</button></span>`;
   return `<div class="ip-row" role="tablist" aria-label="Направления"><span class="ip-l">Направления</span>
-    ${all.length > 1 && ui.view === 'production' && !PRO ? `<button class="ip-chip ip-all${infoAllOn() ? ' on' : ''}" role="tab" aria-selected="${infoAllOn()}" data-ipall><b>Все</b></button>` : ''}
-    ${ipDirChips(all, cur)}${all.filter(p => !w12OfBoard(p.id)).map(p => { const on = p === cur && !infoAllOn(); return `<button class="ip-chip${on ? ' on' : ''}${isLifeP(p) ? ' life' : ''}" role="tab" aria-selected="${on}" data-ipsel="${p.id}" title="${isLifeP(p) ? 'Жизнь' : 'Работа'}">${boardIco(p)}<b>${esc(p.name)}</b></button>`; }).join('')}
+    ${all.length > 1 && (PRO || ui.view === 'production') ? `<button class="ip-chip ip-all${(PRO ? !!ui.infoAll : infoAllOn()) ? ' on' : ''}" role="tab" aria-selected="${PRO ? !!ui.infoAll : infoAllOn()}" data-ipall>${PRO ? `${IP_KIND_SVG('work')}<b>Общая</b>` : '<b>Все</b>'}</button>` : ''}
+    ${ipDirChips(all, cur)}${all.filter(p => !w12OfBoard(p.id)).map(p => { const on = p === cur && !(PRO ? !!ui.infoAll : infoAllOn()); return `<button class="ip-chip${on ? ' on' : ''}${isLifeP(p) ? ' life' : ''}" role="tab" aria-selected="${on}" data-ipsel="${p.id}" title="${isLifeP(p) ? 'Жизнь' : 'Работа'}">${boardIco(p)}<b>${esc(p.name)}</b></button>`; }).join('')}
     ${ui.ipNew ? `<form class="ip-new" id="ipNew"><input type="hidden" id="ipKind" value="${db.prefs?.life ? 'life' : 'work'}"><input id="ipName" placeholder="${db.prefs?.life ? 'Например, Здоровье' : 'Например, AntiSyllabus'}" aria-label="Название направления" required><input type="date" id="ipStart" value="${addDays(plannedEnd(cur) || t0, 1) > t0 ? addDays(plannedEnd(cur) || t0, 1) : t0}" aria-label="Старт"><button class="primary">Добавить</button><button type="button" class="ghost" data-ipcancel>Отмена</button></form>`
       : `<button class="icon-btn ip-add" data-ipnew title="Новое направление" aria-label="Новое направление">+</button>`}
     </div>`;
@@ -4047,7 +4061,7 @@ document.addEventListener('submit', e => { if (e.target.id !== 'ipNew') return; 
   if (db.prefs?.life){ createInfoBoard(n, $('#ipStart').value, true); return; }
   db.prefs = db.prefs || {}; const main = w12Main(); let w;
   if (!main.start && !infoBoards().length){ w = main; w.name = n; } else { w = { id:'w' + uid(), name:n.slice(0, 40), start:'', goal:'', weeks:[], metrics:[] }; db.prefs.w12dirs = [...(db.prefs.w12dirs || []), w]; }
-  w.start = $('#ipStart').value || today(); w12Fill(w); const b = w12EnsureBoard(w);
+  if (!w12JoinCommon(w)) w.start = $('#ipStart').value || today(); w12Fill(w); const b = w12EnsureBoard(w);
   ui.ipNew = false; if (b) ui.prodProject = b.id; commit(); render(); toast(`Направление «${n}» создано — доска недели 1 готова`); });
 function contentStage(p = infoBoard()){
   if (!p) return null;
@@ -5551,7 +5565,7 @@ function restoreView(){
 function render(){
   if (GUEST && !guestViews().includes(ui.view)) ui.view = 'mine';
   document.body.dataset.kind = GUEST ? '' : (db?.prefs?.kind || 'agency');
-  if (isInfo() && !GUEST){ if (INFO_HIDDEN.includes(ui.view)) ui.view = 'production'; try { ensureInfoBoard(); syncInfoNames(); } catch(e) {} }
+  if (isInfo() && !GUEST){ if (INFO_HIDDEN.includes(ui.view)) ui.view = 'production'; try { ensureInfoBoard(); syncInfoNames(); if (w12Unify()) setTimeout(commit, 0); } catch(e) {} }
   INFO_HIDDEN.forEach(v => { const b = $(`.tabs [data-view="${v}"]`); if (b) b.hidden = isInfo() && !GUEST; });
   // пространство «Жизнь»: без «Дорожной карты» (12 недель), «Контента» и беты — только доска и задачи
   const LIFE_HIDE = ['w12', 'content', 'beta', 'funnel', 'priority']; const lifeSp = !!db?.prefs?.life;
@@ -6961,7 +6975,7 @@ function renderProduction(){
   if (!isInfo() || GUEST || !p || projById(ui.prodProject) !== p) return;
   if (infoAllOn()){ const live = catBoards().filter(p => p.state !== 'completed');
     const tl = ui.infoMode === 'timeline' || ui.infoMode === 'together'; const boards = tl ? '' : kbDeptView() ? allBoardsHtml() : kanbanHtml(live, true);
-    app.innerHTML = infoTabsHtml() + flowAllHtml() + (tl ? togetherHtml(true) : boards); return; }
+    app.innerHTML = infoTabsHtml() + (PRO ? `<div class="pf-head pf-allh"><div><small class="pf-kick">Все направления${w12Common() ? ` · неделя ${Math.min(12, Math.max(1, Math.floor(diffDays(today(), w12Common()) / 7) + 1))} из 12` : ''}</small><h2>Общая доска</h2></div></div>` + (tl ? flowAllHtml() : '') : flowAllHtml()) + (tl ? togetherHtml(true) : boards); return; }
   app.insertAdjacentHTML('afterbegin', infoTabsHtml() + (PRO ? '' : w12GoalBanner(p)) + flowPanelHtml(p, 'prod'));
   const b = app.querySelector('.pf-main .pf-board, .pm-board');
   if (ui.infoMode === 'timeline' || ui.infoMode === 'together'){ if (b) b.outerHTML = timelineHtml(p); }
@@ -7469,6 +7483,33 @@ const w12Name = w => w === db.prefs?.w12 ? (w.name || 'Основное') : (w.n
 const w12 = () => { const d = ui.w12d && (db.prefs?.w12dirs || []).find(x => x.id === ui.w12d); if (ui.w12d && !d) ui.w12d = ''; return d ? w12Fill(d) : w12Main(); };
 const w12Week = (w, d = today()) => w.start ? Math.floor(diffDays(d, w.start) / 7) + 1 : 0;   // 1..12; <1 — ещё не начали; >12 — закончили
 const w12Items = () => kbItems(infoBoards(), false);
+// ОДИН цикл 12 недель на всё пространство: общая дата старта — у основного направления (если его 12 недель не начаты —
+// самая ранняя дата среди направлений). Остальные направления подгоняются (w12Unify): недели сдвигаются на свои места по календарю,
+// доски недель переименовываются под новый номер, недели до старта направления помечаются пройденными «до общего старта».
+const w12Common = () => { const m = db.prefs?.w12; if (m?.start) return m.start; const st = ((db.prefs?.w12dirs) || []).map(w => w.start).filter(Boolean).sort(); return st[0] || ''; };
+const W12_SKIP = () => ({ at:new Date().toISOString(), skip:true, done:0, moved:0, backlog:0, total:0, score:0, note:'До общего старта направления' });
+function w12Align(w, common){
+  if (!common || !w.start || w.start === common) return false;
+  const off = Math.round(diffDays(w.start, common) / 7); w12Fill(w);
+  const nw = Array.from({ length:12 }, (_, j) => j < off ? { goal:'', review:W12_SKIP() } : { goal:'' });
+  w.weeks.forEach((k, i) => { const j = i + off; if (j >= 0 && j < 12) nw[j] = k; });
+  w.start = common; w.weeks = nw;
+  nw.forEach((k, j) => { const b = k.board && projById(k.board); if (b && b.w12board) b.name = w12BoardName(j + 1, w); });
+  return true;
+}
+function w12Unify(){
+  if (!db?.prefs || w12EnsureBoard.busy) return false; const common = w12Common(); if (!common) return false;
+  let ch = false; for (const w of w12Dirs()) if (w !== db.prefs.w12 || !db.prefs.w12.start) ch = w12Align(w, common) || ch;
+  for (const w of w12Dirs()) (w.weeks || []).forEach((k, j) => { const b = k.board && projById(k.board); const nm = b && b.w12board ? w12BoardName(j + 1, w) : ''; if (nm && b.name !== nm){ b.name = nm; ch = true; } });
+  return ch;
+}
+// новое направление входит в общий цикл с текущей недели: прошедшие недели — «до общего старта»
+function w12JoinCommon(w){
+  const common = w12Common(); if (!common || w === db.prefs.w12) return false;
+  w.start = common; w12Fill(w); const cur = Math.min(12, Math.max(1, Math.floor(diffDays(today(), common) / 7) + 1));
+  for (let j = 0; j < cur - 1; j++) w.weeks[j] = { ...(w.weeks[j] || { goal:'' }), review:W12_SKIP() };
+  return true;
+}
 // задачи недели: все задачи доски, привязанной к неделе, и отдельные задачи, привязанные вручную
 function w12Calc(w = w12()){
   const items = w12Items();
@@ -7532,6 +7573,14 @@ function w12MetricRows(w, n, big){
       <label>план<input inputmode="decimal" data-w12v="${n}|${m.id}|plan" value="${pl ?? ''}" placeholder="0"></label>
       <label>факт<input inputmode="decimal" data-w12v="${n}|${m.id}|fact" value="${fa ?? ''}" placeholder="0"></label>
       <span class="w12-mp${pc != null && pc >= 100 ? ' ok' : ''}">${pc == null ? '' : pc + '%'}</span></div>`; }).join('');
+}
+// Launch PRO: неделя общего цикла по всем направлениям — у каждого свой цвет, «сделано / всего», полоса и доска недели
+function w12DirsWeek(n){
+  const ds = w12Dirs().filter(w => w.start); if (ds.length < 2) return '';
+  const rows = ds.map((d, i) => { const c = w12Calc(d); const a = c.of(n), dn = c.doneOf(n), b = c.brd(n); const pc = a.length ? Math.round(dn / a.length * 100) : 0;
+    const col = TG_COLORS[i % TG_COLORS.length]; const skip = d.weeks[n - 1]?.review?.skip;
+    return `<li style="--dc:${col}"><i class="w12-dd"></i><b>${esc(w12Name(d))}</b><span class="w12-db"><i style="width:${pc}%"></i></span><small>${skip ? 'до старта' : a.length ? `${dn}/${a.length}` : 'нет задач'}</small>${b ? `<button type="button" class="link" data-w12open="${b.id}">доска →</button>` : '<span></span>'}</li>`; }).join('');
+  return `<div class="w12-dirsw"><small>По направлениям</small><ul>${rows}</ul></div>`;
 }
 function w12DirBar(){
   if (PRO && !GUEST && !(typeof proM === 'function' && proM())) return '';   // в Launch PRO направление выбирают в плашке внизу — строки направлений нет
@@ -8142,7 +8191,7 @@ function renderW12(){
         <span class="w12-tag">${closed(n) ? 'закрыта' : cur ? 'сейчас' : lock ? 'впереди' : ''}</span>${scores[n - 1] != null ? `<span class="w12-sc ${exCls(scores[n - 1])}" title="Execution Score недели">${scores[n - 1]}%</span>` : ''}</header>
       ${ro ? `<p class="w12-goal ro">${w.weeks[n - 1].goal ? esc(w.weeks[n - 1].goal) : '<span class="hint">Цель не задана</span>'}</p>` : `<textarea class="w12-goal" data-w12goal="${n}" rows="2" maxlength="200" placeholder="Цель недели…" aria-label="Цель недели ${n}">${esc(w.weeks[n - 1].goal || '')}</textarea>`}
       ${(w.metrics || []).length ? `<div class="w12-ms">${w12MetricRows(w, n)}</div>` : ''}${w12GoalWeek(w, n)}
-      <div class="w12-prog"><i><b style="width:${r || 0}%"></b></i><span>${a.length ? `${doneOf(n)}/${a.length} · ${r}%` : 'нет задач'}</span></div>
+      <div class="w12-prog"><i><b style="width:${r || 0}%"></b></i><span>${a.length ? `${doneOf(n)}/${a.length} · ${r}%` : 'нет задач'}</span></div>${PRO ? w12DirsWeek(n) : ''}
       ${w12Load(a.length) && !closed(n) ? `<p class="w12-wip ${w12Load(a.length)}">⚠ Перегруз недели: ${a.length} ${plural(a.length, 'задача', 'задачи', 'задач')} (норма до ${W12_WIP[0]}). Часть лучше перекинуть в бэклог.</p>` : ''}
       ${lst.length ? `<ul>${lst.map(i => `<li class="${i.st === 'done' ? 'done' : ''}"><span class="w12-chk ${i.st}">${i.st === 'done' ? '✓' : ''}</span>${ro ? `<span class="link">${esc(i.x.name)}</span>` : `<button class="link" data-tgsub="${i.p.id}|${i.s.id}|${i.x.id}">${esc(i.x.name)}</button>`}${+i.x.w12 === n && !ro ? `<button class="icon-btn w12-un" data-w12un="${i.p.id}|${i.s.id}|${i.x.id}" title="Отвязать от недели" aria-label="Отвязать">${ICON_X}</button>` : ''}</li>`).join('')}${a.length > lst.length ? `<li class="hint">и ещё ${a.length - lst.length}</li>` : ''}</ul>` : ''}
       ${w.weeks[n - 1].review ? `<div class="w12-sum"><small>Итог недели · ${fmt(w.weeks[n - 1].review.at.slice(0, 10))}</small>${w.weeks[n - 1].note ? `<p>${esc(w.weeks[n - 1].note)}</p>` : '<p class="hint">Итог не записан</p>'}<span class="w12-sum-n">сделано ${w.weeks[n - 1].review.done}${w.weeks[n - 1].review.moved ? ` · перенесено ${w.weeks[n - 1].review.moved}` : ''}${w.weeks[n - 1].review.backlog ? ` · в «Когда-нибудь» ${w.weeks[n - 1].review.backlog}` : ''}</span></div>` : ''}
@@ -8291,8 +8340,11 @@ document.addEventListener('click', e => {
 // У каждого инфоповода своя полоса и свой цвет; задачи — точками в день срока (как в обычном таймлайне).
 const TG_COLORS = ['#3B82F6', '#F97316', '#10B981', '#A855F7', '#EC4899', '#EAB308', '#06B6D4', '#EF4444'];
 // короткое имя площадки для плашек таймлайна «Все»: первое слово («Блог», «Челлендж»)
-const tgShort = p => (p?.name || '').trim().split(/\s+/)[0].slice(0, 12);
-const tgColor = p => { const i = infoBoards().findIndex(x => x.id === p?.id); return TG_COLORS[(i < 0 ? 0 : i) % TG_COLORS.length]; };
+// цвет и подпись доски на общей доске и таймлайне: у недель одного направления — цвет и имя направления
+const tgDir = p => p && typeof w12OfBoard === 'function' ? w12OfBoard(p.id)?.w || null : null;
+const tgShort = p => { const d = tgDir(p); return d ? w12Name(d).slice(0, 16) : (p?.name || '').trim().split(/\s+/)[0].slice(0, 12); };
+const tgColor = p => { const ds = w12Dirs().filter(w => w.start); const d = tgDir(p); if (d){ const i = ds.indexOf(d); return TG_COLORS[(i < 0 ? 0 : i) % TG_COLORS.length]; }
+  const plain = infoBoards().filter(x => !tgDir(x)); const i = plain.findIndex(x => x.id === p?.id); return TG_COLORS[(ds.length + (i < 0 ? 0 : i)) % TG_COLORS.length]; };
 function togetherHtml(everything){
   const all = infoBoards(); const t0 = today();
   let sel = everything ? all.filter(p => p.state !== 'completed').map(p => p.id) : (ui.tgSel || []).filter(id => all.some(p => p.id === id));
@@ -8519,7 +8571,7 @@ function kbCardHtml({ p, s, x, st }, all, o = {}){
   const desc = kbxDesc(t); const nm = (t?.mats || []).length; const rem = t?.remind?.at;
   const chip = (cls, ico, txt, title) => `<span class="kbx-c ${cls}"${title ? ` title="${esc(title)}"` : ''}>${kbxI(ico)}${txt}</span>`;
   return `<button class="pf-card kb-card kbx st-${st} tt-${isLifeP(p) ? 'life' : kbTT(x)}${late ? ' late' : ''}" data-tgsub="${key}" ${o.drag && mv ? `draggable="true" data-kbdrag="${key}"` : ''} aria-label="${esc(s.name)}: ${esc(x.name)}">
-    <span class="kbx-top"><span class="kb-dept" style="--kh:${kbHue(s.name)}">${deptIco(s.name)}${esc(s.name)}</span>${all ? `<span class="ab-ip"><i style="--bc:${tgColor(p)}"></i>${esc(p.name)}</span>` : ''}${t?.priority ? `<span class="kbx-pri">${priIco(t.priority)}</span>` : ''}</span>
+    <span class="kbx-top"><span class="kb-dept" style="--kh:${kbHue(s.name)}">${deptIco(s.name)}${esc(s.name)}</span>${all ? `<span class="ab-ip"><i style="--bc:${tgColor(p)}"></i>${esc(tgDir(p) ? w12Name(tgDir(p)) : p.name)}</span>` : ''}${t?.priority ? `<span class="kbx-pri">${priIco(t.priority)}</span>` : ''}</span>
     <b class="kbx-t">${x.cycle ? `<span class="ct-ico${x.extra ? ' x' : ''}${isStories(x) ? ' st' : ''}">${ctIco(x)}</span>` : ''}${esc(x.name)}</b>
     ${desc && !done ? `<span class="kbx-d">${esc(desc)}</span>` : ''}
     <span class="kbx-meta">${isLifeP(p) ? '' : `<span class="kb-type t-${kbTT(x)}"${can ? ` data-kbtt="${key}" role="button" tabindex="0"` : ''} title="${KB_TYPE_HINT[kbTT(x)]}${can ? '. Нажмите, чтобы сменить' : ''}">${kbTT(x) === 'strat' ? 'Стратегическая' : 'Операционная'}</span>`}
@@ -8605,7 +8657,7 @@ function openIpNew(){
   layer.innerHTML = `<div class="backdrop" data-close></div><div class="modal kn-m" role="dialog" aria-modal="true" aria-labelledby="ipnT">
     <div class="mg-allh"><div><h2 id="ipnT">${life ? 'Новая доска' : 'Новое направление'}</h2><p class="lead">${life ? 'Отдельная доска со своими задачами' : '12 недель со своей целью — доска недели 1 появится сразу'}</p></div><button class="icon-btn" data-close aria-label="Закрыть">×</button></div>
     <form id="ipNew" class="kn-f"><label>Название<input id="ipName" required maxlength="40" placeholder="${life ? 'Например, Здоровье' : 'Например, VPN Media'}"></label>
-      <label>Старт<input type="date" id="ipStart" value="${today()}"></label><input type="hidden" id="ipKind" value="${life ? 'life' : 'work'}"><input type="hidden" id="ipCov" value="g:${COVERS[0][0]}">
+      ${!life && w12Common() ? `<label>Цикл<span class="ipn-cyc">общий · сейчас неделя ${Math.min(12, Math.max(1, Math.floor(diffDays(today(), w12Common()) / 7) + 1))} из 12</span></label><input type="hidden" id="ipStart" value="${w12Common()}">` : `<label>Старт<input type="date" id="ipStart" value="${today()}"></label>`}<input type="hidden" id="ipKind" value="${life ? 'life' : 'work'}"><input type="hidden" id="ipCov" value="g:${COVERS[0][0]}">
       <div class="kn-w ipn-cov"><span class="ipn-l">Обложка</span>${coverPickHtml({}, 'data-ipncovil', 'data-ipncovg')}</div>
       <div class="kn-act"><button type="button" class="ghost" data-close>Отмена</button><button class="primary">Создать</button></div></form></div>`;
   setTimeout(() => $('#ipName')?.focus(), 0);

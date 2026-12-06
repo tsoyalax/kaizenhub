@@ -430,8 +430,10 @@ let n = 0; const ok = m => { n++; console.log('PASS ' + m); };
     D.querySelector('[data-w12dirnew]').click(); await wait(10); D.getElementById('npName').value = 'AntiSyllabus'; D.getElementById('npForm').dispatchEvent(new w.Event('submit', { bubbles:true, cancelable:true })); await wait(30);
     assert.ok(E(`w12() !== db.prefs.w12 && w12Name(w12()) === 'AntiSyllabus' && !w12().start`) && D.getElementById('w12Start')); ok('направления: «+ Направление» создаёт новое со своим стартом');
     D.getElementById('w12Goal').value = 'Выпустить AntiSyllabus'; D.getElementById('w12Date').value = E('today()'); D.getElementById('w12Start').dispatchEvent(new w.Event('submit', { bubbles:true, cancelable:true })); await wait(30);
-    const sel = D.querySelector('[data-w12board="1"]'); sel.value = 'new'; sel.dispatchEvent(new w.Event('change', { bubbles:true })); await wait(30);
-    const bid = E('w12().weeks[0].board'); assert.equal(E(`projById('${bid}').name`), 'AntiSyllabus · Неделя 1'); ok('направления: доска недели — «AntiSyllabus · Неделя 1»');
+    assert.equal(E('w12().start'), E('db.prefs.w12.start')); ok('направления: новое направление идёт по общему циклу 12 недель (общая дата старта)');
+    const cwk = E('w12Calc(w12()).open'); assert.ok(E(`w12().weeks.slice(0, ${cwk - 1}).every(k => k.review && k.review.skip)`)); ok('направления: недели до входа в цикл — «до общего старта»');
+    const sel = D.querySelector(`[data-w12board="${cwk}"]`); sel.value = 'new'; sel.dispatchEvent(new w.Event('change', { bubbles:true })); await wait(30);
+    const bid = E(`w12().weeks[${cwk - 1}].board`); assert.equal(E(`projById('${bid}').name`), `AntiSyllabus · Неделя ${cwk}`); ok('направления: доска недели — «AntiSyllabus · Неделя N» по общему циклу');
     assert.ok(E(`db.prefs.w12.weeks.every(k => k.board !== '${bid}') && w12OfBoard('${bid}').w === w12()`)); ok('направления: недели и доски первого направления не тронуты');
     D.querySelector('[data-w12dir=""]').click(); await wait(20); assert.ok(E('w12() === db.prefs.w12')); ok('направления: переключение между направлениями');
     E(`db.prefs.kind = window.__kd; ui.view = 'production'; render()`); }
