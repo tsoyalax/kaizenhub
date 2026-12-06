@@ -30,7 +30,10 @@ const TIERS = [[0, 'bronze', 'Бронза'], [15, 'silver', 'Серебро'], 
 const KEY = 'kz-app-state';
 let S = null, ref = null, saveT = null, dirty = false, syncNote = '';
 const blank = () => ({ v:1, cycle:{ start:mondayOf(today()) }, me:'', people:[], dirs:[], issues:[], weeks:{}, seq:{} });
-const ui = { view:'week', sel:null, q:'', group:'status', who:'', side:false, wkSel:0, layout:localStorage.getItem('kz-app-layout') || 'list' };
+const VIEW0 = (() => { try { return JSON.parse(localStorage.getItem('kz-app-view') || '{}'); } catch (e) { return {}; } })();
+const ui = { view:'week', sel:null, q:'', group:VIEW0.group || 'status', side:false, wkSel:0, layout:localStorage.getItem('kz-app-layout') || 'list',
+  f:{}, ord:VIEW0.ord || 'pri', showDone:VIEW0.showDone !== false, hide:new Set(VIEW0.hide || []) };
+const saveView = () => { try { localStorage.setItem('kz-app-view', JSON.stringify({ group:ui.group, ord:ui.ord, showDone:ui.showDone, hide:[...ui.hide] })); localStorage.setItem('kz-app-layout', ui.layout); } catch (e) {} };
 try { Object.assign(ui, JSON.parse(sessionStorage.getItem('kz-app-ui') || '{}'), { sel:null }); } catch (e) {}
 ui.pick = new Set(); ui.cur = null;
 
@@ -85,7 +88,43 @@ function labelByName(name, create){
   if (!l && create){ l = { id:uid(), name:n, color:LCOLORS[S.labels.length % LCOLORS.length] }; S.labels.push(l); }
   return l;
 }
-const labChips = i => (i.labels || []).map(labById).filter(Boolean).map(l => `<span class="chip lab"><span class="dot" style="background:${l.color}"></span>${esc(l.name)}</span>`).join('');
+// иконки меток: выбираются сами по названию, можно сменить в «Настройки → Метки»
+const LICONS = {
+  tag:'<path d="M2 8.6V3a1 1 0 0 1 1-1h5.6L14 7.4 7.4 14z"/><circle cx="5" cy="5" r="1"/>',
+  play:'<circle cx="8" cy="8" r="6.5"/><path d="M6.5 5.5l4 2.5-4 2.5z"/>',
+  video:'<rect x="1.5" y="4" width="9" height="8" rx="1.5"/><path d="M10.5 7l4-2v6l-4-2"/>',
+  story:'<circle cx="8" cy="8" r="6.5" stroke-dasharray="3 2"/><circle cx="8" cy="8" r="2.5"/>',
+  text:'<path d="M3 3.5h10M3 6.5h10M3 9.5h7M3 12.5h5"/>',
+  image:'<rect x="2" y="2.5" width="12" height="11" rx="1.5"/><circle cx="6" cy="6" r="1.2"/><path d="M2.5 12l3.5-3.5 3 3 2-2 2.5 2.5"/>',
+  mic:'<rect x="6" y="1.5" width="4" height="8" rx="2"/><path d="M3.5 7.5a4.5 4.5 0 0 0 9 0M8 12v2.5"/>',
+  people:'<circle cx="6" cy="5.5" r="2.3"/><path d="M1.8 13.5c.6-2.4 2.3-3.6 4.2-3.6s3.6 1.2 4.2 3.6M11 3.4a2.2 2.2 0 0 1 0 4.2M12.2 10.2c1.1.5 1.8 1.6 2.1 3.3"/>',
+  flame:'<path d="M8 14.5c2.8 0 4.5-1.9 4.5-4.4 0-2.8-2.3-4.4-3.2-7.6-1.6 1.4-1.9 3-1.6 4.4-1-.4-1.7-1.3-1.9-2.4-1.4 1.4-2.3 3.1-2.3 5.6 0 2.5 1.7 4.4 4.5 4.4z"/>',
+  money:'<circle cx="8" cy="8" r="6.5"/><path d="M10 5.8c-.4-.7-1.1-1-2-1-1.2 0-2 .6-2 1.5 0 2.2 4 1.2 4 3.4 0 .9-.9 1.5-2 1.5-1 0-1.7-.4-2.1-1.1M8 3.5v1.3M8 11.2v1.3"/>',
+  megaphone:'<path d="M2 6.5v3h2.5l6 3.5V3L4.5 6.5zM4.5 9.5l1 4h1.8l-.8-3.6M12.5 6.3a2.3 2.3 0 0 1 0 3.4"/>',
+  bulb:'<path d="M6 12h4M6.5 14.5h3M8 1.5a4.5 4.5 0 0 0-2.7 8.1c.4.3.7.8.7 1.4h4c0-.6.3-1.1.7-1.4A4.5 4.5 0 0 0 8 1.5z"/>',
+  phone:'<rect x="4.5" y="1.5" width="7" height="13" rx="1.5"/><path d="M7 12.3h2"/>',
+  calendar:'<rect x="1.5" y="2.5" width="13" height="12" rx="2"/><path d="M1.5 6h13M5 1v3M11 1v3"/>',
+  chart:'<path d="M2 14h12M4 11.5V8M7 11.5V4.5M10 11.5V9M13 11.5V6"/>',
+  star:'<path d="M8 1.8l1.9 3.9 4.3.6-3.1 3 .7 4.3L8 11.6l-3.8 2 .7-4.3-3.1-3 4.3-.6z"/>',
+  heart:'<path d="M8 13.8S2 10.3 2 6.3a3.2 3.2 0 0 1 6-1.7 3.2 3.2 0 0 1 6 1.7c0 4-6 7.5-6 7.5z"/>',
+  rocket:'<path d="M9.5 2.2c2-.7 3.8-.7 4.3-.2s.5 2.3-.2 4.3L9 10.8 5.2 7zM5.2 7L3 6.7 1.8 8.3l2.7.8M9 10.8l.3 2.2-1.6 1.2-.8-2.7M3.5 12.5l-1 1"/><circle cx="10.6" cy="5.4" r="1.1"/>',
+  book:'<path d="M2 3c2-.7 4-.7 6 .5 2-1.2 4-1.2 6-.5v10c-2-.7-4-.7-6 .5-2-1.2-4-1.2-6-.5zM8 3.5v10"/>',
+  target:'<circle cx="8" cy="8" r="6.5"/><circle cx="8" cy="8" r="3.6"/><circle cx="8" cy="8" r=".9"/>',
+  check:'<circle cx="8" cy="8" r="6.5"/><path d="M5.3 8.2l1.8 1.8 3.7-3.7"/>',
+  link:'<path d="M6.7 9.3l2.6-2.6M7.2 4.6l1.2-1.2a2.7 2.7 0 0 1 3.8 3.8L11 8.4M8.8 11.4l-1.2 1.2a2.7 2.7 0 0 1-3.8-3.8L5 7.6"/>',
+  bug:'<rect x="4.5" y="5" width="7" height="9" rx="3.5"/><path d="M6 5V3.8a2 2 0 0 1 4 0V5M1.5 9.5h3M11.5 9.5h3M2.5 5.5l2 1.5M13.5 5.5l-2 1.5M2.5 13.5l2-1.5M13.5 13.5l-2-1.5"/>'
+};
+const LAUTO = [[/reels|рилс|ролик|видео|шортс|shorts|youtube|ютуб|монтаж/, 'play'], [/сторис|stor/, 'story'], [/пост|текст|стать|сценар|копирайт|контент/, 'text'],
+  [/фото|дизайн|картин|обложк|креатив|визуал/, 'image'], [/подкаст|голос|аудио|эфир|интервью/, 'mic'], [/найм|hr|команд|сотрудн|люди|блогер|подряд/, 'people'],
+  [/срочн|горит|asap/, 'flame'], [/продаж|деньг|оплат|финанс|бюджет|выручк|доход|касс/, 'money'], [/реклам|трафик|таргет|маркетинг|продвиж|посев/, 'megaphone'],
+  [/иде|гипотез|исслед|тест|эксперимент/, 'bulb'], [/звон|созвон|call/, 'phone'], [/встреч|событ|мероприят/, 'calendar'], [/аналит|отч[её]т|метрик|цифр|статист/, 'chart'],
+  [/важн|приоритет|ключ/, 'star'], [/запуск|релиз|launch/, 'rocket'], [/обучен|курс|книг|учеб|урок/, 'book'], [/цел|kpi|план/, 'target'], [/ссылк|интеграц|партн|сотруднич/, 'link'],
+  [/баг|ошибк|bug|фикс/, 'bug'], [/личн|здоров|семь|спорт/, 'heart'], [/готов|провер|ревью/, 'check']];
+const labIcon = l => l?.icon && LICONS[l.icon] ? l.icon : (LAUTO.find(([r]) => r.test(norm(l?.name || '')))?.[1] || 'tag');
+const icoSvg = (k, color, sz = 13) => `<svg class="lico" width="${sz}" height="${sz}" viewBox="0 0 16 16" fill="none" stroke="${color || 'currentColor'}" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${LICONS[k] || LICONS.tag}</svg>`;
+const labIco = l => icoSvg(labIcon(l), l.color);
+const labChip = (l, del) => `<span class="chip lab">${labIco(l)}${esc(l.name)}${del ? `<button class="x" data-labdel="${l.id}" aria-label="Убрать метку">×</button>` : ''}</span>`;
+const labChips = i => (i.labels || []).map(labById).filter(Boolean).map(l => labChip(l)).join('');
 // история задачи: кто и что поменял (как «Activity» в Linear); by: 'me' | 'agent'
 function logIt(i, t, by = 'me', c = false){ (i.log = i.log || []).push({ at:new Date().toISOString(), by, t, ...(c ? { c:true } : {}) }); if (i.log.length > 200) i.log.splice(0, i.log.length - 200); }
 function setStatus(i, v, by = 'me'){
@@ -158,23 +197,40 @@ function paintSide(){
 function topHtml(title, extra = ''){ return `<button class="tbtn gh mtop" data-side aria-label="Меню">${I.menu}</button><h1>${title}</h1><span class="sp"></span>${extra}`; }
 
 // ---------- список задач ----------
+// фильтры как в Linear: поле → значения (любое из выбранных)
+const DUE_V = [['late', 'Просрочено'], ['today', 'Сегодня'], ['week', 'На этой неделе'], ['has', 'Есть срок'], ['none', 'Без срока']];
+const dueIs = (i, v) => { const t = today(), d = i.due, open = !['done', 'canceled'].includes(i.status);
+  if (v === 'none') return !d; if (v === 'has') return !!d; if (!d) return false; if (v === 'late') return d < t && open; if (v === 'today') return d === t;
+  if (v === 'week'){ const x = parse(t), e = new Date(x); e.setDate(x.getDate() + (7 - (x.getDay() || 7))); return d >= t && d <= iso(e); } return false; };
+const FF = {
+  status:{ n:'Статус', ico:() => stIco('doing', .5), vals:() => ST_ORDER.map(k => ({ v:k, n:STATUS[k][0], ico:stIco(k) })), has:(i, v) => i.status === v },
+  pri:{ n:'Приоритет', ico:() => priIco(2), vals:() => PRI.map(([l, x]) => ({ v:String(x), n:l, ico:priIco(x) })), has:(i, v) => String(+i.pri || 0) === v },
+  who:{ n:'Исполнитель', ico:() => '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><circle cx="8" cy="5.5" r="2.5"/><path d="M3 13.5c.8-2.4 2.7-3.5 5-3.5s4.2 1.1 5 3.5"/></svg>', vals:() => [{ v:'_', n:'Не назначен', ico:'<span class="ava none"></span>' }, ...S.people.map(p => ({ v:p.id, n:p.name + (p.id === S.me ? ' (вы)' : ''), ico:ava(p.id) }))], has:(i, v) => v === '_' ? !i.who : i.who === v },
+  lab:{ n:'Метки', ico:() => icoSvg('tag', 'currentColor', 14), vals:() => (S.labels || []).map(l => ({ v:l.id, n:l.name, ico:labIco(l) })), has:(i, v) => (i.labels || []).includes(v) },
+  dir:{ n:'Направление', ico:() => '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M2.5 3.5h4l1.5 2h5.5v7h-11z"/></svg>', vals:() => S.dirs.map(d => ({ v:d.id, n:d.name, ico:`<span class="dot" style="background:${dirColor(d)}"></span>` })), has:(i, v) => i.dir === v },
+  wk:{ n:'Неделя', ico:() => I.week, vals:() => [{ v:'0', n:'Не в неделе', ico:'' }, ...Array.from({ length:12 }, (_, k) => ({ v:String(k + 1), n:`Неделя ${k + 1}${k + 1 === weekNow() ? ' (сейчас)' : ''}`, ico:'' }))], has:(i, v) => String(+i.wk || 0) === v },
+  due:{ n:'Срок', ico:() => CAL_ICO, vals:() => DUE_V.map(([v, n]) => ({ v, n, ico:'' })), has:dueIs }
+};
+const fOn = () => Object.keys(ui.f).filter(k => ui.f[k]?.length);
 function filtered(list){
-  const q = norm(ui.q); return list.filter(i => (!q || norm(i.title + ' ' + issueKey(i)).includes(q)) && (!ui.who || (ui.who === '_' ? !i.who : i.who === ui.who)) && (!ui.lab || (i.labels || []).includes(ui.lab)) && (!ui.pri || +i.pri === +ui.pri));
+  const q = norm(ui.q);
+  return list.filter(i => (!q || norm(i.title + ' ' + issueKey(i)).includes(q)) && (ui.showDone || !['done', 'canceled'].includes(i.status) || i.doneAt?.slice(0, 10) === today())
+    && fOn().every(k => ui.f[k].some(v => FF[k].has(i, v))));
 }
 function rowHtml(i, opts = {}){
   const d = dirById(i.dir), p = projById(i.proj), s = stageOf(i); const late = i.due && i.due < today() && !['done', 'canceled'].includes(i.status);
   const sc = (i.subs || []).length ? `${i.subs.filter(x => x.done).length}/${i.subs.length}` : '';
   return `<div class="row${['done', 'canceled'].includes(i.status) ? ' done' : ''}${ui.sel === i.id ? ' sel' : ''}${ui.pick.has(i.id) ? ' pk' : ''}${ui.cur === i.id ? ' cur' : ''}" data-row="${i.id}">
     <span class="pkb" data-pick="${i.id}" title="Выбрать (X)" aria-label="Выбрать"></span>
-    <span class="ico" title="Приоритет">${priIco(i.pri)}<select data-set="pri" data-id="${i.id}" aria-label="Приоритет">${PRI.map(([l, v]) => `<option value="${v}" ${+i.pri === v ? 'selected' : ''}>${l}</option>`).join('')}</select></span>
+    <span class="ico pri" title="Приоритет">${priIco(i.pri)}<select data-set="pri" data-id="${i.id}" aria-label="Приоритет">${PRI.map(([l, v]) => `<option value="${v}" ${+i.pri === v ? 'selected' : ''}>${l}</option>`).join('')}</select></span>
     <span class="id">${esc(issueKey(i))}</span>
     <span class="ico" title="${STATUS[i.status][0]}">${icoOf(i)}<select data-set="status" data-id="${i.id}" aria-label="Статус">${Object.entries(STATUS).map(([k, v]) => `<option value="${k}" ${i.status === k ? 'selected' : ''}>${v[0]}</option>`).join('')}</select></span>
-    <span class="ttl" data-open="${i.id}">${esc(i.title || 'Без названия')}${sc ? `<small>${sc}</small>` : ''}</span>
-    ${s && !opts.noStage ? `<span class="chip${s.paused ? ' paused' : ''}" title="Этап">${esc(s.name.replace(/^Этап\s*(\d+).*/i, 'Этап $1'))}</span>` : ''}
+    <span class="ttl" data-open="${i.id}">${esc(i.title || 'Без названия')}${sc ? `<small class="subs">${sc}</small>` : ''}</span>
+    ${s && !opts.noStage ? `<span class="chip stg${s.paused ? ' paused' : ''}" title="Этап">${esc(s.name.replace(/^Этап\s*(\d+).*/i, 'Этап $1'))}</span>` : ''}
     ${p && !opts.noProj ? `<span class="chip prj" title="Блок"><span class="dot" style="background:${dirColor(d)}"></span>${esc(p.name)}</span>` : (d && !opts.noDir ? `<span class="chip prj"><span class="dot" style="background:${dirColor(d)}"></span>${esc(d.name)}</span>` : '')}
     ${labChips(i)}
     ${i.wk && !opts.noWk ? `<span class="chip wk" title="Неделя цикла">Нед. ${i.wk}</span>` : ''}
-    ${i.due ? `<span class="chip${late ? ' late' : ''}" title="Срок">${fmt(i.due)}</span>` : ''}
+    ${i.due ? `<span class="chip due${late ? ' late' : ''}" title="Срок">${CAL_ICO}${fmt(i.due)}</span>` : ''}
     ${ava(i.who)}</div>`;
 }
 // группы для списка и колонки для доски: по статусу, блоку или направлению
@@ -188,11 +244,19 @@ function groupsOf(list, opts = {}, board = false){
       .filter(g => g.items.length || (board && g.key !== '_'));
   }
   if (by === 'dir') return S.dirs.map(d => ({ key:d.id, drop:'dir:' + d.id, name:d.name, ico:`<span class="dot" style="background:${dirColor(d)}"></span>`, items:list.filter(i => i.dir === d.id), add:{ dir:d.id } })).filter(g => g.items.length || (board && d_active(g.key)));
+  if (by === 'pri') return [1, 2, 3, 4, 0].map(x => ({ key:'p' + x, drop:'pri:' + x, name:PRI.find(p => p[1] === x)[0], ico:`<span class="ico">${priIco(x)}</span>`, items:list.filter(i => (+i.pri || 0) === x), add:{ pri:x } })).filter(g => g.items.length || board);
+  if (by === 'who') return [...S.people.map(p => ({ key:p.id, drop:'who:' + p.id, name:p.name, ico:ava(p.id), items:list.filter(i => i.who === p.id), add:{ who:p.id } })), { key:'_', drop:'who:', name:'Не назначен', ico:'<span class="ava none"></span>', items:list.filter(i => !person(i.who)), add:{} }].filter(g => g.items.length || (board && g.key !== '_'));
+  if (by === 'none') return [{ key:'all', drop:'none:', name:'Все задачи', ico:'', items:list, add:{} }];
   const order = board ? ['backlog', 'todo', 'doing', 'done', 'canceled'] : ST_ORDER;
   return order.map(s => ({ key:s, drop:'status:' + s, name:STATUS[s][0], ico:`<span class="ico">${stIco(s)}</span>`, items:list.filter(i => i.status === s), add:{ status:s } })).filter(g => g.items.length || (board && g.key !== 'canceled'));
 }
 const d_active = id => (dirById(id)?.status || 'active') !== 'hold';
-const sortIt = a => a.slice().sort((x, y) => (ST_ORDER.indexOf(x.status) - ST_ORDER.indexOf(y.status)) || ((x.pri || 9) - (y.pri || 9)) || String(x.due || '9').localeCompare(String(y.due || '9')));
+const ORD = { pri:['Приоритет', (x, y) => ((x.pri || 9) - (y.pri || 9)) || String(x.due || '9').localeCompare(String(y.due || '9'))],
+  due:['Срок', (x, y) => String(x.due || '9').localeCompare(String(y.due || '9')) || ((x.pri || 9) - (y.pri || 9))],
+  created:['Создана', (x, y) => String(y.at || '').localeCompare(String(x.at || ''))],
+  updated:['Обновлена', (x, y) => String(y.log?.at(-1)?.at || y.at || '').localeCompare(String(x.log?.at(-1)?.at || x.at || ''))],
+  title:['Название', (x, y) => String(x.title).localeCompare(String(y.title), 'ru')] };
+const sortIt = a => a.slice().sort((x, y) => (ui.ord === 'pri' && ui.group !== 'status' ? ST_ORDER.indexOf(x.status) - ST_ORDER.indexOf(y.status) : 0) || (ORD[ui.ord] || ORD.pri)[1](x, y));
 function groupedList(list, opts = {}){
   list = filtered(list); if (!list.length) return '';
   return groupsOf(list, opts).map(g => `<div class="grp">${g.ico}${esc(g.name)}<span class="n">${g.items.length}</span><button class="add" data-new='${esc(JSON.stringify({ ...g.add, ...(opts.add || {}) }))}' title="Новая задача" aria-label="Новая задача">＋</button></div>${sortIt(g.items).map(i => rowHtml(i, opts)).join('')}`).join('');
@@ -206,10 +270,10 @@ function cardHtml(i, opts = {}){
     <div class="kc-t"><span class="ico" title="${STATUS[i.status][0]}">${icoOf(i)}<select data-set="status" data-id="${i.id}" aria-label="Статус">${Object.entries(STATUS).map(([k, v]) => `<option value="${k}" ${i.status === k ? 'selected' : ''}>${v[0]}</option>`).join('')}</select></span><span class="tt">${esc(i.title || 'Без названия')}</span></div>
     <div class="kc-m"><span class="ico pri" title="Приоритет">${priIco(i.pri)}<select data-set="pri" data-id="${i.id}" aria-label="Приоритет">${PRI.map(([l, v]) => `<option value="${v}" ${+i.pri === v ? 'selected' : ''}>${l}</option>`).join('')}</select></span>
       ${p && ui.group !== 'proj' ? `<span class="chip prj"><span class="dot" style="background:${dirColor(d)}"></span>${esc(p.name)}</span>` : (d && ui.group !== 'dir' && !opts.noDir && !p ? `<span class="chip prj"><span class="dot" style="background:${dirColor(d)}"></span>${esc(d.name)}</span>` : '')}
-      ${s ? `<span class="chip${s.paused ? ' paused' : ''}">${esc(s.name.replace(/^Этап\s*(\d+).*/i, 'Этап $1'))}</span>` : ''}
+      ${s ? `<span class="chip stg${s.paused ? ' paused' : ''}">${esc(s.name.replace(/^Этап\s*(\d+).*/i, 'Этап $1'))}</span>` : ''}
       ${i.wk && !opts.noWk ? `<span class="chip wk">Нед. ${i.wk}</span>` : ''}
-      ${i.due ? `<span class="chip${late ? ' late' : ''}">${fmt(i.due)}</span>` : ''}
-      ${labChips(i)}${sc ? `<span class="chip">☑ ${sc}</span>` : ''}</div></div>`;
+      ${i.due ? `<span class="chip due${late ? ' late' : ''}">${CAL_ICO}${fmt(i.due)}</span>` : ''}
+      ${labChips(i)}${sc ? `<span class="chip subs">☑ ${sc}</span>` : ''}</div></div>`;
 }
 function boardHtml(list, opts = {}){
   list = filtered(list);
@@ -220,13 +284,65 @@ function boardHtml(list, opts = {}){
 }
 const issuesView = (list, opts = {}) => ui.layout === 'board' ? boardHtml(list, opts) : groupedList(list, opts);
 const LAY_I = { list:'<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M3 4h10M3 8h10M3 12h10"/></svg>', board:'<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="2" y="2.5" width="3.5" height="11" rx="1"/><rect x="6.25" y="2.5" width="3.5" height="7" rx="1"/><rect x="10.5" y="2.5" width="3.5" height="9" rx="1"/></svg>' };
+const VI = { filter:'<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M2.5 4h11M4.5 8h7M6.5 12h3"/></svg>',
+  display:'<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M2.5 4.5h5M10.5 4.5h3M2.5 11.5h2M7.5 11.5h6"/><circle cx="9" cy="4.5" r="1.5"/><circle cx="6" cy="11.5" r="1.5"/></svg>',
+  search:'<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="7" cy="7" r="4.5"/><path d="M10.5 10.5l3 3"/></svg>' };
+const GROUPS_ALL = { status:'Статус', proj:'Блок', dir:'Направление', pri:'Приоритет', who:'Исполнитель', none:'Без группировки' };
+// строка над списком: «Фильтр», плашки фильтров, поиск, «Вид» — как в Linear
 function listTools(groups = [['status', 'Статус'], ['proj', 'Блок'], ['dir', 'Направление']]){
-  return `<div class="sub-top"><input placeholder="Поиск…" value="${esc(ui.q)}" data-q style="background:var(--panel);border:1px solid var(--line2);border-radius:6px;height:28px;padding:0 10px;outline:none;width:200px">
-    <span class="seg lay"><button class="${ui.layout !== 'board' ? 'on' : ''}" data-layout="list" title="Список" aria-label="Список">${LAY_I.list}Список</button><button class="${ui.layout === 'board' ? 'on' : ''}" data-layout="board" title="Доска" aria-label="Доска">${LAY_I.board}Доска</button></span>
-    <span class="seg">${groups.map(([k, l]) => `<button class="${ui.group === k ? 'on' : ''}" data-group="${k}">${ui.layout === 'board' ? 'Колонки: ' + l.toLowerCase() : l}</button>`).join('')}</span>
-    <select data-who style="background:var(--panel);border:1px solid var(--line2);border-radius:6px;height:28px;padding:0 8px"><option value="">Все люди</option>${S.people.map(p => `<option value="${p.id}" ${ui.who === p.id ? 'selected' : ''}>${esc(p.name)}</option>`).join('')}<option value="_" ${ui.who === '_' ? 'selected' : ''}>Не назначены</option></select>
-    ${(S.labels || []).length ? `<select data-labf style="background:var(--panel);border:1px solid var(--line2);border-radius:6px;height:28px;padding:0 8px"><option value="">Все метки</option>${S.labels.map(l => `<option value="${l.id}" ${ui.lab === l.id ? 'selected' : ''}>${esc(l.name)}</option>`).join('')}</select>` : ''}
-    <select data-prif style="background:var(--panel);border:1px solid var(--line2);border-radius:6px;height:28px;padding:0 8px"><option value="">Любой приоритет</option>${PRI.slice(1).map(([l, v]) => `<option value="${v}" ${+ui.pri === v ? 'selected' : ''}>${l}</option>`).join('')}</select></div>`;
+  ui._groups = [...groups.map(g => g[0]), 'pri', 'who', 'none'].filter((x, k, a) => a.indexOf(x) === k);
+  if (!ui._groups.includes(ui.group)) ui.group = ui._groups[0];
+  const chips = fOn().map(k => { const F = FF[k], sel = ui.f[k], vs = F.vals().filter(x => sel.includes(x.v));
+    const val = vs.length === 1 ? `${vs[0].ico ? `<span class="fi">${vs[0].ico}</span>` : ''}${esc(vs[0].n)}` : `<span class="fis">${vs.slice(0, 3).map(x => x.ico ? `<span class="fi">${x.ico}</span>` : '').join('')}</span>${vs.length} ${k === 'lab' ? 'метки' : 'знач.'}`;
+    return `<span class="fchip"><span class="fk"><span class="fi">${F.ico()}</span>${F.n}</span><span class="fo">${vs.length > 1 ? (k === 'lab' ? 'любая из' : 'любое из') : (k === 'lab' ? 'есть' : 'это')}</span><button type="button" class="fv" data-fpop="${k}">${val}</button><button type="button" class="fx" data-fclr="${k}" aria-label="Убрать фильтр">×</button></span>`; }).join('');
+  return `<div class="vbar"><button type="button" class="vb${fOn().length ? '' : ' ghost'}" data-fpop="">${VI.filter}${fOn().length ? '' : 'Фильтр'}</button>${chips}${fOn().length ? '<button type="button" class="vb ghost clr" data-fclr="*">Сбросить</button>' : ''}
+    <span class="sp"></span><label class="vsearch${ui.q ? ' on' : ''}">${VI.search}<input placeholder="Поиск" value="${esc(ui.q)}" data-q aria-label="Поиск задач"></label>
+    <button type="button" class="vb" data-dpop>${VI.display}Вид</button></div>`;
+}
+// меню фильтра: сначала поле, потом значения с галочками; ввод ищет сразу по всем значениям
+function filterPop(anchor, field){
+  closeDatePop(); const el = document.createElement('div'); el.id = 'dpop'; el.className = 'dpop lpop fpop'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', 'Фильтр');
+  let k = field || '', q = '', cur = 0;
+  const cnt = (f, v) => S.issues.filter(i => FF[f].has(i, v)).length;
+  el.innerHTML = '<div class="fh"></div><input class="lq" aria-label="Фильтр"><div class="ll"></div>';
+  const inp = el.querySelector('.lq'), box = el.querySelector('.ll'), head = el.querySelector('.fh');
+  const valRow = (f, x) => { const on = (ui.f[f] || []).includes(x.v); return `<button type="button" data-fv="${esc(x.v)}" data-ff="${f}"><span class="cb${on ? ' on' : ''}">${on ? '✓' : ''}</span>${x.ico ? `<span class="fi">${x.ico}</span>` : ''}<span class="nm">${!k && q ? `<i>${FF[f].n}:</i> ` : ''}${esc(x.n)}</span><small>${cnt(f, x.v) || ''}</small></button>`; };
+  const paint = () => { const n = norm(q); inp.placeholder = k ? `${FF[k].n}…` : 'Фильтр…';
+    head.innerHTML = k ? `<button type="button" data-fback>‹</button><span class="fi">${FF[k].ico()}</span>${FF[k].n}` : ''; head.style.display = k ? '' : 'none';
+    let rows;
+    if (k) rows = FF[k].vals().filter(x => !n || norm(x.n).includes(n)).map(x => valRow(k, x));
+    else if (n) rows = Object.keys(FF).flatMap(f => FF[f].vals().filter(x => norm(x.n).includes(n)).map(x => valRow(f, x)));
+    else rows = Object.keys(FF).filter(f => FF[f].vals().length).map(f => `<button type="button" data-fk="${f}"><span class="fi">${FF[f].ico()}</span><span class="nm">${FF[f].n}</span><small>${(ui.f[f] || []).length || ''}</small><span class="ar">›</span></button>`);
+    box.innerHTML = rows.join('') || '<p class="le">Ничего не найдено</p>'; cur = Math.min(cur, Math.max(0, rows.length - 1)); box.querySelectorAll('button')[cur]?.classList.add('cur'); };
+  const tog = (f, v) => { const a = ui.f[f] = ui.f[f] || []; const j = a.indexOf(v); if (j < 0) a.push(v); else a.splice(j, 1); render(); paint(); };
+  el.addEventListener('click', e => { e.stopPropagation(); const b = e.target.closest('button'); if (!b) return;
+    if (b.dataset.fk){ k = b.dataset.fk; q = ''; inp.value = ''; cur = 0; paint(); return inp.focus(); }
+    if (b.dataset.fback != null){ k = ''; q = ''; inp.value = ''; cur = 0; paint(); return inp.focus(); }
+    if (b.dataset.fv != null) tog(b.dataset.ff, b.dataset.fv); });
+  inp.addEventListener('input', () => { q = inp.value; cur = 0; paint(); });
+  inp.addEventListener('keydown', e => { const n = box.querySelectorAll('button').length;
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp'){ e.preventDefault(); cur = (cur + (e.key === 'ArrowDown' ? 1 : -1) + n) % Math.max(n, 1); paint(); }
+    else if (e.key === 'Enter'){ e.preventDefault(); box.querySelectorAll('button')[cur]?.click(); }
+    else if (e.key === 'Backspace' && !inp.value && k && !field){ k = ''; paint(); }
+    else if (e.key === 'Escape'){ e.stopPropagation(); closeDatePop(); } });
+  paint(); placePop(el, anchor); inp.focus();
+}
+// меню «Вид»: раскладка, группировка, порядок, выполненные, какие свойства показывать
+const PROPS = [['id', 'ID'], ['pri', 'Приоритет'], ['stage', 'Этап'], ['proj', 'Блок'], ['lab', 'Метки'], ['wk', 'Неделя'], ['due', 'Срок'], ['subs', 'Подзадачи'], ['who', 'Исполнитель']];
+function displayPop(anchor){
+  closeDatePop(); const el = document.createElement('div'); el.id = 'dpop'; el.className = 'dpop vpop'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', 'Вид');
+  const paint = () => { el.innerHTML = `<div class="vlay"><button type="button" data-vl="list" class="${ui.layout !== 'board' ? 'on' : ''}">${LAY_I.list}Список</button><button type="button" data-vl="board" class="${ui.layout === 'board' ? 'on' : ''}">${LAY_I.board}Доска</button></div>
+    <div class="vrow"><span>${ui.layout === 'board' ? 'Колонки' : 'Группировка'}</span><select data-vg>${(ui._groups || ['status']).map(g => `<option value="${g}" ${ui.group === g ? 'selected' : ''}>${GROUPS_ALL[g]}</option>`).join('')}</select></div>
+    <div class="vrow"><span>Сортировка</span><select data-vo>${Object.entries(ORD).map(([k, [n]]) => `<option value="${k}" ${ui.ord === k ? 'selected' : ''}>${n}</option>`).join('')}</select></div>
+    <div class="vrow"><span>Показывать выполненные</span><button type="button" class="sw${ui.showDone ? ' on' : ''}" data-vd role="switch" aria-checked="${ui.showDone}" aria-label="Показывать выполненные"><i></i></button></div>
+    <div class="vsec">Свойства в строке</div><div class="vprops">${PROPS.map(([k, n]) => `<button type="button" data-vp="${k}" class="${ui.hide.has(k) ? '' : 'on'}">${n}</button>`).join('')}</div>
+    <div class="vfoot"><button type="button" data-vreset>Как по умолчанию</button></div>`; };
+  const apply = () => { saveView(); render(); paint(); };
+  el.addEventListener('click', e => { e.stopPropagation(); const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
+    if (d.vl) ui.layout = d.vl; else if (d.vd != null) ui.showDone = !ui.showDone; else if (d.vp){ ui.hide.has(d.vp) ? ui.hide.delete(d.vp) : ui.hide.add(d.vp); }
+    else if (d.vreset != null){ ui.group = (ui._groups || ['status'])[0]; ui.ord = 'pri'; ui.showDone = true; ui.hide = new Set(); ui.layout = 'list'; } else return; apply(); });
+  el.addEventListener('change', e => { const t = e.target; if (t.dataset.vg != null) ui.group = t.value; if (t.dataset.vo != null) ui.ord = t.value; apply(); });
+  paint(); placePop(el, anchor);
 }
 
 // ---------- экраны ----------
@@ -282,7 +398,7 @@ function viewDir(id){
   } else {
     // задачи по блокам, внутри блока — этапами
     const blocks = [...(d.projects || []), { id:'', name:'Без блока' }];
-    body = listTools([['proj', 'Блок'], ['status', 'Статус']]) + (ui.layout === 'board' ? boardHtml(its, { noDir:true, dir:d.id, add:{ dir:d.id } }) : ui.group === 'status' ? groupedList(its, { noDir:true }) : blocks.map(p => {
+    body = listTools([['proj', 'Блок'], ['status', 'Статус']]) + (ui.layout === 'board' ? boardHtml(its, { noDir:true, dir:d.id, add:{ dir:d.id } }) : ui.group !== 'proj' ? groupedList(its, { noDir:true }) : blocks.map(p => {
       const a = filtered(its.filter(i => (i.proj || '') === p.id)); if (!a.length && !p.id) return ''; let prev = null;
       return `<div class="grp"><span class="dot" style="background:${dirColor(d)}${p.status && p.status !== 'active' ? ';opacity:.4' : ''}"></span>${esc(p.name)}${p.status && p.status !== 'active' ? `<span class="chip paused">${DSTAT[p.status][0]}</span>` : ''}<span class="n">${a.filter(i => i.status === 'done').length}/${a.length}</span><button class="add" data-new='${esc(JSON.stringify({ dir:d.id, proj:p.id }))}' aria-label="Новая задача">＋</button></div>
         ${p.note ? `<div class="note">${esc(p.note)}</div>` : ''}
@@ -447,7 +563,12 @@ function viewSettings(){
     <div class="card"><h3 style="margin:0 0 8px">Цикл 12 недель</h3><div class="field"><label>Старт цикла (понедельник)</label><input type="date" data-cyc value="${cycStart()}"></div><p style="color:var(--tx3);margin:0">Финиш — ${fmt(weekEnd(12))}. Сейчас неделя ${weekNow()} из 12.</p></div>
     <div class="card" style="margin-top:14px"><h3 style="margin:0 0 8px">Команда</h3>
       ${S.people.map(p => `<div class="dl">${ava(p.id)}<b>${esc(p.name)}</b>${S.me === p.id ? '<span class="chip wk">это вы</span>' : `<button class="tbtn gh" data-me="${p.id}">Это я</button>`}<button class="tbtn gh danger" data-pdel="${p.id}">Удалить</button></div>`).join('') || '<p style="color:var(--tx3)">Добавьте людей — им можно будет назначать задачи.</p>'}
-      <form data-padd style="display:flex;gap:8px;margin-top:10px"><input name="n" placeholder="Имя" style="flex:1;background:var(--panel);border:1px solid var(--line2);border-radius:6px;padding:6px 10px;outline:none"><button class="tbtn">Добавить</button></form></div></div>`;
+      <form data-padd style="display:flex;gap:8px;margin-top:10px"><input name="n" placeholder="Имя" style="flex:1;background:var(--panel);border:1px solid var(--line2);border-radius:6px;padding:6px 10px;outline:none"><button class="tbtn">Добавить</button></form></div>
+    <div class="card" id="labset" style="margin-top:14px"><h3 style="margin:0 0 8px">Метки</h3>
+      ${(S.labels || []).map(l => `<div class="lrow"><button type="button" class="lib" data-licon="${l.id}" title="Иконка">${icoSvg(labIcon(l), l.color, 16)}</button>
+        <input value="${esc(l.name)}" data-lname="${l.id}" aria-label="Название метки"><span class="lcols">${LCOLORS.map(c => `<button type="button" data-lcol="${l.id}" data-c="${c}" class="${l.color === c ? 'on' : ''}" style="background:${c}" aria-label="Цвет"></button>`).join('')}</span>
+        <small>${S.issues.filter(i => (i.labels || []).includes(l.id)).length} задач</small><button class="tbtn gh danger" data-ldel="${l.id}">Удалить</button></div>`).join('') || '<p style="color:var(--tx3);margin:0">Меток пока нет. Создайте их здесь или в карточке задачи.</p>'}
+      <form data-ladd style="display:flex;gap:8px;margin-top:10px"><input name="n" placeholder="Новая метка: Reels, Найм, Срочно…" style="flex:1;background:var(--panel);border:1px solid var(--line2);border-radius:6px;padding:6px 10px;outline:none"><button class="tbtn">Добавить</button></form></div></div>`;
 }
 
 // ---------- панель задачи ----------
@@ -471,7 +592,7 @@ function drawer(){
       ${sel('pri', PRI.map(([l, v]) => [v, l, `<span class="ico">${priIco(v)}</span>`]), +i.pri || 0, 'Приоритет')}
       ${sel('who', [['', 'Не назначен', ava('')], ...S.people.map(x => [x.id, x.name, ava(x.id)])], i.who || '', 'Исполнитель')}
       <hr>
-      <div class="prop"><span>Метки</span><div class="pv labs">${(i.labels || []).map(labById).filter(Boolean).map(l => `<span class="chip lab"><span class="dot" style="background:${l.color}"></span>${esc(l.name)}<button class="x" data-labdel="${l.id}" aria-label="Убрать метку">×</button></span>`).join('')}<label class="chip add">＋<select data-labadd="${i.id}" aria-label="Добавить метку"><option value="">Добавить метку</option>${(S.labels || []).filter(l => !(i.labels || []).includes(l.id)).map(l => `<option value="${l.id}">${esc(l.name)}</option>`).join('')}<option value="_new">Новая метка…</option></select></label></div></div>
+      <div class="prop"><span>Метки</span><div class="pv labs">${(i.labels || []).map(labById).filter(Boolean).map(l => labChip(l, true)).join('')}<button type="button" class="chip add" data-labpop="${i.id}" aria-label="Добавить метку" title="Добавить метку">＋</button></div></div>
       ${sel('wk', [[0, 'Не в неделе'], ...Array.from({ length:12 }, (_, k) => [k + 1, `Неделя ${k + 1} · ${fmt(weekStart(k + 1))}`])], +i.wk || 0, 'Неделя')}
       <div class="prop"><span>Срок</span><button type="button" class="pv" data-duepick="${i.id}"><span class="ico">${CAL_ICO}</span><b class="${i.due ? (i.due < today() && i.status !== 'done' ? 'late' : '') : 'mut'}">${i.due ? fmt(i.due) : 'Без срока'}</b></button></div>
       <hr>
@@ -492,7 +613,7 @@ function bulkBar(){
     ${sl('status', 'Статус', Object.entries(STATUS).map(([k, v]) => `<option value="${k}">${v[0]}</option>`).join(''))}
     ${sl('pri', 'Приоритет', PRI.map(([l, v]) => `<option value="${v}">${l}</option>`).join(''))}
     ${sl('wk', 'Неделя', `<option value="0">Не в неделе</option>` + Array.from({ length:12 }, (_, k) => `<option value="${k + 1}">Неделя ${k + 1}</option>`).join(''))}
-    ${(S.labels || []).length ? `<label class="tbtn">Метка<select data-bulklab><option value="" disabled selected>Метка</option>${S.labels.map(l => `<option value="${l.id}">${esc(l.name)}</option>`).join('')}</select></label>` : ''}
+    <button type="button" class="tbtn" data-bulklabpop>Метка</button>
     <button class="tbtn gh danger" data-bulkdel>Удалить</button><button class="tbtn gh" data-bulkclr aria-label="Снять выбор">✕</button></div>`);
 }
 function togglePick(id){ if (ui.pick.has(id)) ui.pick.delete(id); else ui.pick.add(id); render(); }
@@ -510,14 +631,47 @@ function datePop(anchor, cur, onPick){
       <div class="dc"><div class="dh"><b>${MONN[m.getMonth()]} ${m.getFullYear()}</b><button type="button" data-dm="-1" aria-label="Прошлый месяц">‹</button><button type="button" data-dm="1" aria-label="Следующий месяц">›</button></div>
       <div class="dg">${['Пн','Вт','Ср','Чт','Пт','Сб','Вс'].map(x => `<i>${x}</i>`).join('')}${days.map(d => { const v = iso(d); return `<button type="button" data-dp="${v}" class="${d.getMonth() !== m.getMonth() ? 'o' : ''}${v === today() ? ' t' : ''}${v === cur ? ' on' : ''}">${d.getDate()}</button>`; }).join('')}</div></div>
       ${cur ? '<button type="button" class="dx" data-dp="">Убрать срок</button>' : ''}`; };
-  paint(); document.body.appendChild(el);
-  const r = anchor.getBoundingClientRect(), W = el.offsetWidth, H = el.offsetHeight, vw = innerWidth, vh = innerHeight;
-  el.style.left = Math.max(8, Math.min(r.left, vw - W - 8)) + 'px';
-  el.style.top = (r.bottom + 4 + H > vh - 8 ? Math.max(8, r.top - H - 4) : r.bottom + 4) + 'px';
+  paint(); placePop(el, anchor);
   el.addEventListener('click', e => { e.stopPropagation(); const b = e.target.closest('button'); if (!b) return;
     if (b.dataset.dm){ m.setMonth(m.getMonth() + +b.dataset.dm); return paint(); }
     if (b.dataset.dp != null){ closeDatePop(); onPick(b.dataset.dp); } });
-  setTimeout(() => document.addEventListener('mousedown', function off(e){ if (!el.contains(e.target)){ closeDatePop(); document.removeEventListener('mousedown', off); } }), 0);
+}
+// всплывающее окно у кнопки: целиком на экране, закрывается кликом мимо и Esc
+function placePop(el, anchor){
+  document.body.appendChild(el); const r = anchor.getBoundingClientRect(), W = el.offsetWidth, H = el.offsetHeight, vw = innerWidth, vh = innerHeight;
+  el.style.left = Math.max(8, Math.min(r.left, vw - W - 8)) + 'px';
+  el.style.top = (r.bottom + 4 + H > vh - 8 ? Math.max(8, r.top - H - 4) : r.bottom + 4) + 'px';
+  setTimeout(() => document.addEventListener('mousedown', function off(e){ if (!document.body.contains(el)) return document.removeEventListener('mousedown', off); if (!el.contains(e.target)){ el.remove(); document.removeEventListener('mousedown', off); } }), 0);
+}
+// метки задачи (или выбранных задач): поиск, галочки, новая метка по Enter
+function labelPop(anchor, ids){
+  closeDatePop(); const el = document.createElement('div'); el.id = 'dpop'; el.className = 'dpop lpop'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', 'Метки');
+  const iss = () => ids.map(id => S.issues.find(x => x.id === id)).filter(Boolean); let q = '', cur = 0;
+  el.innerHTML = '<input class="lq" placeholder="Найти или создать метку…" aria-label="Метка"><div class="ll"></div><button type="button" class="dx" data-lset>Настроить метки</button>';
+  const inp = el.querySelector('.lq'), box = el.querySelector('.ll');
+  const list = () => { const n = norm(q); const ls = (S.labels || []).filter(l => !n || norm(l.name).includes(n)); const exact = (S.labels || []).some(l => norm(l.name) === n); return { ls, make: q.trim() && !exact }; };
+  const paint = () => { const { ls, make } = list(), all = iss(); const rows = ls.map(l => { const on = all.length && all.every(i => (i.labels || []).includes(l.id)); return `<button type="button" data-lt="${l.id}"><span class="cb${on ? ' on' : ''}">${on ? '✓' : ''}</span>${labIco(l)}<span class="nm">${esc(l.name)}</span><small>${S.issues.filter(i => (i.labels || []).includes(l.id)).length || ''}</small></button>`; });
+    if (make) rows.push(`<button type="button" data-lnew><span class="cb">＋</span>${icoSvg(labIcon({ name:q }), 'var(--tx3)')}<span class="nm">Создать метку «${esc(q.trim())}»</span></button>`);
+    box.innerHTML = rows.join('') || '<p class="le">Меток пока нет — введите название</p>'; cur = Math.min(cur, Math.max(0, rows.length - 1)); box.children[cur]?.classList?.add('cur'); };
+  const toggle = id => { const all = iss(), l = labById(id); if (!l) return; const on = all.every(i => (i.labels || []).includes(id));
+    all.forEach(i => { if (on){ i.labels = (i.labels || []).filter(x => x !== id); logIt(i, `Метка снята: ${l.name}`); } else if (!(i.labels || []).includes(id)){ i.labels = [...(i.labels || []), id]; logIt(i, `Метка: ${l.name}`); } });
+    commit(); paint(); };
+  const create = () => { const l = labelByName(q, true); if (!l) return; q = ''; inp.value = ''; toggle(l.id); };
+  el.addEventListener('click', e => { e.stopPropagation(); const b = e.target.closest('button'); if (!b) return;
+    if (b.dataset.lt) return toggle(b.dataset.lt); if (b.dataset.lnew != null) return create();
+    if (b.dataset.lset != null){ closeDatePop(); ui.sel = null; ui.view = 'settings'; render(); setTimeout(() => $('#labset')?.scrollIntoView?.({ block:'start' }), 0); } });
+  inp.addEventListener('input', () => { q = inp.value; cur = 0; paint(); });
+  inp.addEventListener('keydown', e => { const n = box.querySelectorAll('button').length;
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp'){ e.preventDefault(); cur = (cur + (e.key === 'ArrowDown' ? 1 : -1) + n) % Math.max(n, 1); paint(); }
+    else if (e.key === 'Enter'){ e.preventDefault(); box.querySelectorAll('button')[cur]?.click(); } else if (e.key === 'Escape'){ e.stopPropagation(); closeDatePop(); } });
+  paint(); placePop(el, anchor); inp.focus();
+}
+// выбор иконки метки
+function iconPop(anchor, l){
+  closeDatePop(); const el = document.createElement('div'); el.id = 'dpop'; el.className = 'dpop ipop'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', 'Иконка метки');
+  el.innerHTML = `<div class="ig">${Object.keys(LICONS).map(k => `<button type="button" data-ic="${k}" class="${labIcon(l) === k ? 'on' : ''}" title="${k}">${icoSvg(k, l.color, 16)}</button>`).join('')}</div><button type="button" class="dx" data-ic="">Авто по названию</button>`;
+  el.addEventListener('click', e => { e.stopPropagation(); const b = e.target.closest('[data-ic]'); if (!b) return; l.icon = b.dataset.ic || undefined; if (!l.icon) delete l.icon; closeDatePop(); commit(); });
+  placePop(el, anchor);
 }
 // меню команд ⌘K: переходы, действия и поиск задач в одном окне
 function palette(){
@@ -529,7 +683,7 @@ function palette(){
     { t:`Взять задачи в неделю ${n}`, g:'Действия', run:() => { ui.view = 'week'; render(); planModal(); } },
     ...(!closed(n) ? [{ t:`Закрыть неделю ${n}`, g:'Действия', run:() => closeWeekModal(n) }] : []),
     { t:'Новое направление', g:'Действия', run:() => newDirModal() },
-    { t:ui.layout === 'board' ? 'Вид: список' : 'Вид: доска', g:'Действия', run:() => { ui.layout = ui.layout === 'board' ? 'list' : 'board'; try { localStorage.setItem('kz-app-layout', ui.layout); } catch (x) {} render(); } },
+    { t:ui.layout === 'board' ? 'Вид: список' : 'Вид: доска', g:'Действия', run:() => { ui.layout = ui.layout === 'board' ? 'list' : 'board'; saveView(); render(); } },
     ...(cur ? [...Object.entries(STATUS).map(([k, v]) => ({ t:`${issueKey(cur)}: статус → ${v[0]}`, g:'Задача', run:() => { setStatus(cur, k); commit(); } })),
       { t:`${issueKey(cur)}: взять в неделю ${n}`, g:'Задача', run:() => { applyProp(cur, 'wk', n); commit(); } },
       ...PRI.slice(1).map(([l, v]) => ({ t:`${issueKey(cur)}: приоритет → ${l}`, g:'Задача', run:() => { applyProp(cur, 'pri', v); commit(); } }))] : []),
@@ -682,7 +836,7 @@ function render(){
   if (!S) return;
   try { sessionStorage.setItem('kz-app-ui', JSON.stringify({ view:ui.view, group:ui.group, dtab:ui.dtab, tlz:ui.tlz })); } catch (e) {}
   const b = $('#body'); const keep = b.scrollTop; const same = render.last === ui.view; render.last = ui.view;
-  paintSide();
+  paintSide(); b.className = [...ui.hide].map(k => 'hp-' + k).join(' ');
   const v = ui.view;
   if (v === 'week') viewWeek(); else if (v === 'my') viewMy(); else if (v === 'all') viewAll(); else if (v === 'road') viewRoad();
   else if (v === 'tl') viewTl(); else if (v === 'rank') viewRank(); else if (v === 'import') viewImport(); else if (v === 'settings') viewSettings();
@@ -695,6 +849,14 @@ function render(){
 const findSub = id => { for (const i of S.issues){ const s = (i.subs || []).find(x => x.id === id); if (s) return { i, s }; } return {}; };
 const findReg = id => { for (const d of S.dirs){ const r = (d.regular || []).find(x => x.id === id); if (r) return { d, r }; } return {}; };
 document.addEventListener('click', e => {
+  { const b = e.target.closest?.('[data-fpop],[data-dpop],[data-fclr]'); if (b){ const d = b.dataset;
+    if (d.fclr != null){ if (d.fclr === '*') ui.f = {}; else delete ui.f[d.fclr]; return render(); }
+    if (d.fpop != null) return filterPop(b, d.fpop); return displayPop(b); } }
+  { const b = e.target.closest?.('[data-labpop],[data-bulklabpop],[data-licon],[data-lcol],[data-ldel]'); if (b){ const d = b.dataset;
+    if (d.labpop) return labelPop(b, [d.labpop]); if (d.bulklabpop != null) return labelPop(b, [...ui.pick]);
+    const l = labById(d.licon || d.lcol || d.ldel); if (!l) return;
+    if (d.licon) return iconPop(b, l); if (d.lcol){ l.color = d.c; return commit(); }
+    if (d.ldel && confirm(`Удалить метку «${l.name}»? С задач она тоже снимется.`)){ S.labels = S.labels.filter(x => x !== l); S.issues.forEach(i => { if ((i.labels || []).includes(l.id)) i.labels = i.labels.filter(x => x !== l.id); }); if (ui.f.lab) ui.f.lab = ui.f.lab.filter(x => x !== l.id); return commit(); } return; } }
   { const b = e.target.closest?.('[data-duepick]'); if (b){ const i = S.issues.find(x => x.id === b.dataset.duepick); if (i) datePop(b, i.due || '', v => { applyProp(i, 'due', v); commit(); }); return; } }
   const q = s => e.target.closest(s); let b;
   if (q('[data-scrim]') && e.target.matches('[data-scrim]')) return closeModal();
@@ -715,7 +877,7 @@ document.addEventListener('click', e => {
   if ((b = q('[data-row]')) && !q('select') && !q('.ico')) return openIssue(b.dataset.row);
   if (q('[data-closedr]')){ ui.sel = null; return render(); }
   if ((b = q('[data-group]'))){ ui.group = b.dataset.group; return render(); }
-  if ((b = q('[data-layout]'))){ ui.layout = b.dataset.layout; try { localStorage.setItem('kz-app-layout', ui.layout); } catch (x) {} return render(); }
+  if ((b = q('[data-layout]'))){ ui.layout = b.dataset.layout; saveView(); return render(); }
   if ((b = q('[data-dtab]'))){ ui.dtab = b.dataset.dtab; return render(); }
   if ((b = q('[data-wk]'))){ ui.wkSel = +b.dataset.wk; return render(); }
   if ((b = q('[data-wksel]'))){ ui.wkSel = +b.dataset.wksel; return render(); }
@@ -741,6 +903,7 @@ document.addEventListener('click', e => {
 });
 document.addEventListener('change', e => {
   const el = e.target, ds = el.dataset;
+  if (ds.lname){ const l = labById(ds.lname), n = el.value.trim(); if (l && n){ l.name = n; return commit(); } return render(); }
   if (ds.set && ds.id){ const ids = ui.pick?.has(ds.id) && ds.bulk != null ? [...ui.pick] : [ds.id]; let v = el.value; if (ds.set === 'pri' || ds.set === 'wk') v = +v;
     for (const id of ids){ const i = S.issues.find(x => x.id === id); if (i) applyProp(i, ds.set, v); }
     return commit(); }
@@ -783,6 +946,9 @@ function moveCard(id, drop){
   if (k === 'status'){ if (!setStatus(i, v)) return render(); }
   else if (k === 'proj'){ if ((i.proj || '') === v) return render(); i.proj = v; if (v) i.dir = dirOfProj(v)?.id || i.dir; }
   else if (k === 'dir'){ if (i.dir === v) return render(); i.dir = v; i.proj = ''; i.st = ''; }
+  else if (k === 'pri'){ if ((+i.pri || 0) === +v) return render(); applyProp(i, 'pri', +v); }
+  else if (k === 'who'){ if ((i.who || '') === v) return render(); applyProp(i, 'who', v); }
+  else return render();
   commit();
 }
 document.addEventListener('input', e => {
@@ -791,6 +957,7 @@ document.addEventListener('input', e => {
 });
 document.addEventListener('submit', e => {
   if (e.target.matches('[data-cmt]')){ e.preventDefault(); const t = e.target.t.value.trim(); const i = S.issues.find(x => x.id === ui.sel); if (i && t){ logIt(i, t, 'me', true); commit(); setTimeout(() => { const a = $('.dr-main'); if (a) a.scrollTop = a.scrollHeight; }, 0); } return; }
+  if (e.target.matches('[data-ladd]')){ e.preventDefault(); const l = labelByName(e.target.n.value, true); if (l) commit(); return; }
   if (e.target.matches('[data-padd]')){ e.preventDefault(); const n = e.target.n.value.trim(); if (!n) return; const p = { id:uid(), name:n }; S.people.push(p); if (!S.me) S.me = p.id; commit(); }
 });
 document.addEventListener('keydown', e => {

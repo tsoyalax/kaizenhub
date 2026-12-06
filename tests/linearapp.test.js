@@ -73,7 +73,7 @@ const md = `# План
   assert.equal(d.metric.log.at(-1).v, 55); assert.ok(/Платина/.test(w.document.querySelector('.toast').textContent)); ok('цифра цели записана, новое звание');
 
   // доска: колонки по статусу, перетаскивание меняет статус; круг — по доле подзадач
-  app.ui.view = 'all'; app.ui.group = 'status'; app.render(); w.document.querySelector('[data-layout="board"]').click();
+  app.ui.view = 'all'; app.ui.group = 'status'; app.render(); w.document.querySelector('[data-dpop]').click(); w.document.querySelector('#dpop [data-vl="board"]').click(); w.document.getElementById('dpop').remove();
   assert.deepEqual([...w.document.querySelectorAll('.kcol')].map(c => c.dataset.drop), ['status:backlog', 'status:todo', 'status:doing', 'status:done']); ok('доска: колонки статусов');
   const card = w.document.querySelector('.kcol[data-drop="status:todo"] .kc') || w.document.querySelector('.kc'); const cid = card.dataset.card;
   card.dispatchEvent(new w.Event('dragstart', { bubbles:true })); const col = w.document.querySelector('.kcol[data-drop="status:doing"] .kcol-b');
@@ -81,7 +81,16 @@ const md = `# План
   assert.equal(S.issues.find(i => i.id === cid).status, 'doing'); ok('перетаскивание карточки меняет статус');
   const it = S.issues.find(i => i.id === cid); it.subs = [{ id:'a', t:'1', done:true }, { id:'b', t:'2', done:false }, { id:'c', t:'3', done:false }, { id:'d', t:'4', done:false }]; app.render();
   const d1 = w.document.querySelector(`[data-card="${cid}"] .kc-t svg path`).getAttribute('d'); assert.ok(/A3\.5 3\.5 0 0 1 10\.50 7\.00Z/.test(d1), d1); ok('круг статуса — четверть при 1 из 4 подзадач');
-  w.document.querySelector('[data-layout="list"]').click();
+  w.document.querySelector('[data-dpop]').click(); w.document.querySelector('#dpop [data-vl="list"]').click(); w.document.getElementById('dpop').remove();
+  // фильтр как в Linear: поле → значения, плашка, сброс
+  w.document.querySelector('[data-fpop=""]').click(); w.document.querySelector('#dpop [data-fk="status"]').click(); w.document.querySelector('#dpop [data-fv="doing"]').click(); w.document.getElementById('dpop').remove();
+  const vis = [...w.document.querySelectorAll('.row')].map(r => S.issues.find(i => i.id === r.dataset.row).status);
+  assert.ok(vis.length && vis.every(x => x === 'doing')); assert.ok(/Статус/.test(w.document.querySelector('.fchip').textContent)); ok('фильтр по статусу: плашка и только подходящие задачи');
+  w.document.querySelector('[data-fclr="status"]').click(); assert.equal(w.document.querySelectorAll('.fchip').length, 0); ok('× убирает фильтр');
+  w.document.querySelector('[data-dpop]').click(); const gs = w.document.querySelector('#dpop [data-vg]'); gs.value = 'pri'; gs.dispatchEvent(new w.Event('change', { bubbles:true }));
+  w.document.querySelector('#dpop [data-vp="id"]').click(); w.document.getElementById('dpop').remove();
+  assert.ok(/Без приоритета/.test(w.document.querySelector('#body').textContent)); assert.ok(w.document.querySelector('#body').classList.contains('hp-id')); ok('«Вид»: группировка по приоритету и скрытие свойств');
+  app.ui.group = 'status'; app.ui.hide.clear(); app.render();
   // статус, история, метки, обновления направления
   const iss = S.issues.find(i => i.status !== 'done'); app.setStatus(iss, 'done');
   assert.ok(iss.doneAt && iss.subs.every(x => x.done) && /Статус/.test(iss.log.at(-1).t)); ok('«Готово» ставит дату, закрывает подпункты и пишется в историю');

@@ -238,6 +238,56 @@ button.pick{cursor:pointer;font:inherit;font-size:12px}button.pick svg{color:var
 .dpop .dg button.on{background:var(--acc,#5E6AD2);color:#fff}
 .dpop .dx{width:100%;height:34px;border:0;border-top:1px solid var(--line);background:none;color:var(--tx2);font:inherit;font-size:12.5px;cursor:pointer}
 @media (max-width:520px){.dpop .dq{width:100%;border-right:0;border-bottom:1px solid var(--line);flex-direction:row;flex-wrap:wrap}.dpop .dq button{flex:1 1 45%}}
+
+/* метки с иконками */
+.chip.lab .lico{flex:none}.chip.add{font-size:13px;background:none;font-family:inherit}
+.lpop{width:280px;flex-direction:column;flex-wrap:nowrap}
+.lpop .lq{border:0;border-bottom:1px solid var(--line);background:none;color:var(--tx);font:inherit;font-size:13px;padding:10px 12px;outline:none}
+.lpop .ll{max-height:280px;overflow:auto;padding:4px}
+.lpop .ll button{display:flex;align-items:center;gap:8px;width:100%;height:32px;padding:0 8px;border:0;border-radius:6px;background:none;color:var(--tx);font:inherit;font-size:13px;cursor:pointer;text-align:left}
+.lpop .ll button:hover,.lpop .ll button.cur{background:var(--hover)}
+.lpop .cb{width:14px;height:14px;border:1px solid var(--line2);border-radius:4px;display:inline-flex;align-items:center;justify-content:center;font-size:10px;color:#fff;flex:none}.lpop .cb.on{background:var(--acc);border-color:var(--acc)}
+.lpop .nm{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.lpop small{color:var(--tx3);font-size:11px}.lpop .le{color:var(--tx3);font-size:12px;padding:8px;margin:0}
+.ipop{width:236px;flex-direction:column}.ipop .ig{display:grid;grid-template-columns:repeat(6,1fr);gap:2px;padding:8px}
+.ipop .ig button{height:32px;border:0;border-radius:6px;background:none;cursor:pointer;display:flex;align-items:center;justify-content:center}.ipop .ig button:hover{background:var(--hover)}.ipop .ig button.on{background:var(--raise);box-shadow:inset 0 0 0 1px var(--line2)}
+.lrow{display:flex;align-items:center;gap:10px;padding:6px 0;border-bottom:1px solid var(--line)}
+.lrow .lib{width:30px;height:30px;border:1px solid var(--line2);border-radius:7px;background:var(--panel);display:flex;align-items:center;justify-content:center;cursor:pointer;flex:none}.lrow .lib:hover{background:var(--hover)}
+.lrow input{flex:1;min-width:80px;background:none;border:1px solid transparent;border-radius:6px;padding:5px 8px;color:var(--tx);font:inherit;outline:none}.lrow input:hover,.lrow input:focus{border-color:var(--line2)}
+.lrow .lcols{display:flex;gap:4px}.lrow .lcols button{width:14px;height:14px;border-radius:50%;border:0;cursor:pointer;opacity:.55}.lrow .lcols button.on,.lrow .lcols button:hover{opacity:1;box-shadow:0 0 0 2px var(--panel),0 0 0 3px currentColor}
+.lrow small{color:var(--tx3);width:60px;text-align:right}
+@media (max-width:760px){.lrow{flex-wrap:wrap}.lrow .lcols{order:5;width:100%;padding-left:40px}}
+
+/* строка «Фильтр · Вид» как в Linear */
+.vbar .sp{flex:1}
+.vbar{display:flex;align-items:center;gap:6px;padding:7px 18px;border-bottom:1px solid var(--line);flex-wrap:wrap;min-height:44px}
+.vb{display:inline-flex;align-items:center;gap:6px;height:26px;padding:0 9px;border:1px solid var(--line2);border-radius:6px;background:var(--panel);color:var(--tx2);font:inherit;font-size:12px;cursor:pointer}
+.vb:hover{color:var(--tx);background:var(--hover)}.vb svg{width:14px;height:14px}.vb.ghost{border-color:transparent;background:none}.vb.ghost:hover{background:var(--hover)}.vb.clr{color:var(--tx3)}
+.fchip{display:inline-flex;align-items:stretch;height:26px;border:1px solid var(--line2);border-radius:6px;background:var(--panel);font-size:12px;overflow:hidden}
+.fchip>*{display:inline-flex;align-items:center;gap:5px;padding:0 8px;border:0;border-right:1px solid var(--line2);background:none;color:var(--tx2);font:inherit;font-size:12px;white-space:nowrap}
+.fchip .fk{color:var(--tx)}.fchip .fo{color:var(--tx3)}.fchip .fv{color:var(--tx);cursor:pointer;max-width:220px;overflow:hidden;text-overflow:ellipsis}.fchip .fv:hover,.fchip .fx:hover{background:var(--hover)}
+.fchip .fx{border-right:0;cursor:pointer;color:var(--tx3);font-size:14px;padding:0 7px}
+.fi{display:inline-flex;align-items:center;justify-content:center;width:14px;height:14px;flex:none}.fi svg{width:14px;height:14px}.fi .ava{width:14px;height:14px;font-size:7px}.fi .dot{width:8px;height:8px;border-radius:50%}
+.fis{display:inline-flex}.fis .fi+.fi{margin-left:-3px}
+.vsearch{display:inline-flex;align-items:center;gap:6px;height:26px;padding:0 8px;border:1px solid transparent;border-radius:6px;color:var(--tx3);cursor:text}
+.vsearch svg{width:14px;height:14px;flex:none}.vsearch input{width:90px;border:0;background:none;color:var(--tx);font:inherit;font-size:12px;outline:none;transition:width .15s}
+.vsearch:focus-within,.vsearch.on{border-color:var(--line2);background:var(--panel)}.vsearch:focus-within input,.vsearch.on input{width:180px}
+.fpop .fh{display:flex;align-items:center;gap:6px;padding:8px 10px 0;font-size:12px;color:var(--tx2)}
+.fpop .fh button{border:0;background:none;color:var(--tx2);font-size:16px;cursor:pointer;padding:0 4px;border-radius:4px}.fpop .fh button:hover{background:var(--hover)}
+.fpop .ll button .ar{color:var(--tx3)}.fpop .nm i{font-style:normal;color:var(--tx3)}
+.vpop{width:300px;flex-direction:column;padding:10px;gap:2px}
+.vlay{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:6px}
+.vlay button{display:flex;flex-direction:column;align-items:center;gap:4px;padding:9px 0 7px;border:1px solid var(--line2);border-radius:8px;background:none;color:var(--tx2);font:inherit;font-size:12px;cursor:pointer}
+.vlay button svg{width:18px;height:18px}.vlay button:hover{background:var(--hover)}.vlay button.on{background:var(--raise);color:var(--tx);border-color:#45454d}
+.vrow{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:34px;font-size:12.5px;color:var(--tx2)}
+.vrow select{background:var(--panel);border:1px solid var(--line2);border-radius:6px;height:26px;padding:0 6px;color:var(--tx);font:inherit;font-size:12px;max-width:160px}
+.sw{width:30px;height:18px;border-radius:9px;border:0;background:#3A3A40;position:relative;cursor:pointer;flex:none}.sw i{position:absolute;top:2px;left:2px;width:14px;height:14px;border-radius:50%;background:#fff;transition:left .15s}.sw.on{background:var(--acc)}.sw.on i{left:14px}
+.vsec{font-size:11px;color:var(--tx3);margin:8px 0 4px;padding-top:8px;border-top:1px solid var(--line)}
+.vprops{display:flex;flex-wrap:wrap;gap:4px}.vprops button{height:24px;padding:0 9px;border:1px solid var(--line2);border-radius:12px;background:none;color:var(--tx3);font:inherit;font-size:11.5px;cursor:pointer}
+.vprops button.on{background:var(--raise);color:var(--tx);border-color:#45454d}
+.vfoot{display:flex;justify-content:flex-end;margin-top:8px}.vfoot button{border:0;background:none;color:var(--tx3);font:inherit;font-size:12px;cursor:pointer;padding:4px 6px;border-radius:5px}.vfoot button:hover{color:var(--tx);background:var(--hover)}
+.chip.due svg{width:11px;height:11px;margin-right:1px}
+.hp-id .row .id,.hp-id .kc .id,.hp-pri .row .ico.pri,.hp-pri .kc .ico.pri,.hp-stage .chip.stg,.hp-proj .chip.prj,.hp-lab .row .chip.lab,.hp-lab .kc .chip.lab,.hp-wk .row .chip.wk,.hp-wk .kc .chip.wk,.hp-due .chip.due,.hp-subs .subs,.hp-who .row>.ava,.hp-who .kc-h .ava{display:none!important}
+@media (max-width:760px){.row .chip.stg{display:none}.row .chip.lab{font-size:0;gap:0;padding:0 5px}.row .chip.due svg{display:none}.vbar{padding:7px 12px}.vsearch input{width:60px}.vsearch:focus-within input{width:130px}}
 </style>
 </head>
 <body>
