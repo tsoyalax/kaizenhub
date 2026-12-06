@@ -3790,6 +3790,35 @@ body.pro .tg .tl-bar.tl-dk,body.pro .tg .tl-bar{color:var(--bc)!important}
 .w12-ds.active button{background:color-mix(in srgb,#2BD576 18%,transparent);color:#5BD68A}.w12-ds.wait button{background:rgba(255,255,255,.07);color:var(--muted)}
 .w12-ds.wait{opacity:.75}.w12-ds.wait>i{background:transparent;border:2px solid var(--dc)}
 .rtf-dir{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;min-width:90px}.rtf-dir i{width:8px;height:8px;border-radius:50%;background:var(--dc)}
+
+/* Launch PRO: подробный таймлайн (как в Miro) */
+body.pro .tl-head{height:60px!important;background:#121214;position:sticky;top:0;z-index:4}
+.tlh-top{position:absolute;left:0;right:0;top:0;height:30px;border-bottom:1px solid var(--line)}
+.tlh-low{position:absolute;left:0;right:0;top:30px;height:30px}
+.tlh-w{position:absolute;top:0;height:30px;display:flex;align-items:center;gap:8px;padding:0 10px;box-sizing:border-box;border-left:1px solid var(--line-strong);white-space:nowrap;overflow:hidden}
+.tlh-w b{font-size:12px;font-weight:700;color:var(--ink)}.tlh-w small{font-size:11px;color:var(--muted)}
+.tlh-w.cyc.odd{background:rgba(255,255,255,.025)}.tlh-w.now b{color:#fff}.tlh-w.now{box-shadow:inset 0 -2px 0 #F2F2F4}
+.tlh-d{position:absolute;top:0;height:30px;display:flex;align-items:center;justify-content:center;gap:3px;font-size:11.5px;color:var(--muted);font-variant-numeric:tabular-nums;box-sizing:border-box}
+.tlh-d i{font-style:normal;font-size:10px;text-transform:uppercase;opacity:.7}.tlh-d.wk{color:color-mix(in srgb,var(--muted) 60%,transparent)}
+.tlh-d.sparse{justify-content:flex-start;padding-left:4px;border-left:1px solid var(--line)}
+.tlh-d.now{color:#0E0E10;font-weight:700}.tlh-d.now::before{content:'';position:absolute;inset:4px 3px;border-radius:7px;background:#F2F2F4;z-index:-1}
+.tlh-d.now{z-index:1}
+.tlg-band{position:absolute;top:0;bottom:0;background:rgba(255,255,255,.018);pointer-events:none}
+.tlg-l{position:absolute;top:0;bottom:0;width:1px;background:rgba(255,255,255,.035);pointer-events:none}.tlg-l.mon{background:rgba(255,255,255,.09)}
+body.pro .tl-today{width:2px!important;background:#F2F2F4!important;opacity:.9!important;z-index:2}
+body.pro .tl-today::before{content:'Сегодня';position:absolute;top:4px;left:50%;transform:translateX(-50%);padding:2px 7px;border-radius:6px;background:#F2F2F4;color:#0E0E10;font-size:10.5px;font-weight:700;white-space:nowrap}
+.tlz{display:flex;align-items:center;gap:8px;margin:0 0 12px;flex-wrap:wrap}
+.tlz-seg{display:inline-flex;padding:3px;gap:2px;border-radius:11px;border:1px solid var(--line);background:var(--surface)}
+.tlz-seg button{font:inherit;font-size:12.5px;font-weight:600;padding:6px 12px;border:0;border-radius:8px;background:transparent;color:var(--muted);cursor:pointer}
+.tlz-seg button[aria-pressed="true"]{background:#F2F2F4;color:#0E0E10}
+.tlz-zoom{display:inline-flex;align-items:center;gap:2px;padding:3px;border-radius:11px;border:1px solid var(--line);background:var(--surface)}
+.tlz-zoom button{width:30px;height:30px;border:0;border-radius:8px;background:transparent;color:var(--ink);font-size:16px;cursor:pointer}.tlz-zoom button:hover{background:rgba(255,255,255,.06)}
+.tlz-zoom b{min-width:48px;text-align:center;font-size:12px;font-weight:600;color:var(--muted);font-variant-numeric:tabular-nums}
+.tlz-today{font:inherit;font-size:12.5px;font-weight:600;height:38px;padding:0 14px;border-radius:11px;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer}
+body.pro .tl-lbls{background:#121214}
+
+body.pro .tl.compact .tl-task.tl-dk .dept-tile{display:inline-grid!important;--ts:18px!important;border-radius:5px}
+body.pro .tl.compact .tl-task.tl-dk:hover .tlp-t{display:inline-flex!important;position:relative;z-index:5}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="/config.js"></script>
@@ -4209,7 +4238,7 @@ function ctTimelineHtml(p, s){
   const days = Array.from({ length:nd }, (_, i) => addDays(from, i));
   const k = x => x.done ? 'done' : x.due_date < t0 ? 'red' : x.due_date <= addDays(t0, 1) ? 'yellow' : 'green';
   return tlZoomBar() + `<div class="tl ct-tl${compact ? ' compact' : ''}" aria-label="Таймлайн публикаций">
-    <div class="tl-lbls" style="padding-top:34px">${lanes.map(l => `<div class="tl-lbl" style="height:${l.h}px"><b class="ct-tl-n ct-k-${l.k}"><span class="ct-mk-i">${l.ico}</span>${l.name}</b><small>${l.items.filter(x => x.done).length} из ${l.items.length} опубликовано</small></div>`).join('')}</div>
+    <div class="tl-lbls" style="padding-top:${TL_HEAD_H()}px">${lanes.map(l => `<div class="tl-lbl" style="height:${l.h}px"><b class="ct-tl-n ct-k-${l.k}"><span class="ct-mk-i">${l.ico}</span>${l.name}</b><small>${l.items.filter(x => x.done).length} из ${l.items.length} опубликовано</small></div>`).join('')}</div>
     <div class="tl-scroll"><div class="tl-in" style="width:${W}px">
       <div class="tl-head">${tlHead(days, from, DW, t0)}</div>
       <div class="tl-body" style="height:${y}px">${tlShade(days, from, DW)}
@@ -7414,12 +7443,45 @@ const TL_ZOOM = [4, 7, 12, 20, 34, 52, 80];
 const TL_ZNAME = ['Квартал', 'Квартал', 'Месяц', 'Месяц', 'Неделя', 'Дни', 'Дни подробно'];
 const tlZ = () => { const z = ui.tlZoom ?? 4; return Math.max(0, Math.min(TL_ZOOM.length - 1, z)); };
 const tlDW = () => TL_ZOOM[tlZ()];
-const tlZoomBar = () => '';   // панели масштаба нет (по просьбе): масштаб — Ctrl/⌘ + колёсико, к сегодняшнему дню таймлайн прокручивается сам
+const TL_HEAD_H = () => PRO ? 60 : 34;
+// Launch PRO: панель масштаба как в Miro — виды «Дни / Недели / Месяц / Квартал», «−» «+», «Сегодня»
+const TL_VIEWS = [['Дни', 5], ['Недели', 4], ['Месяц', 2], ['Квартал', 0]];
+const tlZoomBar = () => !PRO ? '' : `<div class="tlz" role="toolbar" aria-label="Масштаб таймлайна">
+  <span class="tlz-seg">${TL_VIEWS.map(([l, z]) => `<button type="button" data-tlzset="${z}" aria-pressed="${tlZ() === z}">${l}</button>`).join('')}</span>
+  <span class="tlz-zoom"><button type="button" data-tlzoom="-1" aria-label="Мельче" title="Мельче (Ctrl/⌘ + колёсико)">−</button><b>${Math.round(tlDW() / TL_ZOOM[4] * 100)}%</b><button type="button" data-tlzoom="1" aria-label="Крупнее" title="Крупнее (Ctrl/⌘ + колёсико)">+</button></span>
+  <button type="button" class="tlz-today" data-tltoday>Сегодня</button></div>`;   // панели масштаба нет (по просьбе): масштаб — Ctrl/⌘ + колёсико, к сегодняшнему дню таймлайн прокручивается сам
 // шапка дней: на крупном масштабе — каждый день, на мелком — понедельники и начало месяца
-const tlHead = (days, from, DW, t0) => days.map(d => { const dt = parse(d); const g = dt.getDay(), wk = g === 0 || g === 6; const first = dt.getDate() === 1 || d === from;
+const tlHead = (days, from, DW, t0) => PRO ? tlHeadPro(days, from, DW, t0) : days.map(d => { const dt = parse(d); const g = dt.getDay(), wk = g === 0 || g === 6; const first = dt.getDate() === 1 || d === from;
   const show = DW >= 20 || (DW >= 7 ? g === 1 : dt.getDate() === 1 || dt.getDate() === 15) || first || d === t0;
   return show ? `<span class="tl-d${wk ? ' wk' : ''}${d === t0 ? ' now' : ''}${DW < 20 ? ' sparse' : ''}" style="left:${diffDays(d, from) * DW}px">${first && DW >= 20 ? `<em>${dt.toLocaleDateString('ru-RU', { month:'short' })}</em>` : ''}${DW >= 20 ? dt.getDate() : dt.getDate() + (DW >= 7 ? ' ' + dt.toLocaleDateString('ru-RU', { month:'short' }).replace('.', '') : '')}</span>` : ''; }).join('');
-const tlShade = (days, from, DW) => DW < 7 ? '' : days.map(d => { const g = parse(d).getDay(); return g === 0 || g === 6 ? `<i class="tl-wk" style="left:${diffDays(d, from) * DW}px;width:${DW}px"></i>` : ''; }).join('');
+const tlShade = (days, from, DW) => PRO ? tlGridPro(days, from, DW) : DW < 7 ? '' : days.map(d => { const g = parse(d).getDay(); return g === 0 || g === 6 ? `<i class="tl-wk" style="left:${diffDays(d, from) * DW}px;width:${DW}px"></i>` : ''; }).join('');
+const WD = ['вс', 'пн', 'вт', 'ср', 'чт', 'пт', 'сб'];
+// неделя общего цикла 12 недель для даты (1..12) или 0
+const tlCycWeek = d => { const c = typeof w12Common === 'function' ? w12Common() : ''; if (!c) return 0; const n = Math.floor(diffDays(d, c) / 7) + 1; return n >= 1 && n <= 12 ? n : 0; };
+function tlHeadPro(days, from, DW, t0){
+  const top = []; let i = 0;
+  // верхний ряд: недели цикла (или недели / месяцы вне цикла)
+  while (i < days.length){ const d = days[i]; const n = tlCycWeek(d); const dt = parse(d);
+    let j = i + 1; if (DW >= 7){ while (j < days.length && parse(days[j]).getDay() !== 1) j++; } else { while (j < days.length && parse(days[j]).getDate() !== 1) j++; }
+    const w = (j - i) * DW, end = days[j - 1];
+    const lbl = DW >= 7 ? (n ? `Неделя ${n}` : `Нед. ${fmt(d)}`) : dt.toLocaleDateString('ru-RU', { month:'long', year:'numeric' });
+    const sub = DW >= 7 && w > 150 ? `<small>${fmt(d)} – ${fmt(end)}</small>` : '';
+    top.push(`<span class="tlh-w${n ? ' cyc' : ''}${n && n % 2 ? ' odd' : ''}${d <= t0 && t0 <= end ? ' now' : ''}" style="left:${diffDays(d, from) * DW}px;width:${w}px">${w > 46 ? `<b>${esc(lbl)}</b>${sub}` : ''}</span>`); i = j; }
+  // нижний ряд: дни (на мелком масштабе — понедельники / начало месяца)
+  const low = days.map(d => { const dt = parse(d), g = dt.getDay(), wk = g === 0 || g === 6;
+    const show = DW >= 20 || (DW >= 7 ? g === 1 : dt.getDate() === 1 || dt.getDate() === 15);
+    if (!show) return ''; const lab = DW >= 34 ? `<i>${WD[g]}</i>${dt.getDate()}` : DW >= 20 ? dt.getDate() : `${dt.getDate()} ${dt.toLocaleDateString('ru-RU', { month:'short' }).replace('.', '')}`;
+    return `<span class="tlh-d${wk ? ' wk' : ''}${d === t0 ? ' now' : ''}${DW < 20 ? ' sparse' : ''}" style="left:${diffDays(d, from) * DW}px;width:${DW >= 20 ? DW : 60}px">${lab}</span>`; }).join('');
+  return `<div class="tlh-top">${top.join('')}</div><div class="tlh-low">${low}</div>`;
+}
+// сетка: недели цикла чередуются фоном, линии понедельников заметнее, дни — тонкие, выходные затенены
+function tlGridPro(days, from, DW){
+  return days.map(d => { const dt = parse(d), g = dt.getDay(), x = diffDays(d, from) * DW; const n = tlCycWeek(d); let h = '';
+    if (n && n % 2 && g === 1) h += `<i class="tlg-band" style="left:${x}px;width:${7 * DW}px"></i>`;
+    if (DW >= 7 && (g === 0 || g === 6)) h += `<i class="tl-wk" style="left:${x}px;width:${DW}px"></i>`;
+    if (g === 1) h += `<i class="tlg-l mon" style="left:${x}px"></i>`; else if (DW >= 20) h += `<i class="tlg-l" style="left:${x}px"></i>`;
+    return h; }).join('');
+}
 // подпись задачи: название, отдел (иконка), ответственный, срок
 const tlWho = (p, s, x) => { const t = taskFor(p.id, s.id, x.id); const w = x.cycle ? contentWho(p, s, x, t) : whoId(p, s, t); return w ? short(w) : ''; };
 function tlScrollToday(){ requestAnimationFrame(() => app.querySelectorAll('.tl-scroll').forEach(sc => { const t = sc.querySelector('.tl-today'); if (t) sc.scrollLeft = Math.max(0, parseFloat(t.style.left) - sc.clientWidth / 3); })); }
@@ -7430,6 +7492,7 @@ function tlSetZoom(z){
 }
 document.addEventListener('click', e => {
   const z = e.target.closest?.('[data-tlzoom]'); if (z){ tlSetZoom(tlZ() + Number(z.dataset.tlzoom)); return; }
+  const zs = e.target.closest?.('[data-tlzset]'); if (zs){ tlSetZoom(Number(zs.dataset.tlzset)); return; }
   if (e.target.closest?.('[data-tltoday]')) tlScrollToday();
   if (e.target.closest?.('[data-infomode="timeline"], [data-ctmode="timeline"]')) tlScrollToday();
 });
@@ -7445,6 +7508,7 @@ function timelineHtml(p){
   const kds = kdList(p).map(k => k.d);
   let from = [addDays(t0, -7), ...dated, ...starts, ...kds].sort()[0], to = [addDays(t0, 21), ...dated, ...kds, ...(p.deadline && (p.goalName || p.goalSet) ? [p.deadline] : [])].sort().at(-1);
   from = addDays(from, -1); to = addDays(to, 2);
+  if (PRO && typeof w12Common === 'function' && w12Common()){ const c0 = w12Common(), c1 = addDays(c0, 83); if (c0 < from) from = c0; if (c1 > to) to = c1; }   // Launch PRO: на шкале весь цикл 12 недель
   const DW = tlDW(), compact = DW < 12; const nd = diffDays(to, from) + 1; const W = nd * DW;
   const xOf = d => diffDays(d, from) * DW + DW / 2;
   // раскладка: в строке этапа задачи по своим дорожкам, чтобы подписи не налезали
@@ -7463,7 +7527,7 @@ function timelineHtml(p){
   const shade = tlShade(days, from, DW);
   const k = i => i.done ? 'done' : i.due < t0 ? 'red' : i.due <= addDays(t0, 1) ? 'yellow' : 'green';
   return tlZoomBar() + `<div class="tl${compact ? ' compact' : ''}" aria-label="Таймлайн задач">
-    <div class="tl-lbls" style="padding-top:34px">${lanes.map(l => `<div class="tl-lbl tl-dlbl" style="height:${l.h}px;--kh:${kbHue(l.v.s.name)}"><b class="dept-h">${deptIco(l.v.s.name)}<span>${esc(l.v.s.name)}<small>${l.placed.length} ${plural(l.placed.length, 'задача', 'задачи', 'задач')}</small></span></b></div>`).join('')}</div>
+    <div class="tl-lbls" style="padding-top:${TL_HEAD_H()}px">${lanes.map(l => `<div class="tl-lbl tl-dlbl" style="height:${l.h}px;--kh:${kbHue(l.v.s.name)}"><b class="dept-h">${deptIco(l.v.s.name)}<span>${esc(l.v.s.name)}<small>${l.placed.length} ${plural(l.placed.length, 'задача', 'задачи', 'задач')}</small></span></b></div>`).join('')}</div>
     <div class="tl-scroll"><div class="tl-in" style="width:${W}px">
       <div class="tl-head">${head}</div>
       <div class="tl-body" style="height:${H}px">${shade}
@@ -8398,6 +8462,7 @@ function togetherHtml(everything){
   const fins = boards.filter(p => p.deadline && (p.goalName || p.goalSet)).map(p => p.deadline);
   let from = [addDays(t0, -7), ...dated, ...starts, ...kds.map(k => k.d), ...fins].sort()[0], to = [addDays(t0, 21), ...dated, ...kds.map(k => k.d), ...fins].sort().at(-1);
   from = addDays(from, -1); to = addDays(to, 2);
+  if (PRO && typeof w12Common === 'function' && w12Common()){ const c0 = w12Common(), c1 = addDays(c0, 83); if (c0 < from) from = c0; if (c1 > to) to = c1; }   // Launch PRO: на шкале весь цикл 12 недель
   const DW = tlDW(), compact = DW < 12; const nd = diffDays(to, from) + 1, W = nd * DW; const xOf = d => diffDays(d, from) * DW + DW / 2;
   let y = 0; const lanes = per.map(b => {
     const items = b.items.filter(i => i.due).sort((a, z) => a.due.localeCompare(z.due)); const rowsEnd = [];
@@ -8412,7 +8477,7 @@ function togetherHtml(everything){
   return `<div class="tg">
     ${everything ? '' : `<div class="tg-pick"><span class="hint">Площадки на шкале:</span>${all.map(p => `<button class="tg-chip" data-tgp="${p.id}" aria-pressed="${sel.includes(p.id)}" style="--bc:${tgColor(p)}"><i></i>${esc(p.name)}</button>`).join('')}</div>`}
     ${tlZoomBar()}${boards.length > 1 ? `<div class="tg-legend">${boards.map(p => `<span style="--bc:${tgColor(p)}"><em class="tgp-b">${esc(tgShort(p))}</em>${esc(p.name)} · ${per.reduce((n, l) => n + l.items.filter(i => i.p === p && i.due).length, 0)}</span>`).join('')}</div>` : ''}<div class="tl tg-tl${compact ? ' compact' : ''}" aria-label="Таймлайн площадок вместе">
-      <div class="tl-lbls" style="padding-top:34px">${lanes.map(l => `<div class="tl-lbl tl-dlbl" style="height:${l.h}px;--kh:${kbHue(l.name)}"><b class="dept-h">${deptIco(l.name)}<span>${esc(l.name)}<small>${l.placed.length} ${plural(l.placed.length, 'задача', 'задачи', 'задач')}</small></span></b></div>`).join('')}</div>
+      <div class="tl-lbls" style="padding-top:${TL_HEAD_H()}px">${lanes.map(l => `<div class="tl-lbl tl-dlbl" style="height:${l.h}px;--kh:${kbHue(l.name)}"><b class="dept-h">${deptIco(l.name)}<span>${esc(l.name)}<small>${l.placed.length} ${plural(l.placed.length, 'задача', 'задачи', 'задач')}</small></span></b></div>`).join('')}</div>
       <div class="tl-scroll"><div class="tl-in" style="width:${W}px">
         <div class="tl-head">${head}</div>
         <div class="tl-body" style="height:${H}px">${shade}
