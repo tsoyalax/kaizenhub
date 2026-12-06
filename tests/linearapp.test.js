@@ -92,6 +92,11 @@ const md = `# План
   rowAt(0).dispatchEvent(new w.MouseEvent('click', { bubbles:true, metaKey:true })); rowAt(1).dispatchEvent(new w.MouseEvent('click', { bubbles:true, metaKey:true }));
   assert.equal(app.ui.pick.size, 2); assert.ok(w.document.querySelector('.bulk')); ok('⌘-клик выбирает задачи, появляется панель действий');
   app.ui.pick.clear(); app.palette(); assert.ok(w.document.querySelectorAll('.pal').length); w.document.querySelector('.scrim')?.remove(); ok('меню команд ⌘K открывается');
+  // срок: своё окно выбора даты
+  app.openIssue(iss.id); w.document.querySelector('[data-duepick]').click(); assert.ok(w.document.getElementById('dpop')); ok('срок открывает окно с календарём');
+  const dd = w.document.querySelector('#dpop .dg button:not(.o)').dataset.dp; w.document.querySelector(`#dpop .dg [data-dp="${dd}"]`).click();
+  assert.equal(iss.due, dd); assert.ok(!w.document.getElementById('dpop')); ok('выбор дня ставит срок и закрывает окно');
+  app.ui.sel = null; app.render();
   // агент: Claude подменён, инструменты меняют данные, «Отменить» возвращает
   const tgt = S.issues.find(i => i.status === 'backlog'), key = app.issueKey(tgt), n0 = S.issues.length; let step = 0, sent = null;
   w.kzAgentTransport = async msgs => { sent = msgs; return step++ === 0

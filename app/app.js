@@ -9,6 +9,7 @@ const uid = () => Math.random().toString(36).slice(2, 10);
 const pad = n => String(n).padStart(2, '0');
 const iso = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 const today = () => iso(new Date());
+const CAL_ICO = '<svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.2"><rect x="1.5" y="2.5" width="11" height="10" rx="2"/><path d="M1.5 5.5h11M4.5 1v3M9.5 1v3"/></svg>';
 const parse = s => { const [y, m, d] = String(s).split('-').map(Number); return new Date(y, m - 1, d); };
 const addDays = (s, n) => { const d = parse(s); d.setDate(d.getDate() + n); return iso(d); };
 const diff = (a, b) => Math.round((parse(a) - parse(b)) / 864e5);
@@ -472,7 +473,7 @@ function drawer(){
       <hr>
       <div class="prop"><span>Метки</span><div class="pv labs">${(i.labels || []).map(labById).filter(Boolean).map(l => `<span class="chip lab"><span class="dot" style="background:${l.color}"></span>${esc(l.name)}<button class="x" data-labdel="${l.id}" aria-label="Убрать метку">×</button></span>`).join('')}<label class="chip add">＋<select data-labadd="${i.id}" aria-label="Добавить метку"><option value="">Добавить метку</option>${(S.labels || []).filter(l => !(i.labels || []).includes(l.id)).map(l => `<option value="${l.id}">${esc(l.name)}</option>`).join('')}<option value="_new">Новая метка…</option></select></label></div></div>
       ${sel('wk', [[0, 'Не в неделе'], ...Array.from({ length:12 }, (_, k) => [k + 1, `Неделя ${k + 1} · ${fmt(weekStart(k + 1))}`])], +i.wk || 0, 'Неделя')}
-      <div class="prop"><span>Срок</span><label class="pv"><b class="${i.due ? '' : 'mut'}">${i.due ? fmt(i.due) : 'Без срока'}</b><input type="date" data-set="due" data-id="${i.id}" value="${i.due || ''}"></label></div>
+      <div class="prop"><span>Срок</span><button type="button" class="pv" data-duepick="${i.id}"><span class="ico">${CAL_ICO}</span><b class="${i.due ? (i.due < today() && i.status !== 'done' ? 'late' : '') : 'mut'}">${i.due ? fmt(i.due) : 'Без срока'}</b></button></div>
       <hr>
       ${sel('dir', S.dirs.map(x => [x.id, x.name, `<span class="dot" style="background:${dirColor(x)}"></span>`]), i.dir, 'Направление')}
       ${sel('proj', [['', 'Без блока'], ...(d?.projects || []).map(x => [x.id, x.name])], i.proj || '', 'Блок')}
@@ -495,6 +496,29 @@ function bulkBar(){
     <button class="tbtn gh danger" data-bulkdel>Удалить</button><button class="tbtn gh" data-bulkclr aria-label="Снять выбор">✕</button></div>`);
 }
 function togglePick(id){ if (ui.pick.has(id)) ui.pick.delete(id); else ui.pick.add(id); render(); }
+// выбор срока как в Linear: быстрые варианты + календарь, окно всегда целиком на экране
+const MONN = ['Январь','Февраль','Март','Апрель','Май','Июнь','Июль','Август','Сентябрь','Октябрь','Ноябрь','Декабрь'];
+function closeDatePop(){ document.getElementById('dpop')?.remove(); }
+function datePop(anchor, cur, onPick){
+  closeDatePop(); const el = document.createElement('div'); el.id = 'dpop'; el.className = 'dpop'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', 'Срок');
+  const t0 = parse(today()), add = n => { const d = new Date(t0); d.setDate(d.getDate() + n); return iso(d); }, dow = (t0.getDay() + 6) % 7;
+  const quick = [['Сегодня', today()], ['Завтра', add(1)], ...(dow < 5 ? [['Конец недели', add(6 - dow)]] : []), ['Следующая неделя', add(7 - dow)], ['Через 2 недели', add(14)]];
+  let m = cur ? parse(cur) : new Date(t0); m = new Date(m.getFullYear(), m.getMonth(), 1);
+  const paint = () => { const first = new Date(m), off = (first.getDay() + 6) % 7, days = []; const st = new Date(first); st.setDate(1 - off);
+    for (let k = 0; k < 42; k++){ const d = new Date(st); d.setDate(st.getDate() + k); days.push(d); }
+    el.innerHTML = `<div class="dq">${quick.map(([l, v]) => `<button type="button" data-dp="${v}"><span>${l}</span><small>${fmt(v)}</small></button>`).join('')}</div>
+      <div class="dc"><div class="dh"><b>${MONN[m.getMonth()]} ${m.getFullYear()}</b><button type="button" data-dm="-1" aria-label="Прошлый месяц">‹</button><button type="button" data-dm="1" aria-label="Следующий месяц">›</button></div>
+      <div class="dg">${['Пн','Вт','Ср','Чт','Пт','Сб','Вс'].map(x => `<i>${x}</i>`).join('')}${days.map(d => { const v = iso(d); return `<button type="button" data-dp="${v}" class="${d.getMonth() !== m.getMonth() ? 'o' : ''}${v === today() ? ' t' : ''}${v === cur ? ' on' : ''}">${d.getDate()}</button>`; }).join('')}</div></div>
+      ${cur ? '<button type="button" class="dx" data-dp="">Убрать срок</button>' : ''}`; };
+  paint(); document.body.appendChild(el);
+  const r = anchor.getBoundingClientRect(), W = el.offsetWidth, H = el.offsetHeight, vw = innerWidth, vh = innerHeight;
+  el.style.left = Math.max(8, Math.min(r.left, vw - W - 8)) + 'px';
+  el.style.top = (r.bottom + 4 + H > vh - 8 ? Math.max(8, r.top - H - 4) : r.bottom + 4) + 'px';
+  el.addEventListener('click', e => { e.stopPropagation(); const b = e.target.closest('button'); if (!b) return;
+    if (b.dataset.dm){ m.setMonth(m.getMonth() + +b.dataset.dm); return paint(); }
+    if (b.dataset.dp != null){ closeDatePop(); onPick(b.dataset.dp); } });
+  setTimeout(() => document.addEventListener('mousedown', function off(e){ if (!el.contains(e.target)){ closeDatePop(); document.removeEventListener('mousedown', off); } }), 0);
+}
 // меню команд ⌘K: переходы, действия и поиск задач в одном окне
 function palette(){
   const n = ui.wkSel || defWeek(); const cur = S.issues.find(i => i.id === ui.sel);
@@ -542,13 +566,14 @@ function newIssueModal(pre = {}){
       <label class="pick"><span class="dot" style="background:${dirColor(d)}"></span>${esc(d.name)}<select data-nv="dir">${S.dirs.map(x => `<option value="${x.id}" ${v.dir === x.id ? 'selected' : ''}>${esc(x.name)}</option>`).join('')}</select></label>
       <label class="pick">${esc(projById(v.proj)?.name || 'Блок')}<select data-nv="proj"><option value="">Без блока</option>${(d.projects || []).map(p => `<option value="${p.id}" ${v.proj === p.id ? 'selected' : ''}>${esc(p.name)}</option>`).join('')}</select></label>
       <label class="pick">${+v.wk ? `Неделя ${v.wk}` : 'Неделя'}<select data-nv="wk"><option value="0">Не в неделе</option>${Array.from({ length:12 }, (_, k) => `<option value="${k + 1}" ${+v.wk === k + 1 ? 'selected' : ''}>Неделя ${k + 1}</option>`).join('')}</select></label>
-      <label class="pick">${v.due ? fmt(v.due) : 'Срок'}<input type="date" data-nv="due" value="${v.due}"></label>`; };
+      <button type="button" class="pick" data-nvdue>${CAL_ICO}${v.due ? fmt(v.due) : 'Срок'}</button>`; };
   modal(`<form class="modal" data-newf><div class="mh"><span class="dot" style="background:${dirColor(d0)}"></span>${esc(d0.key)} › Новая задача</div>
     <div class="mb"><input class="big" name="t" placeholder="Название задачи" required autocomplete="off"><textarea name="d" placeholder="Описание…"></textarea></div>
     <div class="chips" data-chips>${chips()}</div>
     <div class="mf"><label style="display:flex;align-items:center;gap:6px;color:var(--tx2);font-size:12px"><input type="checkbox" name="more"> Ещё одну</label><span class="sp"></span><button type="button" class="tbtn gh" data-cancel>Отмена</button><button class="tbtn pri">Создать <kbd style="color:#dfe2ff;border-color:rgba(255,255,255,.3)">⌘↵</kbd></button></div></form>`, m => {
     m.querySelector('[name=t]').focus();
     m.addEventListener('change', e => { const k = e.target.dataset.nv; if (!k) return; v[k] = e.target.value; if (k === 'dir') v.proj = ''; m.querySelector('[data-chips]').innerHTML = chips(); });
+    m.addEventListener('click', e => { const b = e.target.closest('[data-nvdue]'); if (b) datePop(b, v.due, x => { v.due = x; m.querySelector('[data-chips]').innerHTML = chips(); }); });
     m.addEventListener('submit', e => { e.preventDefault(); const t = m.querySelector('[name=t]').value.trim(); if (!t) return;
       const i = newIssue({ title:t, desc:m.querySelector('[name=d]').value.trim(), status:v.status, pri:+v.pri, who:v.who, dir:v.dir, proj:v.proj, wk:+v.wk, due:v.due });
       const more = m.querySelector('[name=more]').checked; save(); render(); toast(`${issueKey(i)} создана`);
@@ -670,6 +695,7 @@ function render(){
 const findSub = id => { for (const i of S.issues){ const s = (i.subs || []).find(x => x.id === id); if (s) return { i, s }; } return {}; };
 const findReg = id => { for (const d of S.dirs){ const r = (d.regular || []).find(x => x.id === id); if (r) return { d, r }; } return {}; };
 document.addEventListener('click', e => {
+  { const b = e.target.closest?.('[data-duepick]'); if (b){ const i = S.issues.find(x => x.id === b.dataset.duepick); if (i) datePop(b, i.due || '', v => { applyProp(i, 'due', v); commit(); }); return; } }
   const q = s => e.target.closest(s); let b;
   if (q('[data-scrim]') && e.target.matches('[data-scrim]')) return closeModal();
   if (q('[data-cancel]')) return closeModal();
@@ -774,7 +800,7 @@ document.addEventListener('keydown', e => {
   if (t.closest?.('[data-cmt]') && e.key === 'Enter' && (e.metaKey || e.ctrlKey)){ e.preventDefault(); t.closest('form').requestSubmit(); return; }
   if ((e.metaKey || e.ctrlKey) && (e.key === 'k' || e.key === 'л' || e.code === 'KeyK')){ e.preventDefault(); return palette(); }
   if ((e.metaKey || e.ctrlKey) && (e.key === 'j' || e.key === 'о' || e.code === 'KeyJ')){ e.preventDefault(); return window.kzAgent?.toggle(); }
-  if (e.key === 'Escape'){ if ($('#layer .scrim')) return closeModal(); if (ui.sel){ ui.sel = null; return render(); } if (ui.pick.size){ ui.pick.clear(); return render(); } }
+  if (e.key === 'Escape'){ if ($('#dpop')) return closeDatePop(); if ($('#layer .scrim')) return closeModal(); if (ui.sel){ ui.sel = null; return render(); } if (ui.pick.size){ ui.pick.clear(); return render(); } }
   if (typing || e.metaKey || e.ctrlKey || e.altKey || $('#layer .scrim')) return;
   const code = e.code;
   if (code === 'KeyC'){ e.preventDefault(); return newIssueModal(); }
