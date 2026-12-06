@@ -3819,6 +3819,32 @@ body.pro .tl-lbls{background:#121214}
 
 body.pro .tl.compact .tl-task.tl-dk .dept-tile{display:inline-grid!important;--ts:18px!important;border-radius:5px}
 body.pro .tl.compact .tl-task.tl-dk:hover .tlp-t{display:inline-flex!important;position:relative;z-index:5}
+
+/* Launch PRO: таймлайн-доска как в Miro */
+.tlp .tlp-tl{display:grid!important;grid-template-columns:230px minmax(0,1fr)!important;border:1px solid var(--line);border-radius:16px;overflow:hidden;background:#111113}
+.tlp .tl-lbls{border-right:1px solid var(--line);background:#141416}
+.tlp-lbl{display:flex;gap:12px;padding:16px 16px 0;box-sizing:border-box;border-bottom:1px solid var(--line)}
+.tlp-bar{flex:none;width:4px;border-radius:2px;background:var(--dc);align-self:stretch;margin-bottom:16px}
+.tlp-lbl b{display:block;font-size:14.5px;font-weight:700;color:var(--ink)}.tlp-lbl small{display:block;font-size:11.5px;color:var(--muted);margin-top:2px}
+.tlp-prog{display:block;width:150px;height:5px;border-radius:3px;background:rgba(255,255,255,.08);overflow:hidden;margin-top:10px}.tlp-prog i{display:block;height:100%;background:var(--dc)}
+.tlp-lane{position:absolute;left:0;right:0;border-bottom:1px solid var(--line);background:linear-gradient(90deg,color-mix(in srgb,var(--dc) 5%,transparent),transparent 40%)}
+.tlp-ln{position:sticky;display:inline-block;top:8px;margin-top:8px;font-size:10.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:color-mix(in srgb,var(--dc) 70%,#fff);opacity:.6}
+.tlc{position:absolute;z-index:3;display:grid;align-content:center;gap:2px;padding:0 10px 0 13px;box-sizing:border-box;text-align:left;font:inherit;color:#F1F1F3;cursor:pointer;overflow:hidden;
+  border-radius:10px;border:1px solid color-mix(in srgb,var(--dc) 45%,transparent);background:color-mix(in srgb,var(--dc) 20%,#17171A);box-shadow:0 4px 14px rgba(0,0,0,.35);transition:transform .12s,box-shadow .12s,border-color .12s}
+.tlc::before{content:'';position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--dc)}
+.tlc:hover{transform:translateY(-1px);border-color:var(--dc);box-shadow:0 8px 22px rgba(0,0,0,.5);z-index:6}
+.tlc-span{position:absolute;left:0;bottom:0;height:3px;background:var(--dc);opacity:.9}
+.tlc-t{font-size:12.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:flex;align-items:center;gap:6px}
+.tlc-m{display:flex;align-items:center;gap:6px;font-size:10.5px;color:color-mix(in srgb,var(--dc) 25%,#A3A3AC);white-space:nowrap;overflow:hidden}
+.tlc-m .dept-tile{--ts:14px!important;border-radius:4px;background:rgba(255,255,255,.08)!important;color:#C9C9CF!important}
+.tlc-who{padding:0 6px;border-radius:5px;background:rgba(255,255,255,.08);color:#E3E3E7}.tlc-d{opacity:.85}.tlc-pr{margin-left:auto;font-weight:700;color:#E3E3E7}
+.tlc-ok{font-style:normal;width:14px;height:14px;border-radius:50%;background:#2BD576;color:#0E0E10;font-size:10px;display:grid;place-items:center}
+.tlc-late{width:8px;height:8px;border-radius:50%;background:#E5484D;box-shadow:0 0 0 3px rgba(229,72,77,.25)}
+.tlc.done{opacity:.55}.tlc.done .tlc-t{text-decoration:line-through;text-decoration-color:rgba(255,255,255,.35)}
+.tlc.late{border-color:rgba(229,72,77,.6)}.tlc.soon{border-color:rgba(232,179,90,.6)}
+.tlp .tl-scroll{overflow-x:auto;scrollbar-width:thin}
+
+.tlp .tl-lbls{position:relative}.tlp .tl-lbls::before{content:'Направления';position:absolute;top:0;left:0;right:0;height:60px;display:flex;align-items:center;padding:0 16px;box-sizing:border-box;border-bottom:1px solid var(--line);font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="/config.js"></script>
@@ -8448,7 +8474,44 @@ const tgDir = p => p && typeof w12OfBoard === 'function' ? w12OfBoard(p.id)?.w |
 const tgShort = p => { const d = tgDir(p); return d ? w12Name(d).slice(0, 16) : (p?.name || '').trim().split(/\s+/)[0].slice(0, 12); };
 const tgColor = p => { const ds = w12Dirs().filter(w => w.start); const d = tgDir(p); if (d){ const i = ds.indexOf(d); return TG_COLORS[(i < 0 ? 0 : i) % TG_COLORS.length]; }
   const plain = infoBoards().filter(x => !tgDir(x)); const i = plain.findIndex(x => x.id === p?.id); return TG_COLORS[(ds.length + (i < 0 ? 0 : i)) % TG_COLORS.length]; };
+// Launch PRO: таймлайн как в Miro — дорожки по направлениям (у каждого свой цвет), задачи — карточки-полосы от начала до срока
+function tlProHtml(){
+  const t0 = today(); const boards = infoBoards().filter(p => p.state !== 'completed' && !w12Past(p));
+  const items = boards.flatMap(p => [...flowState(p).values()].filter(v => !isMaint(v.s)).flatMap(v => v.items.map(i => ({ ...i, s:v.s, p }))));
+  const groups = [...items.reduce((m, i) => { const d = tgDir(i.p); const key = d ? 'd:' + rtDirId(d) : 'p:' + i.p.id;
+    if (!m.has(key)) m.set(key, { key, name:d ? w12Name(d) : i.p.name, col:tgColor(i.p), items:[] }); m.get(key).items.push(i); return m; }, new Map()).values()];
+  const c0 = w12Common(); const dates = items.flatMap(i => [i.due, i.start].filter(Boolean));
+  let from = [addDays(t0, -7), ...dates, ...(c0 ? [c0] : [])].sort()[0], to = [addDays(t0, 21), ...dates, ...(c0 ? [addDays(c0, 83)] : [])].sort().at(-1);
+  from = addDays(from, -1); to = addDays(to, 2);
+  const DW = tlDW(); const nd = diffDays(to, from) + 1, W = nd * DW; const xOf = d => diffDays(d, from) * DW;
+  const ROW = 46, CARD = 40, MINW = DW >= 20 ? 168 : 150;
+  let y = 0; const lanes = groups.map(g => {
+    const dated = g.items.filter(i => i.due).sort((a, z) => (a.start || a.due).localeCompare(z.start || z.due)); const ends = [];
+    const placed = dated.map(i => { const sx = xOf(i.start || i.due), ex = xOf(i.due) + DW; const w = Math.max(ex - sx, MINW);
+      let r = ends.findIndex(e => e <= sx - 6); if (r < 0){ r = ends.length; ends.push(0); } ends[r] = sx + w; return { ...i, sx, w, bw:ex - sx, r }; });
+    const h = Math.max(96, Math.max(1, ends.length) * ROW + 44); const done = g.items.filter(i => i.done).length;
+    const lane = { ...g, top:y, h, placed, done, total:g.items.length, nodate:g.items.filter(i => !i.due && !i.done).length }; y += h; return lane; });
+  const H = Math.max(y, 120); const days = Array.from({ length:nd }, (_, i) => addDays(from, i));
+  const st = i => i.done ? 'done' : i.due < t0 ? 'late' : i.due <= addDays(t0, 1) ? 'soon' : '';
+  const card = (l, i) => { const t = taskFor(i.p.id, i.s.id, i.x.id); const who = tlWho(i.p, i.s, i.x); const pr = t ? taskProgress(t) : null;
+    return `<button class="tlc ${st(i)}" data-tgsub="${i.p.id}|${i.s.id}|${i.x.id}" style="--dc:${l.col};left:${i.sx}px;top:${l.top + 34 + i.r * ROW}px;width:${i.w}px;height:${CARD}px" title="${esc(i.x.name)} · ${esc(i.s.name)}${who ? ' · ' + esc(who) : ''} · ${i.start ? rangeTxt(i.start, i.due) : fmt(i.due)}">
+      ${i.bw < i.w ? `<i class="tlc-span" style="width:${Math.max(4, i.bw)}px"></i>` : ''}
+      <span class="tlc-t">${i.done ? '<em class="tlc-ok">✓</em>' : st(i) === 'late' ? '<em class="tlc-late"></em>' : ''}${esc(i.x.name)}</span>
+      <span class="tlc-m">${deptIco(i.s.name)}<span>${esc(i.s.name)}</span>${who ? `<span class="tlc-who">${esc(who)}</span>` : ''}<span class="tlc-d">${i.start ? rangeTxt(i.start, i.due) : fmt(i.due)}</span>${pr && pr.total ? `<span class="tlc-pr">${pr.n}/${pr.total}</span>` : ''}</span></button>`; };
+  return `<div class="tg tlp">${tlZoomBar()}
+    <div class="tl tlp-tl">
+      <div class="tl-lbls" style="padding-top:${TL_HEAD_H()}px">${lanes.map(l => `<div class="tlp-lbl" style="height:${l.h}px;--dc:${l.col}"><i class="tlp-bar"></i><div><b>${esc(l.name)}</b><small>${l.total} ${plural(l.total, 'задача', 'задачи', 'задач')}${l.nodate ? ` · без срока ${l.nodate}` : ''}</small>
+        <span class="tlp-prog"><i style="width:${l.total ? Math.round(l.done / l.total * 100) : 0}%"></i></span><small>${l.done} из ${l.total} готово</small></div></div>`).join('') || '<p class="hint" style="padding:16px">Задач со сроками пока нет</p>'}</div>
+      <div class="tl-scroll"><div class="tl-in" style="width:${W}px">
+        <div class="tl-head">${tlHeadPro(days, from, DW, t0)}</div>
+        <div class="tl-body" style="height:${H}px">${tlGridPro(days, from, DW)}
+          ${lanes.map(l => `<div class="tlp-lane" style="top:${l.top}px;height:${l.h}px;--dc:${l.col}"><span class="tlp-ln" style="left:8px">${esc(l.name)}</span></div>`).join('')}
+          <i class="tl-today" style="left:${xOf(t0) + DW / 2}px"></i>
+          ${lanes.flatMap(l => l.placed.map(i => card(l, i))).join('')}
+        </div></div></div></div></div>`;
+}
 function togetherHtml(everything){
+  if (PRO && everything) return tlProHtml();
   const all = infoBoards(); const t0 = today();
   let sel = everything ? all.filter(p => p.state !== 'completed').map(p => p.id) : (ui.tgSel || []).filter(id => all.some(p => p.id === id));
   if (!sel.length) sel = all.filter(p => p.state !== 'completed').map(p => p.id);
