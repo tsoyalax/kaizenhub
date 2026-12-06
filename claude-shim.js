@@ -594,6 +594,21 @@
     return body;
   };
 
+  // /app: число подписчиков аккаунтов (Telegram, YouTube, Instagram) через /api/metrics
+  var metrics = async function (accounts) {
+    await ensureSession();
+    var cur = await sb.auth.getSession();
+    var token = cur.data && cur.data.session ? cur.data.session.access_token : '';
+    var res;
+    try {
+      res = await fetch('/api/metrics', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token }, body: JSON.stringify({ accounts: accounts }) });
+    } catch (e) { throw { code: 'unavailable', message: 'Нет связи с сервером' }; }
+    var body = null;
+    try { body = await res.json(); } catch (e) { /* пустой ответ */ }
+    if (!res.ok) throw { code: (body && body.error && body.error.code) || 'unavailable', message: (body && body.error && body.error.message) || ('Ошибка ' + res.status) };
+    return body;
+  };
+
   /* ----------------------------------------------------------------- files */
   // Файлы карточек: закрытая корзина kz-files, ссылки на скачивание — временные (1 час)
   var BUCKET = 'kz-files', MAX_FILE = 50 * 1024 * 1024;
@@ -635,6 +650,7 @@
       if (name === 'db') return store;
       if (name === 'sample') return sample;
       if (name === 'agent') return agent;
+      if (name === 'metrics') return metrics;
       if (name === 'files') return files;
       return null;
     }
