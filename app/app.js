@@ -743,7 +743,7 @@ function drawer(){
       ${sel('proj', [['', 'Без блока'], ...(d?.projects || []).map(x => [x.id, x.name])], i.proj || '', 'Блок')}
       ${(d?.stages || []).length ? sel('st', [['', 'Без этапа'], ...d.stages.map(x => [x.id, x.name + (x.paused ? ' (пауза)' : '')])], i.st || '', 'Этап') : ''}
       <hr><button class="tbtn gh danger" data-idel="${i.id}">Удалить задачу</button></div></aside>`;
-  if (old) old.outerHTML = html; else L.insertAdjacentHTML('beforeend', html);
+  if (old){ const sc = $('.dr-main', old)?.scrollTop || 0; old.outerHTML = html.replace('<aside class="drawer"', '<aside class="drawer still"'); const m = $('.dr-main'); if (m) m.scrollTop = sc; } else L.insertAdjacentHTML('beforeend', html);
   const t = $('.dr-ttl'); if (t){ t.style.height = 'auto'; t.style.height = t.scrollHeight + 'px'; }
 }
 function openIssue(id){ ui.sel = id; ui.cur = id; render(); }
@@ -956,7 +956,7 @@ function closeWeekModal(n){
   const a = weekIssues(n); const dn = a.filter(i => i.status === 'done'); const open = a.filter(i => i.status !== 'done');
   const ms = S.dirs.filter(d => d.metric && d.status !== 'hold');
   modal(`<form class="modal" data-clf style="width:min(680px,94vw)"><div class="mh">Закрыть неделю ${n} · ${fmt(weekStart(n))} – ${fmt(weekEnd(n))}</div><div class="mb" style="max-height:60vh;overflow:auto">
-    <div style="display:flex;align-items:baseline;gap:12px;margin:6px 0 4px"><span class="big-n">${pct(dn.length, a.length)}%</span><span style="color:var(--tx2)">выполнено ${dn.length} из ${a.length}${S.weeks[n]?.goal ? ` · цель: ${esc(S.weeks[n].goal)}` : ''}</span></div>
+    <div style="display:flex;align-items:baseline;gap:12px;margin:6px 0 4px"><span class="big-n">${pct(dn.length, a.length)}%</span><span style="color:var(--tx2)">выполнено ${dn.length} из ${a.length}${a.some(isStrat) ? ` · стратегических ${dn.filter(isStrat).length} из ${a.filter(isStrat).length}` : ''}${S.weeks[n]?.goal ? ` · цель: ${esc(S.weeks[n].goal)}` : ''}</span></div>
     ${open.length ? `<h4 style="margin:14px 0 4px;font-size:12.5px;color:var(--tx2)">Не сделано — перенести на неделю ${Math.min(12, n + 1)}?</h4>${open.map(i => `<label class="cl-row"><input type="checkbox" name="carry" value="${i.id}" checked><span class="ico">${icoOf(i)}</span><span>${esc(i.title)}</span></label>`).join('')}` : ''}
     ${ms.length ? `<h4 style="margin:16px 0 4px;font-size:12.5px;color:var(--tx2)">Цифры целей на конец недели</h4>${ms.map(d => `<div class="cl-row"><span class="dot" style="background:${dirColor(d)}"></span><span>${esc(d.metric.name)} <small style="color:var(--tx3)">· ${esc(d.name)}</small></span><input name="m:${d.id}" inputmode="decimal" value="${metricNow(d.metric)}" style="width:110px;background:var(--panel);border:1px solid var(--line2);border-radius:6px;padding:4px 8px;outline:none"></div>`).join('')}` : ''}
     ${S.dirs.filter(d => d.status === 'active').length ? `<h4 style="margin:16px 0 4px;font-size:12.5px;color:var(--tx2)">Как идут направления</h4>${S.dirs.filter(d => d.status === 'active').map(d => `<div class="cl-row"><span class="dot" style="background:${dirColor(d)}"></span><span>${esc(d.name)}</span><select name="h:${d.id}" style="background:var(--panel);border:1px solid var(--line2);border-radius:6px;padding:4px 8px">${Object.entries(HEALTH).map(([k, v]) => `<option value="${k}" ${(lastUpd(d)?.health || 'on') === k ? 'selected' : ''}>${v[0]}</option>`).join('')}</select></div>`).join('')}` : ''}

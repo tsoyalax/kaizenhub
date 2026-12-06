@@ -58,6 +58,7 @@ kbd{font:11px var(--f);color:var(--tx3);border:1px solid var(--line2);border-rad
 .empty{padding:60px 20px;text-align:center;color:var(--tx2)}.empty h3{color:var(--tx);font-size:15px;margin:0 0 6px}.empty .acts{display:flex;gap:8px;justify-content:center;margin-top:16px}
 /* панель задачи */
 .drawer{position:fixed;top:0;right:0;bottom:0;width:min(760px,100vw);background:var(--panel);border-left:1px solid var(--line2);box-shadow:-20px 0 60px rgba(0,0,0,.45);z-index:40;display:grid;grid-template-columns:minmax(0,1fr) 280px;animation:slin .16s ease-out}
+.drawer.still{animation:none}
 @keyframes slin{from{transform:translateX(30px);opacity:0}}
 .dr-main{padding:16px 28px 40px;overflow:auto}.dr-side{border-left:1px solid var(--line);padding:16px 14px;overflow:auto;display:flex;flex-direction:column;gap:4px}
 .dr-top{display:flex;align-items:center;gap:8px;color:var(--tx3);font-size:12px;margin-bottom:14px}.dr-top .sp{flex:1}
@@ -65,7 +66,7 @@ kbd{font:11px var(--f);color:var(--tx3);border:1px solid var(--line2);border-rad
 .dr-desc{width:100%;border:0;background:none;color:var(--tx);outline:none;resize:vertical;min-height:90px;font-size:13.5px;line-height:1.6;padding:6px 0}
 .dr-desc::placeholder,.dr-ttl::placeholder{color:var(--tx3)}
 .subs h4{font-size:12px;color:var(--tx2);font-weight:500;margin:22px 0 6px;display:flex;align-items:center;gap:8px}
-.si{display:flex;align-items:center;gap:8px;padding:4px 6px;border-radius:6px}.si:hover{background:var(--hover)}
+.si{display:flex;flex-wrap:wrap;align-items:center;column-gap:8px;padding:4px 6px;border-radius:6px}.si>small{order:5;flex-basis:100%;padding-left:22px;font-size:11.5px;line-height:1.35;margin-top:-2px}.si .tx{min-width:0}.si:hover{background:var(--hover)}
 .si input[type=checkbox]{accent-color:var(--acc);width:14px;height:14px}.si .tx{flex:1;border:0;background:none;outline:none;padding:3px 0}
 .si.done .tx{color:var(--tx3);text-decoration:line-through}.si .x{opacity:0;border:0;background:none;color:var(--tx3)}.si:hover .x{opacity:1}
 .prop{display:grid;grid-template-columns:84px minmax(0,1fr);align-items:center;gap:6px;min-height:32px}
