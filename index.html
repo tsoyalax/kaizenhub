@@ -3845,6 +3845,11 @@ body.pro .tl.compact .tl-task.tl-dk:hover .tlp-t{display:inline-flex!important;p
 .tlp .tl-scroll{overflow-x:auto;scrollbar-width:thin}
 
 .tlp .tl-lbls{position:relative}.tlp .tl-lbls::before{content:'Направления';position:absolute;top:0;left:0;right:0;height:60px;display:flex;align-items:center;padding:0 16px;box-sizing:border-box;border-bottom:1px solid var(--line);font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+
+body.pro .tg-legend{display:none!important}
+.tlp-lbl.on{background:color-mix(in srgb,var(--dc) 10%,#141416)}.tlp-lbl.on b{color:#fff}.tlp-lbl.dim{opacity:.6}
+.tlp-lane.on{background:linear-gradient(90deg,color-mix(in srgb,var(--dc) 12%,transparent),color-mix(in srgb,var(--dc) 4%,transparent))}
+.tlc.dim{opacity:.45}.tlc.dim:hover{opacity:1}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="/config.js"></script>
@@ -7525,6 +7530,7 @@ document.addEventListener('click', e => {
 document.addEventListener('wheel', e => { if (!(e.ctrlKey || e.metaKey)) return; const sc = e.target.closest?.('.tl-scroll'); if (!sc) return; e.preventDefault();
   const now = Date.now(); if (now - (tlSetZoom.t || 0) < 180) return; tlSetZoom.t = now; tlSetZoom(tlZ() + (e.deltaY < 0 ? 1 : -1)); }, { passive:false });
 function timelineHtml(p){
+  if (PRO) return tlProHtml(p);   // Launch PRO: таймлайн всегда общий — строки-направления, открытое подсвечено
   // рилсы и отдел «Контент» в таймлайн не попадают — они в разделе «Контент»
   const st = flowState(p); // строки — только отделы, у которых есть задачи со сроком; пустые и «Ведение» не показываем
   const list = [...st.values()].filter(v => !isMaint(v.s)).filter(v => v.items.some(i => i.due)); const t0 = today();
@@ -8475,7 +8481,8 @@ const tgShort = p => { const d = tgDir(p); return d ? w12Name(d).slice(0, 16) : 
 const tgColor = p => { const ds = w12Dirs().filter(w => w.start); const d = tgDir(p); if (d){ const i = ds.indexOf(d); return TG_COLORS[(i < 0 ? 0 : i) % TG_COLORS.length]; }
   const plain = infoBoards().filter(x => !tgDir(x)); const i = plain.findIndex(x => x.id === p?.id); return TG_COLORS[(ds.length + (i < 0 ? 0 : i)) % TG_COLORS.length]; };
 // Launch PRO: таймлайн как в Miro — дорожки по направлениям (у каждого свой цвет), задачи — карточки-полосы от начала до срока
-function tlProHtml(){
+function tlProHtml(cur){
+  const hlKey = cur ? (tgDir(cur) ? 'd:' + rtDirId(tgDir(cur)) : 'p:' + cur.id) : '';
   const t0 = today(); const boards = infoBoards().filter(p => p.state !== 'completed' && !w12Past(p));
   const items = boards.flatMap(p => [...flowState(p).values()].filter(v => !isMaint(v.s)).flatMap(v => v.items.map(i => ({ ...i, s:v.s, p }))));
   const groups = [...items.reduce((m, i) => { const d = tgDir(i.p); const key = d ? 'd:' + rtDirId(d) : 'p:' + i.p.id;
@@ -8494,24 +8501,24 @@ function tlProHtml(){
   const H = Math.max(y, 120); const days = Array.from({ length:nd }, (_, i) => addDays(from, i));
   const st = i => i.done ? 'done' : i.due < t0 ? 'late' : i.due <= addDays(t0, 1) ? 'soon' : '';
   const card = (l, i) => { const t = taskFor(i.p.id, i.s.id, i.x.id); const who = tlWho(i.p, i.s, i.x); const pr = t ? taskProgress(t) : null;
-    return `<button class="tlc ${st(i)}" data-tgsub="${i.p.id}|${i.s.id}|${i.x.id}" style="--dc:${l.col};left:${i.sx}px;top:${l.top + 34 + i.r * ROW}px;width:${i.w}px;height:${CARD}px" title="${esc(i.x.name)} · ${esc(i.s.name)}${who ? ' · ' + esc(who) : ''} · ${i.start ? rangeTxt(i.start, i.due) : fmt(i.due)}">
+    return `<button class="tlc ${st(i)}${hlKey && l.key !== hlKey ? ' dim' : ''}" data-tgsub="${i.p.id}|${i.s.id}|${i.x.id}" style="--dc:${l.col};left:${i.sx}px;top:${l.top + 34 + i.r * ROW}px;width:${i.w}px;height:${CARD}px" title="${esc(i.x.name)} · ${esc(i.s.name)}${who ? ' · ' + esc(who) : ''} · ${i.start ? rangeTxt(i.start, i.due) : fmt(i.due)}">
       ${i.bw < i.w ? `<i class="tlc-span" style="width:${Math.max(4, i.bw)}px"></i>` : ''}
       <span class="tlc-t">${i.done ? '<em class="tlc-ok">✓</em>' : st(i) === 'late' ? '<em class="tlc-late"></em>' : ''}${esc(i.x.name)}</span>
       <span class="tlc-m">${deptIco(i.s.name)}<span>${esc(i.s.name)}</span>${who ? `<span class="tlc-who">${esc(who)}</span>` : ''}<span class="tlc-d">${i.start ? rangeTxt(i.start, i.due) : fmt(i.due)}</span>${pr && pr.total ? `<span class="tlc-pr">${pr.n}/${pr.total}</span>` : ''}</span></button>`; };
   return `<div class="tg tlp">${tlZoomBar()}
     <div class="tl tlp-tl">
-      <div class="tl-lbls" style="padding-top:${TL_HEAD_H()}px">${lanes.map(l => `<div class="tlp-lbl" style="height:${l.h}px;--dc:${l.col}"><i class="tlp-bar"></i><div><b>${esc(l.name)}</b><small>${l.total} ${plural(l.total, 'задача', 'задачи', 'задач')}${l.nodate ? ` · без срока ${l.nodate}` : ''}</small>
+      <div class="tl-lbls" style="padding-top:${TL_HEAD_H()}px">${lanes.map(l => `<div class="tlp-lbl${hlKey && l.key === hlKey ? ' on' : hlKey ? ' dim' : ''}" style="height:${l.h}px;--dc:${l.col}"><i class="tlp-bar"></i><div><b>${esc(l.name)}</b><small>${l.total} ${plural(l.total, 'задача', 'задачи', 'задач')}${l.nodate ? ` · без срока ${l.nodate}` : ''}</small>
         <span class="tlp-prog"><i style="width:${l.total ? Math.round(l.done / l.total * 100) : 0}%"></i></span><small>${l.done} из ${l.total} готово</small></div></div>`).join('') || '<p class="hint" style="padding:16px">Задач со сроками пока нет</p>'}</div>
       <div class="tl-scroll"><div class="tl-in" style="width:${W}px">
         <div class="tl-head">${tlHeadPro(days, from, DW, t0)}</div>
         <div class="tl-body" style="height:${H}px">${tlGridPro(days, from, DW)}
-          ${lanes.map(l => `<div class="tlp-lane" style="top:${l.top}px;height:${l.h}px;--dc:${l.col}"><span class="tlp-ln" style="left:8px">${esc(l.name)}</span></div>`).join('')}
+          ${lanes.map(l => `<div class="tlp-lane${hlKey && l.key === hlKey ? ' on' : ''}" style="top:${l.top}px;height:${l.h}px;--dc:${l.col}"><span class="tlp-ln" style="left:8px">${esc(l.name)}</span></div>`).join('')}
           <i class="tl-today" style="left:${xOf(t0) + DW / 2}px"></i>
           ${lanes.flatMap(l => l.placed.map(i => card(l, i))).join('')}
         </div></div></div></div></div>`;
 }
 function togetherHtml(everything){
-  if (PRO && everything) return tlProHtml();
+  if (PRO) return tlProHtml();
   const all = infoBoards(); const t0 = today();
   let sel = everything ? all.filter(p => p.state !== 'completed').map(p => p.id) : (ui.tgSel || []).filter(id => all.some(p => p.id === id));
   if (!sel.length) sel = all.filter(p => p.state !== 'completed').map(p => p.id);
