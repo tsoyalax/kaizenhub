@@ -19,11 +19,12 @@ const tick = () => new Promise(r => setTimeout(r, 0));
   assert(side.includes('План-факт') && side.includes('Производство') && side.includes('Направления')); ok('меню контента');
   for (const x of ['Дорожная карта', 'Таймлайн', 'Рейтинг', 'Команды', 'Агент', 'Импорт', '12 недель', 'Мои задачи', 'Цикл']) assert(!side.includes(x), x);
   ok('лишнего в меню нет');
-  assert($('#body').textContent.includes('Контент') && $('#body').textContent.includes('Подписчики')); ok('по умолчанию — план-факт');
+  assert($('#body').textContent.includes('Опубликовано') && !$('#body').textContent.includes('Подписчики')); ok('план-факт — только контент');
+  assert(side.includes('Аккаунты')); ok('аккаунты — отдельный раздел');
   assert(!/Цикл \d/.test($('#top').textContent)); ok('циклов нет — неделя');
 
   // KPI недели без направлений
-  click($('[data-kpi]')); change($('[data-kp="_"]'), '4'); click($('[data-ksave]'));
+  click($('[data-kpi]')); change($('[data-kv="_"]'), '4'); click($('[data-ksave]'));
   const ws = app.mondayOf(app.today()); assert.equal(app.planOf(ws).vid, 4); assert.equal(app.weekStats(ws).plan, 4); ok('KPI видео на неделю');
 
   // новый ролик через окно
@@ -43,27 +44,27 @@ const tick = () => new Promise(r => setTimeout(r, 0));
   click($('[data-newdir]')); const d = app.S.dirs[0]; assert.equal(d.name, 'VPN'); assert.equal(app.S.plan[d.id].vid, 4); assert(!app.S.plan._); ok('направление и перенос KPI');
 
   // аккаунт и подписчики
-  click($('[data-go="settings"]'));
+  click($('[data-go="acc"]'));
   const f = $(`[data-addacc="${d.id}"]`); f.elements.p.value = 'telegram'; f.elements.h.value = 'https://t.me/vpn_channel';
   f.dispatchEvent(new w.Event('submit', { bubbles:true, cancelable:true })); assert.equal(d.accounts.length, 1); assert.equal(d.accounts[0].handle, 'vpn_channel'); ok('аккаунт по ссылке');
   const acc = d.accounts[0];
   app.setReading(acc, 1000, 'manual', app.addDays(ws, -1)); app.setReading(acc, 1150, 'manual');
   assert.equal(app.subStats(ws, app.addDays(ws, 6), d.id).fact, 150); ok('прирост за неделю от цифры накануне');
-  click($('[data-go="pf"]')); click($('[data-kpi]')); change($(`[data-ks="${d.id}"]`), '200'); click($('[data-ksave]'));
+  click($('[data-kpi="subs"]')); change($(`[data-kv="${d.id}"]`), '200'); click($('[data-ksave]'));
   s = app.weekStats(ws, d.id); assert.equal(s.subPlan, 200); assert.equal(s.subFact, 150); ok('план-факт подписчиков');
-  assert($('#body').textContent.includes('@vpn_channel')); ok('аккаунт в план-факте');
+  assert($('#body').textContent.includes('@vpn_channel')); ok('аккаунт в разделе «Аккаунты»');
   const inp = $(`[data-accval="${acc.id}"]`); change(inp, '1300'); assert.equal(app.weekStats(ws, d.id).subFact, 300); ok('цифра вручную');
 
   // KPI только для одной недели
-  click($('[data-kpi]')); change($(`[data-kp="${d.id}"]`), '9'); $('input[name="ksc"][value="one"]').checked = true; click($('[data-ksave]'));
-  assert.equal(app.planOf(ws).vid, 9); assert.equal(app.planOf(app.addDays(ws, 7)).vid, 4); ok('KPI одной недели не трогает остальные');
+  click($('[data-go="pf"]')); click($('[data-kpi]')); change($(`[data-kv="${d.id}"]`), '9'); $('input[name="ksc"][value="one"]').checked = true; click($('[data-ksave]'));
+  assert.equal(app.planOf(ws).vid, 9); assert.equal(app.planOf(app.addDays(ws, 7)).vid, 4); assert.equal(app.planOf(ws).subs, 200); ok('KPI одной недели не трогает остальные и подписчиков');
 
   // автообновление через сервер
   const calls = []; app.setMetricsApi(async list => { calls.push(list); return { results:list.map(() => ({ followers:1500 })) }; });
   await app.pullMetrics(true); await tick();
   assert.equal(calls[0][0].handle, 'vpn_channel'); assert.equal(acc.log[acc.log.length - 1].v, 1500); assert.equal(acc.log[acc.log.length - 1].src, 'auto'); ok('автообновление подписчиков');
   app.setMetricsApi(async list => ({ results:list.map(() => ({ error:'not_configured' })) })); await app.pullMetrics(true);
-  assert.equal(acc.err, 'not_configured'); app.render(); assert($('#body').textContent.includes('автообновление не подключено')); ok('нет ключа — подсказка');
+  assert.equal(acc.err, 'not_configured'); app.ui.view = 'acc'; app.render(); assert($('#body').textContent.includes('автообновление не подключено')); ok('нет ключа — подсказка');
 
   // производство: доска и список
   click($('[data-go="prod"]')); assert.equal($$('.kcol').length, 6); ok('доска из 6 этапов');

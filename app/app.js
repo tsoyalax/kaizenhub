@@ -84,7 +84,7 @@ function delItem(id){ S.items = S.items.filter(i => i.id !== id); if (ui.sel ===
 
 // ---------- KPI недели ----------
 const planKeys = () => S.dirs.length ? S.dirs.map(d => d.id) : ['_'];
-const planOne = (ws, k) => { const own = S.weeks[ws]?.[k], def = S.plan[k] || {}; return { vid:+(own?.vid ?? def.vid) || 0, subs:+(own?.subs ?? def.subs) || 0 }; };
+const planOne = (ws, k) => { const own = S.weeks[ws]?.[k] || {}, def = S.plan[k] || {}; return { vid:+(own.vid ?? def.vid) || 0, subs:+(own.subs ?? def.subs) || 0 }; };
 const planOf = (ws, f = '') => (f ? [f] : planKeys()).reduce((s, k) => { const p = planOne(ws, k); return { vid:s.vid + p.vid, subs:s.subs + p.subs }; }, { vid:0, subs:0 });
 const light = (f, p) => p <= 0 ? 'n' : f / p >= 1 ? 'g' : f / p >= 0.8 ? 'y' : 'r';
 const VERD = { g:'Успеваем', y:'Немного отстаём', r:'Отстаём', n:'Плана нет' };
@@ -142,6 +142,7 @@ const I = {
   list:'<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M3 4h10M3 8h10M3 12h10"/></svg>',
   set:'<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><circle cx="8" cy="8" r="2.2"/><path d="M8 1.8v1.7M8 12.5v1.7M1.8 8h1.7M12.5 8h1.7M3.6 3.6l1.2 1.2M11.2 11.2l1.2 1.2M3.6 12.4l1.2-1.2M11.2 4.8l1.2-1.2"/></svg>',
   menu:'<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M2.5 4.5h11M2.5 8h11M2.5 11.5h11"/></svg>',
+  acc:'<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><circle cx="6" cy="5.5" r="2.5"/><path d="M1.5 13.5c.6-2.4 2.3-3.6 4.5-3.6s3.9 1.2 4.5 3.6"/><path d="M11 3.2a2.4 2.4 0 0 1 0 4.6M12.4 9.9c1.2.5 1.9 1.6 2.2 3.6"/></svg>',
   search:'<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><circle cx="7" cy="7" r="4.5"/><path d="m10.5 10.5 3 3"/></svg>',
 };
 function stIco(st){
@@ -167,7 +168,7 @@ function paintSide(){
   $('#side').className = 'side' + (ui.side ? ' open' : '');
   $('#side').innerHTML = `<div class="ws"><i>K</i>KaizenHub<span class="mut" style="font-weight:400;margin-left:2px">· Контент</span></div>
     <button class="newbtn" data-new>＋ Новый ролик <kbd>C</kbd></button>
-    ${nav('pf', I.pf, 'План-факт', w.plan ? `${w.pub}/${w.plan}` : '')}${nav('prod', I.prod, 'Производство', inWork || '')}
+    ${nav('pf', I.pf, 'План-факт', w.plan ? `${w.pub}/${w.plan}` : '')}${nav('prod', I.prod, 'Производство', inWork || '')}${nav('acc', I.acc, 'Аккаунты', w.subFact != null ? sgn(w.subFact) : '')}
     <div class="sh">Направления <button data-newdir title="Новое направление" aria-label="Новое направление">＋</button></div>
     ${S.dirs.map(d => `<button class="nav${ui.dir === d.id && ui.view !== 'settings' ? ' on' : ''}" data-dir="${d.id}"><span class="dot" style="background:${d.color};border-radius:50%;width:9px;height:9px"></span><span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(d.name)}</span><span class="cnt">${d.accounts.map(a => PLAT[a.platform]?.[1] || '').join(' ')}</span></button>`).join('')
       || '<div class="sync">Например: VPN, личный блог</div>'}
@@ -177,47 +178,48 @@ const topHtml = (title, extra = '') => `<button class="tbtn gh mtop" data-side a
 const dirBar = (right = '') => S.dirs.length ? `<div class="vbar"><span class="seg dsel"><button class="${!ui.dir ? 'on' : ''}" data-dsel="">Все направления</button>${S.dirs.map(d => `<button class="${ui.dir === d.id ? 'on' : ''}" data-dsel="${d.id}"><span class="ser-dot" style="background:${d.color}"></span>${esc(d.name)}</button>`).join('')}</span><span class="sp"></span>${right}</div>`
   : right ? `<div class="vbar"><span class="sp"></span>${right}</div>` : '';
 
-// ---------- план-факт ----------
+// ---------- общее для недель ----------
+const curWs = () => ui.ws || mondayOf(today());
+function weekNav(title, extra = ''){
+  const cur = mondayOf(today()), ws = curWs(), isCur = ws === cur;
+  const lab = isCur ? 'Эта неделя' : ws === addDays(cur, -7) ? 'Прошлая неделя' : ws === addDays(cur, 7) ? 'Следующая неделя' : '';
+  $('#top').innerHTML = topHtml(title, `<span class="wnav"><button class="tbtn gh" data-wk="-1" aria-label="Неделя назад">‹</button><b>${fmt(ws)} – ${fmt(addDays(ws, 6))}${lab ? ` · ${lab}` : ''}</b><button class="tbtn gh" data-wk="1" aria-label="Неделя вперёд">›</button>${isCur ? '' : '<button class="tbtn" data-wk="0">Сегодня</button>'}</span>${extra}`);
+}
+const tile = (lab, v, of, bar, sub = '') => `<div class="pf-k"><small>${lab}</small><div class="v">${v}${of != null ? `<span>из ${num(of)}</span>` : ''}</div>${bar != null ? `<div class="pbar"><i style="width:${bar}%"></i></div>` : ''}${sub ? `<em>${sub}</em>` : ''}</div>`;
+// недели для таблицы: с первой активности, 8 последних + следующая
+function weekRows(f, kind){
+  const cur = mondayOf(today()), ws = curWs();
+  const dates = kind === 'subs' ? accsOf(f).flatMap(a => a.log.map(r => r.d)) : S.items.filter(i => !f || i.dir === f).flatMap(i => [i.created, i.pub, i.shot]);
+  const w0 = mondayOf(dates.filter(Boolean).reduce((a, b) => a < b ? a : b, today())), out = [];
+  for (let k = -7; k <= 1; k++){ const s = addDays(cur, k * 7); if (s < w0 && s !== ws) continue; out.push(s); }
+  return out;
+}
+
+// ---------- план-факт (контент) ----------
 function viewPf(){
   if (ui.dir && !dirById(ui.dir)) ui.dir = '';
-  const cur = mondayOf(today()), ws = ui.ws || cur, f = ui.dir, w = weekStats(ws, f), isCur = ws === cur, past = ws < cur;
-  const lab = isCur ? 'Эта неделя' : ws === addDays(cur, -7) ? 'Прошлая неделя' : ws === addDays(cur, 7) ? 'Следующая неделя' : '';
-  $('#top').innerHTML = topHtml('План-факт', `<span class="wnav"><button class="tbtn gh" data-wk="-1" aria-label="Неделя назад">‹</button><b>${fmt(ws)} – ${fmt(w.we)}${lab ? ` · ${lab}` : ''}</b><button class="tbtn gh" data-wk="1" aria-label="Неделя вперёд">›</button>${isCur ? '' : '<button class="tbtn" data-wk="0">Сегодня</button>'}</span><button class="tbtn" data-kpi>KPI недели</button>`);
-  const tile = (lab, v, of, bar, sub = '') => `<div class="pf-k"><small>${lab}</small><div class="v">${v}${of != null ? `<span>из ${num(of)}</span>` : ''}</div>${bar != null ? `<div class="pbar"><i style="width:${bar}%"></i></div>` : ''}${sub ? `<em>${sub}</em>` : ''}</div>`;
+  const cur = mondayOf(today()), ws = curWs(), f = ui.dir, w = weekStats(ws, f), isCur = ws === cur, past = ws < cur;
+  weekNav('План-факт', '<button class="tbtn" data-kpi="vid">KPI недели</button>');
   const daysLeft = Math.max(1, 7 - w.el + (isCur ? 1 : 0));
-  const ctVerd = !w.plan ? '<button class="lnk" data-kpi>Задать KPI видео</button>' : w.left === 0 ? ltHtml('g', 'План недели выполнен') : past ? ltHtml(w.light, `Не добрали ${w.left}`) : w.el ? ltHtml(w.light) : ltHtml('n', 'Неделя впереди');
-  const ss = subStats(ws, w.we, f), hasAcc = ss.accs.length, subLeft = w.subPlan && w.subFact != null ? Math.max(0, w.subPlan - w.subFact) : null;
-  const subVerd = !w.subPlan ? '<button class="lnk" data-kpi>Задать план подписчиков</button>' : w.subFact == null ? ltHtml('n', 'Нет цифр') : w.subFact >= w.subPlan ? ltHtml('g', 'План выполнен') : ltHtml(w.subLight);
-  const days = Array.from({ length:7 }, (_, k) => { const d = addDays(ws, k), its = S.items.filter(i => !f || i.dir === f);
+  const verd = !w.plan ? '<button class="lnk" data-kpi="vid">Задать KPI видео</button>' : w.left === 0 ? ltHtml('g', 'План недели выполнен') : past ? ltHtml(w.light, `Не добрали ${w.left}`) : w.el ? ltHtml(w.light) : ltHtml('n', 'Неделя впереди');
+  const its = S.items.filter(i => !f || i.dir === f);
+  const days = Array.from({ length:7 }, (_, k) => { const d = addDays(ws, k);
     return `<div class="day${d === today() ? ' t' : ''}${d > today() ? ' f' : ''}"><small>${DOW[k]}, ${fmt(d)}</small><b>${its.filter(i => i.pub === d).length}</b><span>вышло</span><div class="mut" style="font-size:11px;margin-top:2px">снято ${its.filter(i => i.shot === d).length}</div></div>`; }).join('');
-  // таблица недель: с первой активности, 8 последних + следующая
-  const first = [...S.items.flatMap(i => [i.created, i.pub, i.shot]), ...accsOf(f).flatMap(a => a.log.map(r => r.d))].filter(Boolean).reduce((a, b) => a < b ? a : b, today()), w0 = mondayOf(first);
-  const rows = [];
-  for (let k = -7; k <= 1; k++){ const s = addDays(cur, k * 7); if (s < w0 && s !== ws) continue; const x = weekStats(s, f), fut = s > cur, dash = '<span class="mut">—</span>';
-    rows.push(`<tr class="go${s === ws ? ' cur' : ''}" data-pickwk="${s}"><td>${fmt(s)} – ${fmt(x.we)}${s === cur ? ' <span class="mut">· сейчас</span>' : ''}</td>
-      <td>${x.plan}</td><td class="hm">${fut ? dash : x.scr}</td><td class="hm">${fut ? dash : x.shot}</td><td>${fut ? dash : x.pub}</td>
-      <td>${fut ? '' : `${x.pct}%<span class="bar"><i style="width:${Math.min(100, x.pct)}%;background:${barC(x.light)}"></i></span>`}</td>
-      ${hasAcc ? `<td>${sgn(x.subPlan)}</td><td>${fut ? dash : sgn(x.subFact)}</td>` : ''}</tr>`); }
+  const dash = '<span class="mut">—</span>';
+  const rows = weekRows(f, 'vid').map(s => { const x = weekStats(s, f), fut = s > cur;
+    return `<tr class="go${s === ws ? ' cur' : ''}" data-pickwk="${s}"><td>${fmt(s)} – ${fmt(x.we)}${s === cur ? ' <span class="mut">· сейчас</span>' : ''}</td><td>${x.plan}</td><td class="hm">${fut ? dash : x.scr}</td><td class="hm">${fut ? dash : x.shot}</td><td>${fut ? dash : x.pub}</td>
+      <td>${fut ? '' : `${x.pct}%<span class="bar"><i style="width:${Math.min(100, x.pct)}%;background:${barC(x.light)}"></i></span>`}</td></tr>`; }).join('');
   const m = monthStats(past ? w.we : today(), f);
-  const accRows = S.dirs.filter(d => !f || d.id === f).flatMap(d => d.accounts.map(a => { const r = lastOf(a), b = baseOf(a, ws, w.we < today() ? w.we : today()), now = r?.v ?? null;
-    return `<div class="acc">${platIco(a.platform)}<div class="an"><b>@${esc(a.handle || '—')}</b><small>${esc(d.name)} · ${r ? `${r.src === 'auto' ? 'авто' : 'вручную'}, ${r.at ? fmtAt(r.at) : fmt(r.d)}` : 'цифр ещё нет'}${a.err && a.platform !== 'tiktok' ? ` · <span class="warn">${PERR[a.err] || a.err}</span>` : ''}</small></div>
-      <div class="av"><b>${num(now)}</b><small>${b != null && now != null ? `${sgn(valAt(a, w.we < today() ? w.we : today()) - b)} за неделю` : 'подписчиков'}</small></div>
-      <input type="number" min="0" inputmode="numeric" placeholder="Внести" data-accval="${a.id}" aria-label="Подписчиков сейчас у @${esc(a.handle)}"></div>`; })).join('');
-  const byDir = !f && S.dirs.length > 1 ? `<div class="pf-sec"><div class="pf-sh">По направлениям<span class="mut">эта неделя</span></div><table class="pf-tab"><thead><tr><th>Направление</th><th>Видео: план</th><th>Вышло</th><th class="hm">Выполнение</th><th>Подписчики: план</th><th>Набрано</th></tr></thead><tbody>
-    ${S.dirs.map(d => { const x = weekStats(ws, d.id); return `<tr class="go" data-dsel="${d.id}"><td><span class="ser-dot" style="background:${d.color}"></span> ${esc(d.name)}</td><td>${x.plan}</td><td>${x.pub}</td><td class="hm">${x.pct}%<span class="bar"><i style="width:${Math.min(100, x.pct)}%;background:${barC(x.light)}"></i></span></td><td>${sgn(x.subPlan)}</td><td>${sgn(x.subFact)}${x.subPlan && x.subFact != null ? ` <span class="mut">${Math.round(x.subFact / x.subPlan * 100)}%</span>` : ''}</td></tr>`; }).join('')}</tbody></table></div>` : '';
+  const byDir = !f && S.dirs.length > 1 ? `<div class="pf-sec"><div class="pf-sh">По направлениям</div><table class="pf-tab"><thead><tr><th>Направление</th><th>План</th><th class="hm">Снято</th><th>Вышло</th><th>Выполнение</th></tr></thead><tbody>
+    ${S.dirs.map(d => { const x = weekStats(ws, d.id); return `<tr class="go" data-dsel="${d.id}"><td><span class="ser-dot" style="background:${d.color}"></span> ${esc(d.name)}</td><td>${x.plan}</td><td class="hm">${x.shot}</td><td>${x.pub}</td><td>${x.pct}%<span class="bar"><i style="width:${Math.min(100, x.pct)}%;background:${barC(x.light)}"></i></span></td></tr>`; }).join('')}</tbody></table></div>` : '';
   $('#body').innerHTML = dirBar() + `<div class="page">
-    <div class="pf-sec" style="margin-top:0"><div class="pf-sh">Контент<span class="mut">KPI ${w.plan} ${rolW(w.plan)} на неделю</span><span class="sp"></span>${ctVerd}</div>
-      <div class="pf-hero five" style="margin-top:12px">${tile('План', w.plan, null, null, w.el && w.el < 7 && w.plan ? `к сегодня по темпу ${Math.round(w.pace)}` : '')}${tile('Сценарии', w.scr, w.plan, pctOf(w.scr, w.plan))}${tile('Снято', w.shot, w.plan, pctOf(w.shot, w.plan))}${tile('Опубликовано', w.pub, w.plan, pctOf(w.pub, w.plan), `${w.pct}%`)}${tile('Осталось', w.left, null, null, w.left && isCur ? `≈${Math.ceil(w.left / daysLeft)} в день` : '')}</div>
-      <div class="days">${days}</div></div>
-    <div class="pf-sec"><div class="pf-sh">Подписчики<span class="mut">${w.subPlan ? `план прироста ${sgn(w.subPlan)} за неделю` : 'план не задан'}</span><span class="sp"></span>${hasAcc ? subVerd : ''}</div>
-      ${hasAcc ? `<div class="pf-hero" style="margin-top:12px">${tile('План прироста', sgn(w.subPlan), null, null, w.subPlan && w.el && w.el < 7 ? `к сегодня по темпу ${sgn(Math.round(w.subPace))}` : '')}${tile('Набрано', sgn(w.subFact), w.subPlan || null, w.subPlan && w.subFact != null ? pctOf(w.subFact, w.subPlan) : null, w.subPlan && w.subFact != null ? `${Math.round(w.subFact / w.subPlan * 100)}%` : '')}${tile('Сейчас всего', num(ss.now), null, null, `${ss.accs.length} ${plural(ss.accs.length, 'аккаунт', 'аккаунта', 'аккаунтов')}`)}${tile('Осталось', num(subLeft), null, null, subLeft && isCur ? `≈${num(Math.ceil(subLeft / daysLeft))} в день` : '')}</div>
-        <div class="pf-sh" style="margin-top:18px">Аккаунты<span class="sp"></span><button class="tbtn" data-pull>↻ Обновить</button></div>${accRows}`
-      : `<div class="note" style="padding:14px 0;border:0">${S.dirs.length ? `Привяжите аккаунты направления — Instagram, YouTube, Telegram или TikTok, — и здесь появится план-факт по подписчикам. <button class="lnk" data-go="settings">Добавить аккаунт</button>` : `Создайте направление (например, «VPN») и привяжите к нему аккаунты — появится план-факт по подписчикам. <button class="lnk" data-newdir>＋ Направление</button>`}</div>`}</div>
+    <div class="pf-sh" style="border:0;padding:0 0 12px">KPI ${w.plan} ${rolW(w.plan)} на неделю<span class="sp"></span>${verd}</div>
+    <div class="pf-hero five">${tile('План', w.plan, null, null, w.el && w.el < 7 && w.plan ? `к сегодня по темпу ${Math.round(w.pace)}` : '')}${tile('Сценарии', w.scr, w.plan, pctOf(w.scr, w.plan))}${tile('Снято', w.shot, w.plan, pctOf(w.shot, w.plan))}${tile('Опубликовано', w.pub, w.plan, pctOf(w.pub, w.plan), `${w.pct}%`)}${tile('Осталось', w.left, null, null, w.left && isCur ? `≈${Math.ceil(w.left / daysLeft)} в день` : '')}</div>
+    <div class="days">${days}</div>
     ${byDir}
-    <div class="pf-sec"><div class="pf-sh">По неделям<span class="mut">${m.name}: вышло ${m.pub} из ${m.plan}${hasAcc ? ` · подписчики ${sgn(m.subFact)} из ${sgn(m.subPlan)}` : ''}</span></div>
-      <table class="pf-tab"><thead><tr><th>Неделя</th><th>План</th><th class="hm">Сценарии</th><th class="hm">Снято</th><th>Вышло</th><th>Выполнение</th>${hasAcc ? '<th>Подписч. план</th><th>Факт</th>' : ''}</tr></thead><tbody>${rows.join('')}</tbody></table></div>
+    <div class="pf-sec"><div class="pf-sh">По неделям<span class="mut">${m.name}: вышло ${m.pub} из ${m.plan}</span></div>
+      <table class="pf-tab"><thead><tr><th>Неделя</th><th>План</th><th class="hm">Сценарии</th><th class="hm">Снято</th><th>Вышло</th><th>Выполнение</th></tr></thead><tbody>${rows}</tbody></table></div>
   </div>`;
-  paintPull();
 }
 function monthStats(d0, f = ''){
   const d = parse(d0), a = iso(new Date(d.getFullYear(), d.getMonth(), 1)), b = iso(new Date(d.getFullYear(), d.getMonth() + 1, 0));
@@ -225,26 +227,56 @@ function monthStats(d0, f = ''){
   return { name:MONTHS[d.getMonth()], plan:Math.round(plan), subPlan:Math.round(sp), ...ctStats(a, b, f), subFact:subStats(a, b, f).fact };
 }
 
+// ---------- аккаунты (подписчики) ----------
+function viewAcc(){
+  if (ui.dir && !dirById(ui.dir)) ui.dir = '';
+  const cur = mondayOf(today()), ws = curWs(), f = ui.dir, w = weekStats(ws, f), ss = subStats(ws, w.we, f), isCur = ws === cur;
+  weekNav('Аккаунты', S.dirs.length ? '<button class="tbtn" data-kpi="subs">План подписчиков</button><button class="tbtn" data-pull>↻ Обновить</button>' : '');
+  if (!S.dirs.length){ $('#body').innerHTML = `<div class="empty"><h3>Сначала направление</h3><p>Создайте направление — например, «VPN» — и привяжите к нему аккаунты:<br>Instagram, YouTube, Telegram или TikTok. Здесь будет план-факт по подписчикам.</p><div class="acts"><button class="tbtn pri" data-newdir>＋ Направление</button></div></div>`; return; }
+  const end = w.we < today() ? w.we : today(), daysLeft = Math.max(1, 7 - w.el + (isCur ? 1 : 0)), left = w.subPlan && w.subFact != null ? Math.max(0, w.subPlan - w.subFact) : null;
+  const verd = !w.subPlan ? '<button class="lnk" data-kpi="subs">Задать план прироста</button>' : w.subFact == null ? ltHtml('n', 'Нет цифр') : w.subFact >= w.subPlan ? ltHtml('g', 'План выполнен') : ltHtml(w.subLight);
+  const groups = S.dirs.filter(d => !f || d.id === f).map(d => { const t = subStats(ws, w.we, d.id);
+    return `<div class="agrp"><div class="agh"><span class="ser-dot" style="background:${d.color}"></span><b>${esc(d.name)}</b><span class="mut">${num(t.now)} · ${sgn(t.fact)} за неделю</span><span class="sp"></span><button class="tbtn gh" data-addopen="${d.id}">＋ Аккаунт</button></div>
+      ${d.accounts.map(a => { const r = lastOf(a), b = baseOf(a, ws, end), v = valAt(a, end);
+        return `<div class="acc">${platIco(a.platform)}<div class="an"><b>@${esc(a.handle)}</b><small>${PLAT[a.platform][0]} · ${r ? `${r.src === 'auto' ? 'авто' : 'вручную'}, ${r.at ? fmtAt(r.at) : fmt(r.d)}` : 'цифр ещё нет'}${a.err && a.platform !== 'tiktok' ? ` · <span class="warn">${PERR[a.err] || a.err}</span>` : ''}</small></div>
+          <div class="av"><b>${num(r?.v ?? null)}</b><small>${b != null && v != null ? `${sgn(v - b)} за неделю` : 'подписчиков'}</small></div>
+          <input type="number" min="0" inputmode="numeric" placeholder="Внести" data-accval="${a.id}" aria-label="Подписчиков сейчас у @${esc(a.handle)}"><button class="tbtn gh ic danger" data-adel="${a.id}" aria-label="Отвязать @${esc(a.handle)}">✕</button></div>`; }).join('')}
+      ${ui.addOpen === d.id || !d.accounts.length ? `<form class="acc addacc" data-addacc="${d.id}"><select name="p" aria-label="Площадка">${Object.entries(PLAT).map(([k, v]) => `<option value="${k}">${v[0]}</option>`).join('')}</select><input type="text" name="h" placeholder="@ник или ссылка на аккаунт" aria-label="Ник аккаунта"><button class="tbtn">Привязать</button></form>` : ''}</div>`; }).join('');
+  const rows = weekRows(f, 'subs').map(s => { const x = weekStats(s, f), fut = s > cur, dlt = x.subFact == null ? null : x.subFact - x.subPlan;
+    return `<tr class="go${s === ws ? ' cur' : ''}" data-pickwk="${s}"><td>${fmt(s)} – ${fmt(x.we)}${s === cur ? ' <span class="mut">· сейчас</span>' : ''}</td><td>${sgn(x.subPlan)}</td><td>${fut ? '<span class="mut">—</span>' : sgn(x.subFact)}</td>
+      <td>${fut || dlt == null || !x.subPlan ? '' : `<span style="color:${dlt >= 0 ? '#7ED3A6' : '#F08A8A'}">${sgn(dlt)}</span>`}</td><td>${fut || x.subFact == null || !x.subPlan ? '' : `${Math.round(x.subFact / x.subPlan * 100)}%<span class="bar"><i style="width:${pctOf(x.subFact, x.subPlan)}%;background:${barC(light(x.subFact, x.subPlan))}"></i></span>`}</td></tr>`; }).join('');
+  $('#body').innerHTML = dirBar() + `<div class="page">
+    <div class="pf-sh" style="border:0;padding:0 0 12px">${w.subPlan ? `План прироста ${sgn(w.subPlan)} за неделю` : 'План прироста не задан'}<span class="sp"></span>${verd}</div>
+    <div class="pf-hero">${tile('План прироста', sgn(w.subPlan), null, null, w.subPlan && w.el && w.el < 7 ? `к сегодня по темпу ${sgn(Math.round(w.subPace))}` : '')}${tile('Набрано', sgn(w.subFact), w.subPlan || null, w.subPlan && w.subFact != null ? pctOf(w.subFact, w.subPlan) : null, w.subPlan && w.subFact != null ? `${Math.round(w.subFact / w.subPlan * 100)}%` : '')}${tile('Сейчас всего', num(ss.now), null, null, `${ss.accs.length} ${plural(ss.accs.length, 'аккаунт', 'аккаунта', 'аккаунтов')}`)}${tile('Осталось', num(left), null, null, left && isCur ? `≈${num(Math.ceil(left / daysLeft))} в день` : '')}</div>
+    <div class="pf-sec">${groups}</div>
+    <div class="pf-sec"><div class="pf-sh">По неделям</div>
+      <table class="pf-tab"><thead><tr><th>Неделя</th><th>План</th><th>Факт</th><th>Разница</th><th>Выполнение</th></tr></thead><tbody>${rows}</tbody></table></div>
+    <p class="mut" style="font-size:12px;line-height:1.5;margin-top:18px">Цифры обновляются сами каждые 10 минут, пока страница открыта: Telegram — публичные каналы через бота Kaizen AI; YouTube и Instagram — когда в Vercel заданы ключи. TikTok — вручную, полем «Внести».</p>
+  </div>`;
+  paintPull();
+}
+
 // ---------- KPI недели ----------
-function kpiModal(){
-  closeModal(); const ws = ui.ws || mondayOf(today()), keys = planKeys(), own = !!S.weeks[ws];
-  const L = $('#layer'), m = document.createElement('div'); m.className = 'scrim'; m.dataset.modal = 'kpi';
-  m.innerHTML = `<div class="modal" role="dialog" aria-label="KPI недели"><div class="mh">KPI на неделю</div>
-    <div class="mb"><table class="pf-tab"><thead><tr><th>Направление</th><th>Видео в неделю</th><th>Прирост подписчиков</th></tr></thead><tbody>
-      ${keys.map(k => { const d = dirById(k), p = planOne(ws, k); return `<tr><td>${d ? `<span class="ser-dot" style="background:${d.color}"></span> ${esc(d.name)}` : 'Весь контент'}</td><td><input type="number" min="0" max="999" data-kp="${k}" value="${p.vid}"></td><td>${d ? `<input type="number" min="0" style="width:90px" data-ks="${k}" value="${p.subs}">` : '<span class="mut">нет аккаунтов</span>'}</td></tr>`; }).join('')}</tbody></table>
+function kpiModal(kind = 'vid'){
+  closeModal(); const ws = curWs(), keys = kind === 'subs' ? S.dirs.map(d => d.id) : planKeys(), own = keys.some(k => S.weeks[ws]?.[k]?.[kind] != null);
+  const L = $('#layer'), m = document.createElement('div'); m.className = 'scrim'; m.dataset.modal = 'kpi'; m.dataset.kind = kind;
+  m.innerHTML = `<div class="modal" role="dialog" aria-label="${kind === 'subs' ? 'План подписчиков' : 'KPI недели'}"><div class="mh">${kind === 'subs' ? 'План прироста подписчиков на неделю' : 'Сколько видео выпускать в неделю'}</div>
+    <div class="mb"><table class="pf-tab"><thead><tr><th>Направление</th><th>${kind === 'subs' ? 'Прирост' : 'Видео'}</th></tr></thead><tbody>
+      ${keys.map(k => { const d = dirById(k); return `<tr><td>${d ? `<span class="ser-dot" style="background:${d.color}"></span> ${esc(d.name)}` : 'Весь контент'}</td><td><input type="number" min="0" style="width:90px" data-kv="${k}" value="${planOne(ws, k)[kind]}"></td></tr>`; }).join('')}</tbody></table>
       <label class="kscope"><input type="radio" name="ksc" value="all"${own ? '' : ' checked'}> Для всех недель</label>
       <label class="kscope"><input type="radio" name="ksc" value="one"${own ? ' checked' : ''}> Только для недели ${fmt(ws)} – ${fmt(addDays(ws, 6))}</label>
-      ${own ? '<button class="lnk" data-kreset style="margin:4px 0 6px 22px">Вернуть общий KPI для этой недели</button>' : ''}</div>
+      ${own ? '<button class="lnk" data-kreset style="margin:4px 0 6px 22px">Вернуть общий план для этой недели</button>' : ''}</div>
     <div class="mf"><span class="sp"></span><button class="tbtn gh" data-mclose>Отмена</button><button class="tbtn pri" data-ksave>Сохранить</button></div></div>`;
   L.appendChild(m);
 }
 function kpiSave(){
-  const m = $('[data-modal="kpi"]'); if (!m) return; const ws = ui.ws || mondayOf(today()), one = $('input[name="ksc"]:checked', m)?.value === 'one';
-  const target = one ? (S.weeks[ws] = S.weeks[ws] || {}) : S.plan;
-  planKeys().forEach(k => { const v = $(`[data-kp="${k}"]`, m), s = $(`[data-ks="${k}"]`, m);
-    target[k] = { vid:Math.max(0, Math.round(+v?.value) || 0), subs:Math.max(0, Math.round(+s?.value) || 0) }; });
-  closeModal(); commit(); toast(one ? 'KPI этой недели сохранён' : 'KPI на неделю сохранён');
+  const m = $('[data-modal="kpi"]'); if (!m) return; const kind = m.dataset.kind, ws = curWs(), one = $('input[name="ksc"]:checked', m)?.value === 'one';
+  $$('[data-kv]', m).forEach(i => { const k = i.dataset.kv, v = Math.max(0, Math.round(+i.value) || 0);
+    if (one){ const w = (S.weeks[ws] = S.weeks[ws] || {}); w[k] = { ...(w[k] || {}), [kind]:v }; }
+    else { S.plan[k] = { ...(S.plan[k] || {}), [kind]:v }; if (S.weeks[ws]?.[k]) delete S.weeks[ws][k][kind]; } });
+  closeModal(); commit(); toast(one ? 'План этой недели сохранён' : 'План на неделю сохранён');
 }
+function kpiReset(){ const m = $('[data-modal="kpi"]'), kind = m?.dataset.kind, w = S.weeks[curWs()]; if (w) Object.values(w).forEach(x => delete x[kind]); closeModal(); commit(); }
 
 // ---------- производство ----------
 function rowHtml(i){
@@ -280,18 +312,15 @@ function viewProd(){
 // ---------- настройки: направления и аккаунты ----------
 function viewSettings(){
   $('#top').innerHTML = topHtml('Настройки');
-  $('#body').innerHTML = `<div class="page" style="max-width:760px">
-    <div class="pf-sec" style="margin-top:0"><div class="pf-sh">Направления и аккаунты<span class="sp"></span><button class="tbtn" data-newdir>＋ Направление</button></div>
-      ${S.dirs.map(d => `<div class="dcard"><div class="srow" style="border:0"><span class="ser-dot" style="background:${d.color}"></span><input type="text" value="${esc(d.name)}" data-dname="${d.id}" aria-label="Название направления">
+  $('#body').innerHTML = `<div class="page" style="max-width:720px">
+    <div class="pf-sec" style="margin-top:0"><div class="pf-sh">Направления<span class="sp"></span><button class="tbtn" data-newdir>＋ Направление</button></div>
+      ${S.dirs.map(d => `<div class="srow"><span class="ser-dot" style="background:${d.color}"></span><input type="text" value="${esc(d.name)}" data-dname="${d.id}" aria-label="Название направления">
           <span class="cols">${COLORS.map(c => `<button style="background:${c};color:${c}" class="${c === d.color ? 'on' : ''}" data-dcol="${d.id}" data-c="${c}" aria-label="Цвет"></button>`).join('')}</span>
-          <button class="tbtn gh danger" data-ddel="${d.id}" aria-label="Удалить направление">✕</button></div>
-        ${d.accounts.map(a => `<div class="srow sub">${platIco(a.platform)}<span style="flex:1">@${esc(a.handle)} <span class="mut" style="font-size:12px">${PLAT[a.platform][0]}${a.platform === 'tiktok' ? ' · вручную' : a.err ? ' · ' + (PERR[a.err] || a.err) : lastOf(a) ? ' · ' + num(lastOf(a).v) : ''}</span></span><button class="tbtn gh danger" data-adel="${a.id}" aria-label="Отвязать аккаунт">✕</button></div>`).join('')}
-        <form class="srow sub addacc" data-addacc="${d.id}"><select name="p" aria-label="Площадка">${Object.entries(PLAT).map(([k, v]) => `<option value="${k}">${v[0]}</option>`).join('')}</select><input type="text" name="h" placeholder="@ник или ссылка" aria-label="Ник аккаунта"><button class="tbtn">Привязать</button></form></div>`).join('')
-      || '<div class="note" style="padding:10px 0;border:0">Направлений нет. Направление — проект контента со своими аккаунтами: VPN, личный блог, кейсы.</div>'}
-      <p class="mut" style="font-size:12px;line-height:1.5;margin-top:12px">Подписчики обновляются сами каждые 10 минут, пока страница открыта: Telegram — публичные каналы через бота Kaizen AI, YouTube и Instagram — когда в Vercel заданы ключи (YOUTUBE_API_KEY; IG_GRAPH_TOKEN и IG_GRAPH_USER — бизнес- или авторский аккаунт Instagram). TikTok и всё, где автообновление не подключено, — цифра вручную в «План-факт → Аккаунты».</p></div>
+          <small>${d.accounts.length} ${plural(d.accounts.length, 'аккаунт', 'аккаунта', 'аккаунтов')}</small><button class="tbtn gh danger" data-ddel="${d.id}" aria-label="Удалить направление">✕</button></div>`).join('')
+      || '<div class="note" style="padding:10px 0;border:0">Направлений нет. Направление — проект контента: VPN, личный блог, кейсы. Аккаунты привязываются в разделе «Аккаунты».</div>'}</div>
     <div class="pf-sec"><div class="pf-sh">Данные</div>
       <div class="srow"><span style="flex:1">Скачать всё одним файлом (JSON)</span><button class="tbtn" data-export>Скачать</button></div>
-      <div class="srow"><span style="flex:1">Удалить все ролики<div class="mut" style="font-size:12px">Направления, аккаунты и KPI останутся</div></span><button class="tbtn danger" data-wipe>Очистить</button></div></div>
+      <div class="srow"><span style="flex:1">Удалить все ролики<div class="mut" style="font-size:12px">Направления, аккаунты и планы останутся</div></span><button class="tbtn danger" data-wipe>Очистить</button></div></div>
   </div>`;
 }
 function addDir(){
@@ -348,10 +377,10 @@ function createFromModal(){
 // ---------- отрисовка ----------
 function render(){
   if (!S) return;
-  if (!['pf', 'prod', 'settings'].includes(ui.view)) ui.view = 'pf';
+  if (!['pf', 'prod', 'acc', 'settings'].includes(ui.view)) ui.view = 'pf';
   const b = $('#body'), keep = b.scrollTop, same = render.last === ui.view + ui.dir; render.last = ui.view + ui.dir;
   paintSide();
-  if (ui.view === 'prod') viewProd(); else if (ui.view === 'settings') viewSettings(); else viewPf();
+  if (ui.view === 'prod') viewProd(); else if (ui.view === 'acc') viewAcc(); else if (ui.view === 'settings') viewSettings(); else viewPf();
   b.className = 'body';
   if (same) b.scrollTop = keep;
   drawer();
@@ -369,8 +398,9 @@ document.addEventListener('click', e => {
   { const b = c('[data-new]'); if (b){ ui.side = false; return newModal(ST[b.dataset.new] ? b.dataset.new : 'idea'); } }
   if (c('[data-create]')) return createFromModal();
   if (c('[data-ksave]')) return kpiSave();
-  if (c('[data-kreset]')){ delete S.weeks[ui.ws || mondayOf(today())]; closeModal(); commit(); return; }
-  if (c('[data-kpi]')) return kpiModal();
+  if (c('[data-kreset]')) return kpiReset();
+  { const b = c('[data-kpi]'); if (b) return kpiModal(b.dataset.kpi === 'subs' ? 'subs' : 'vid'); }
+  { const b = c('[data-addopen]'); if (b){ ui.addOpen = ui.addOpen === b.dataset.addopen ? '' : b.dataset.addopen; render(); $(`[data-addacc="${b.dataset.addopen}"] input`)?.focus(); return; } }
   if (c('[data-mclose]') || t.matches?.('.scrim')) return closeModal();
   { const b = c('[data-wk]'); if (b){ const cur = mondayOf(today()), k = +b.dataset.wk; ui.ws = k ? addDays(ui.ws || cur, k * 7) : null; if (ui.ws === cur) ui.ws = null; return render(); } }
   { const r = c('[data-pickwk]'); if (r){ ui.ws = r.dataset.pickwk === mondayOf(today()) ? null : r.dataset.pickwk; render(); $('#body').scrollTop = 0; return; } }
@@ -393,7 +423,7 @@ document.addEventListener('submit', e => {
   const d = dirById(f.dataset.addacc), p = f.elements.p.value, h = cleanHandle(f.elements.h.value);
   if (!d || !PLAT[p]) return; if (!h) return toast('Введите ник или ссылку на аккаунт');
   if (d.accounts.some(a => a.platform === p && a.handle.toLowerCase() === h.toLowerCase())) return toast('Этот аккаунт уже привязан');
-  d.accounts.push({ id:uid(), platform:p, handle:h, log:[], at:'', err:'' }); commit(); pullMetrics();
+  d.accounts.push({ id:uid(), platform:p, handle:h, log:[], at:'', err:'' }); ui.addOpen = ''; commit(); pullMetrics();
 });
 document.addEventListener('change', e => {
   const t = e.target;
