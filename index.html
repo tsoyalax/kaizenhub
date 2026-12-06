@@ -3772,6 +3772,24 @@ body.pro .kb-card .ab-ip i{width:8px;height:8px;border-radius:50%;background:var
 .w12-dd{width:10px;height:10px;border-radius:50%;background:var(--dc)}.w12-dirsw b{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .w12-db{height:6px;border-radius:3px;background:rgba(255,255,255,.08);overflow:hidden}.w12-db i{display:block;height:100%;background:var(--dc)}
 .w12-dirsw small{color:var(--muted);font-size:12px;white-space:nowrap}
+
+/* Launch PRO, таймлайн всех направлений: цвет — только направление (область). Отделы — нейтрально-серые, без своих цветов */
+body.pro .tg .tl-dlbl{border-left-color:var(--line-strong)!important}
+body.pro .tg .tl-dlane{background:rgba(255,255,255,.015)!important}
+body.pro .tg .tl-dlbl .dept-h .dept-tile{background:rgba(255,255,255,.06)!important;color:var(--muted)!important}
+body.pro .tg .tl-task.tl-dk .dept-tile{background:var(--bc)!important;color:#fff!important}
+body.pro .tg .tl-task.tl-dk .tlp-t{background:color-mix(in srgb,var(--bc) 22%,#141416)!important;border-color:color-mix(in srgb,var(--bc) 55%,transparent)!important;border-left:3px solid var(--bc)!important;color:#F1F1F3!important}
+body.pro .tg .tl-task.tl-dk .tlp-t small{color:color-mix(in srgb,var(--bc) 35%,#C9C9CF)!important}
+body.pro .tg .tl-task.tl-dk:hover .tlp-t{border-color:var(--bc)!important}
+body.pro .tg .tl-bar.tl-dk,body.pro .tg .tl-bar{color:var(--bc)!important}
+
+.w12-dstrip{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 14px}.w12-dstrip>small{font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-right:4px}
+.w12-ds{display:inline-flex;align-items:center;gap:8px;padding:6px 6px 6px 12px;border-radius:12px;border:1px solid var(--line);background:var(--surface)}
+.w12-ds>i{width:10px;height:10px;border-radius:50%;background:var(--dc)}.w12-ds b{font-size:13.5px;font-weight:600}.w12-ds em{font-style:normal;font-size:12px;color:var(--muted)}
+.w12-ds button{font:inherit;font-size:11.5px;font-weight:700;padding:3px 9px;border-radius:8px;border:0;cursor:pointer}
+.w12-ds.active button{background:color-mix(in srgb,#2BD576 18%,transparent);color:#5BD68A}.w12-ds.wait button{background:rgba(255,255,255,.07);color:var(--muted)}
+.w12-ds.wait{opacity:.75}.w12-ds.wait>i{background:transparent;border:2px solid var(--dc)}
+.rtf-dir{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;min-width:90px}.rtf-dir i{width:8px;height:8px;border-radius:50%;background:var(--dc)}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="/config.js"></script>
@@ -7574,6 +7592,22 @@ function w12MetricRows(w, n, big){
       <label>факт<input inputmode="decimal" data-w12v="${n}|${m.id}|fact" value="${fa ?? ''}" placeholder="0"></label>
       <span class="w12-mp${pc != null && pc >= 100 ? ' ok' : ''}">${pc == null ? '' : pc + '%'}</span></div>`; }).join('');
 }
+// Launch PRO: какие направления сейчас активны, а какие ждут. «Ждёт» — отмечено вручную (w.wait) или на этой неделе у направления
+// нет задач / неделя «до старта». Нажатие на статус переключает ручную отметку.
+function w12DirState(w){
+  if (w.wait) return 'wait'; if (!w.start) return 'wait';
+  const c = w12Calc(w); const n = Math.min(c.open, 12); if (w.weeks[n - 1]?.review?.skip) return 'wait';
+  return c.of(n).some(i => i.st !== 'done') ? 'active' : 'wait';
+}
+function w12DirStrip(){
+  const ds = w12Dirs().filter(w => w.start || w !== db.prefs.w12); if (ds.length < 2) return '';
+  const all = w12Dirs().filter(w => w.start);
+  return `<div class="w12-dstrip"><small>Направления сейчас</small>${ds.map(w => { const st = w12DirState(w); const i = all.indexOf(w); const col = TG_COLORS[(i < 0 ? 0 : i) % TG_COLORS.length];
+    const c = w.start ? w12Calc(w) : null; const n = c ? Math.min(c.open, 12) : 0; const a = c ? c.of(n) : []; const dn = a.filter(x => x.st === 'done').length;
+    return `<span class="w12-ds ${st}" style="--dc:${col}"><i></i><b>${esc(w12Name(w))}</b>${a.length ? `<em>${dn}/${a.length}</em>` : ''}<button type="button" data-w12wait="${rtDirId(w)}" title="${st === 'active' ? 'Отметить «ждёт»' : 'Отметить «активно»'}">${st === 'active' ? 'активно' : 'ждёт'}</button></span>`; }).join('')}</div>`;
+}
+document.addEventListener('click', e => { const b = e.target.closest?.('[data-w12wait]'); if (!b) return; e.preventDefault(); const w = w12Dirs().find(x => rtDirId(x) === b.dataset.w12wait); if (!w) return;
+  if (w12DirState(w) === 'active') w.wait = true; else delete w.wait; commit(); render(); });
 // Launch PRO: неделя общего цикла по всем направлениям — у каждого свой цвет, «сделано / всего», полоса и доска недели
 function w12DirsWeek(n){
   const ds = w12Dirs().filter(w => w.start); if (ds.length < 2) return '';
@@ -7952,10 +7986,15 @@ function renderRating(){
   const u = mgUnit(g), now = mgNow(g), pc = mgPct(g, now), t = mgTier(pc), nx = mgNext(pc);
   const from = mgVal(g, t[0]), to = nx ? mgVal(g, nx[0]) : from; const st = nx ? Math.max(0, Math.min(100, Math.round((now - from) / Math.max(1, to - from) * 100))) : 100;
   const ti = MG_TIERS.findIndex(x => x[1] === t[1]);
+  const all = w12Dirs().filter(d => (d.goals || [])[0]);
+  const tierAtG = (gg, v) => mgTier(mgPct(gg, v));
+  // история — на весь спринт: рост цифр целей всех направлений, новые звания; у строки — цвет и имя направления
+  const evs = all.flatMap((d, di) => { const gg = d.goals[0]; const lg = mgLog(gg); return lg.map((e, k) => { const prev = k ? +lg[k - 1].v : +gg.start || 0;
+    return { d, di, gg, e, prev }; }); }).sort((a, z) => String(z.e.d).localeCompare(String(a.e.d)));
   const log = mgLog(g).slice().reverse();
   const tierAt = v => mgTier(mgPct(g, v));
-  const hist = log.map((e, i) => { const prev = log[i + 1] ? +log[i + 1].v : +g.start || 0; const d = +e.v - prev; const up = tierAt(+e.v)[1] !== tierAt(prev)[1] && d > 0;
-    return `<li><span class="rtf-hd">${fmt(e.d)}</span><b>${w12Fmt(+e.v)} ${esc(u)}</b><span class="rtf-hdl ${d >= 0 ? 'up' : 'dn'}">${d >= 0 ? '+' : ''}${w12Fmt(d)}</span>${up ? `<span class="rtf-new"><img src="/ranks/${tierAt(+e.v)[1]}.png" alt="">Новое звание: ${tierAt(+e.v)[3]}</span>` : ''}</li>`; }).join('');
+  const hist = evs.map(({ d: dir, di, gg, e, prev }) => { const d = +e.v - prev; const up = tierAtG(gg, +e.v)[1] !== tierAtG(gg, prev)[1] && d > 0; const col = TG_COLORS[di % TG_COLORS.length];
+    return `<li style="--dc:${col}"><span class="rtf-hd">${fmt(e.d)}</span><span class="rtf-dir"><i></i>${esc(w12Name(dir))}</span><b>${w12Fmt(+e.v)} ${esc(mgUnit(gg))}</b><span class="rtf-hdl ${d >= 0 ? 'up' : 'dn'}">${d >= 0 ? '+' : ''}${w12Fmt(d)}</span>${up ? `<span class="rtf-new"><img src="/ranks/${tierAtG(gg, +e.v)[1]}.png" alt="">Новое звание: ${tierAtG(gg, +e.v)[3]}</span>` : ''}</li>`; }).join('');
   app.innerHTML = `<div class="rt rt-full">
     <section class="rtf-hero">
       <img class="rtf-em" src="/ranks/${t[1]}.png" alt="">
@@ -7970,7 +8009,7 @@ function renderRating(){
       <section class="rtf-box"><h3>Правила</h3>
         <p class="hint">Звание считается от цифры цели «${esc(g.name || 'цель')}»: старт ${w12Fmt(+g.start || 0)} → цель ${w12Fmt(+g.target || 0)} ${esc(u)}. Цифру обновляете в «Закрыть неделю» или в настройках цели. За каждое новое звание (начиная с серебра) — бокс со случайным призом: чем выше звание, тем выше шанс на дорогой приз.</p>
         <ol class="rtf-tiers">${MG_TIERS.map((x, i) => `<li class="${i < ti ? 'got' : i === ti ? 'cur' : ''}"><img src="/ranks/${x[1]}.png" alt=""><span><b>${x[3]}</b><small>${x[0]}% цели · ${w12Fmt(mgVal(g, x[0]))} ${esc(u)}</small></span><em>${i < ti ? 'Получено' : i === ti ? 'Сейчас' : `ещё ${w12Fmt(Math.max(0, mgVal(g, x[0]) - now))}`}</em></li>`).join('')}</ol></section>
-      <section class="rtf-box"><h3>История</h3>${hist ? `<ul class="rtf-hist">${hist}</ul>` : '<p class="hint">Здесь будет, как росла цифра цели и когда открывались новые звания.</p>'}
+      <section class="rtf-box"><h3>История спринта</h3><p class="hint" style="margin:-4px 0 10px">Все направления 12 недель</p>${hist ? `<ul class="rtf-hist">${hist}</ul>` : '<p class="hint">Здесь будет, как росла цифра цели и когда открывались новые звания.</p>'}
         <h3 class="rtf-h2">Мои награды${won.length ? ` · ${won.length}` : ''}</h3>
         ${won.length ? `<div class="mb-won rt-won">${won.map(x => `<label class="mb-wi${x.taken ? ' taken' : ''}">${mbCard(x.prize, 'sm')}<div><b>${esc(x.prize.name)}</b><small>бокс «${esc(MG_TIERS[mbTierIdx(x.tier)]?.[3] || '')}» · ${fmt(String(x.at || '').slice(0, 10))}</small></div><input type="checkbox" data-mbtake="${x.id}" ${x.taken ? 'checked' : ''} aria-label="Взял себе"></label>`).join('')}</div>` : '<p class="hint">Выпавшие призы появятся здесь — отмечайте, когда наградили себя.</p>'}</section>
     </div></div>`;
@@ -8197,7 +8236,7 @@ function renderW12(){
       ${w.weeks[n - 1].review ? `<div class="w12-sum"><small>Итог недели · ${fmt(w.weeks[n - 1].review.at.slice(0, 10))}</small>${w.weeks[n - 1].note ? `<p>${esc(w.weeks[n - 1].note)}</p>` : '<p class="hint">Итог не записан</p>'}<span class="w12-sum-n">сделано ${w.weeks[n - 1].review.done}${w.weeks[n - 1].review.moved ? ` · перенесено ${w.weeks[n - 1].review.moved}` : ''}${w.weeks[n - 1].review.backlog ? ` · в «Когда-нибудь» ${w.weeks[n - 1].review.backlog}` : ''}</span></div>` : ''}
       <footer>${ro ? `<button class="w12-open" data-w12view="${n}">Открыть доску недели →</button></footer></section>` : `${b ? `<button class="w12-open" data-w12open="${b.id}">Доска «${esc(b.name)}» →</button>` : ''}${cur ? w12CloseBtn(n, 'w12-open w12-close', 'Закрыть неделю') : ''}
         <select class="w12-sel" data-w12board="${n}" aria-label="Доска недели ${n}"><option value="">${b ? 'Другая доска…' : 'Привязать доску…'}</option>${infoBoards().filter(p => p !== b).map(p => `<option value="${p.id}">${esc(p.name)}</option>`).join('')}<option value="new">+ Новая доска «Неделя ${n}»</option></select></footer></section>`}`; };
-  app.innerHTML = `<div class="w12">${w12DirBar()}
+  app.innerHTML = `<div class="w12">${w12DirBar()}${PRO ? w12DirStrip() : ''}
     <div class="w12-rk">
       <div class="w12-stat">
         <span><small>Цель</small><b>${w.goal ? esc(w.goal) : '<button type="button" class="link" data-goset>задать в настройках</button>'}</b></span>
@@ -8381,7 +8420,7 @@ function togetherHtml(everything){
           <i class="tl-today" style="left:${xOf(t0)}px"></i>
           ${boards.filter(p => p.deadline && (p.goalName || p.goalSet) && p.deadline >= from && p.deadline <= to).map(p => `<i class="tl-goal" style="left:${xOf(p.deadline)}px"><span>${FLAG}${esc(goalName(p))} · ${esc(p.name)} · ${fmt(p.deadline)}</span></i>`).join('')}
           ${kds.slice().sort((a, z) => a.d.localeCompare(z.d)).map((k, j) => `<i class="tl-goal tl-key" style="left:${xOf(k.d)}px"><span style="top:${4 + (j % 3) * 20}px">${FLAG}${esc(k.name)} · ${esc(k.p.name)} · ${fmt(k.d)}</span></i>`).join('')}
-          ${lanes.flatMap(l => l.placed.map(i => `${i.start ? `<i class="tl-bar k-${k(i)}" style="left:${i.sx - 7}px;width:${i.px - i.sx + 14}px;top:${l.top + 8 + i.r * TL_ROW + 4}px"></i>` : ''}<button class="tl-task tg-task tl-dk k-${k(i)}" data-tgsub="${i.p.id}|${i.s.id}|${i.x.id}" style="--kh:${kbHue(i.s.name)};left:${i.px - 12}px;top:${l.top + 8 + i.r * TL_ROW + 3}px;--bc:${tgColor(i.p)}" title="${esc(i.p.name)} · ${esc(i.s.name)} · ${esc(i.x.name)} · ${i.start ? rangeTxt(i.start, i.due) : 'срок ' + fmt(i.due)}">${deptIco(i.s.name)}<span class="tlp-t">${boards.length > 1 ? `<em class="tgp-b" title="${esc(i.p.name)}">${esc(tgShort(i.p))}</em>` : ''}${esc(i.x.name)}<small>${fmt(i.due)}</small></span></button>`)).join('')}
+          ${lanes.flatMap(l => l.placed.map(i => `${i.start ? `<i class="tl-bar k-${k(i)}" style="left:${i.sx - 7}px;width:${i.px - i.sx + 14}px;top:${l.top + 8 + i.r * TL_ROW + 4}px;--bc:${tgColor(i.p)}"></i>` : ''}<button class="tl-task tg-task tl-dk k-${k(i)}" data-tgsub="${i.p.id}|${i.s.id}|${i.x.id}" style="--kh:${kbHue(i.s.name)};left:${i.px - 12}px;top:${l.top + 8 + i.r * TL_ROW + 3}px;--bc:${tgColor(i.p)}" title="${esc(i.p.name)} · ${esc(i.s.name)} · ${esc(i.x.name)} · ${i.start ? rangeTxt(i.start, i.due) : 'срок ' + fmt(i.due)}">${deptIco(i.s.name)}<span class="tlp-t">${boards.length > 1 ? `<em class="tgp-b" title="${esc(i.p.name)}">${esc(tgShort(i.p))}</em>` : ''}${esc(i.x.name)}<small>${fmt(i.due)}</small></span></button>`)).join('')}
         </div></div></div></div></div>`;
 }
 document.addEventListener('click', e => {
