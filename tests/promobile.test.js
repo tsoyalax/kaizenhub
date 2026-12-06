@@ -77,7 +77,7 @@ const dump = w => { const o = {}; for (let i = 0; i < w.localStorage.length; i++
   E(`{ const w = w12(); w.start = today(); w.goal = 'Цель'; commit(); }`); await wait(300); E('render()'); await wait(200);
   {
     assert.equal(d.querySelectorAll('.w12-wk').length, 1); assert.ok(!$('.w12-wk').classList.contains('pm-shut')); ok('под дорогой — одна неделя, раскрыта');
-    $('[data-w12pick="3"]').click(); await wait(200);
+    $('[data-w12pick="3"]').dispatchEvent(new w.MouseEvent('click', { bubbles:true })); await wait(200);
     assert.ok($('#w12w3') && !$('#w12w3').classList.contains('pm-shut')); ok('нажатие на неделю на дороге показывает её');
   }
   assert.deepEqual(o.errors.filter(e => !/Not implemented/.test(e)), []); ok('без ошибок');
