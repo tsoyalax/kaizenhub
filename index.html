@@ -3850,6 +3850,44 @@ body.pro .tg-legend{display:none!important}
 .tlp-lbl.on{background:color-mix(in srgb,var(--dc) 10%,#141416)}.tlp-lbl.on b{color:#fff}.tlp-lbl.dim{opacity:.6}
 .tlp-lane.on{background:linear-gradient(90deg,color-mix(in srgb,var(--dc) 12%,transparent),color-mix(in srgb,var(--dc) 4%,transparent))}
 .tlc.dim{opacity:.45}.tlc.dim:hover{opacity:1}
+
+/* Launch PRO: «Дорожная карта» — строгая шкала 12 недель и сетка направлений */
+body.pro .wr{padding:22px 24px 20px;border-radius:20px;border:1px solid var(--line);background:linear-gradient(180deg,#161618,#121214);margin:0 0 18px}
+.wr-hd{display:flex;justify-content:space-between;align-items:flex-end;gap:20px;flex-wrap:wrap;margin-bottom:18px}
+.wr-hd small{display:block;font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}.wr-hd b{font-size:20px;font-weight:700;letter-spacing:-.01em}
+.wr-kpi{display:flex;gap:28px}.wr-kpi b{font-size:18px;font-variant-numeric:tabular-nums}
+.wr-rail{position:relative}
+.wr-track{position:absolute;left:0;right:0;top:0;height:3px;border-radius:2px;background:rgba(255,255,255,.07);overflow:hidden}.wr-track b{display:block;height:100%;background:linear-gradient(90deg,#8A8A93,#F2F2F4)}
+.wr-cols{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:6px;padding-top:12px}
+.wr-col{display:grid;gap:4px;align-content:start;text-align:left;padding:10px 10px 12px;border-radius:12px;border:1px solid var(--line);background:#18181B;color:var(--ink);font:inherit;cursor:pointer;min-width:0;transition:border-color .12s,background .12s}
+.wr-col:hover{border-color:var(--line-strong)}
+.wr-k{font-size:11.5px;font-weight:700;letter-spacing:.02em}.wr-d{font-size:10.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wr-st{display:flex;align-items:center;gap:5px;font-size:10.5px;color:var(--muted)}.wr-dot{width:7px;height:7px;border-radius:50%;background:rgba(255,255,255,.18)}
+.wr-sc{font-size:15px;font-weight:700;font-variant-numeric:tabular-nums;margin-top:2px}
+.wr-bar{height:3px;border-radius:2px;background:rgba(255,255,255,.07);overflow:hidden}.wr-bar i{display:block;height:100%;background:#F2F2F4}
+.wr-col.done .wr-dot{background:#2BD576}.wr-col.done .wr-bar i{background:#2BD576}
+.wr-col.cur{border-color:#F2F2F4;background:#1E1E22;box-shadow:0 0 0 3px rgba(242,242,244,.08)}.wr-col.cur .wr-dot{background:#F2F2F4;box-shadow:0 0 0 3px rgba(242,242,244,.15)}
+.wr-col.lock{opacity:.55}.wr-col.lock .wr-sc{color:var(--muted)}
+.wr-col.sel{outline:2px solid color-mix(in srgb,#F2F2F4 55%,transparent);outline-offset:2px}
+.wr-grid{margin-top:20px;display:grid;gap:6px}
+.wr-gh,.wr-gr{display:grid;grid-template-columns:160px repeat(12,minmax(0,1fr));gap:6px;align-items:center}
+.wr-gh span{font-size:10.5px;font-weight:600;color:var(--muted);text-align:center}.wr-gh span:first-child{text-align:left;letter-spacing:.08em;text-transform:uppercase}
+.wr-gh span.cur{color:#F2F2F4}
+.wr-gn{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.wr-gn i{flex:none;width:9px;height:9px;border-radius:50%;background:var(--dc)}
+.wr-c{height:30px;border-radius:7px;border:1px solid rgba(255,255,255,.05);background:linear-gradient(0deg,color-mix(in srgb,var(--dc) 85%,transparent) var(--p),color-mix(in srgb,var(--dc) 10%,#18181B) var(--p));display:grid;place-items:center;cursor:pointer;font:inherit;padding:0}
+.wr-c b{font-size:10.5px;font-weight:700;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.6)}
+.wr-c.empty{background:#18181B}.wr-c.skip{background:repeating-linear-gradient(135deg,rgba(255,255,255,.04) 0 6px,transparent 6px 12px);border-style:dashed}
+.wr-c.sel{outline:2px solid #F2F2F4;outline-offset:1px}.wr-c:hover{border-color:var(--line-strong)}
+.wr-legend{display:flex;gap:16px;justify-content:flex-end;margin-top:6px;font-size:11px;color:var(--muted)}.wr-legend span{display:inline-flex;align-items:center;gap:6px}
+.wr-legend i{width:12px;height:12px;border-radius:3px}.lg0{background:#18181B;border:1px solid rgba(255,255,255,.1)}.lg1{background:linear-gradient(0deg,#8A8A93 40%,#2A2A2E 40%)}.lg2{background:#8A8A93}.lgs{background:repeating-linear-gradient(135deg,rgba(255,255,255,.15) 0 3px,transparent 3px 6px)}
+@media (max-width:1100px){.wr-cols{grid-template-columns:repeat(6,minmax(0,1fr))}}
+
+body.pro .w12-road.wr{height:auto!important;background:linear-gradient(180deg,#161618,#121214)!important}
+body.pro .wr .w12-rn.wr-col{position:relative!important;transform:none!important;width:auto!important;height:auto!important;border-radius:12px!important;display:grid!important;place-items:initial!important;color:var(--ink)!important;background:#18181B!important;border:1px solid var(--line)!important;box-shadow:none!important;text-decoration:none}
+body.pro .wr .w12-rn.wr-col:hover{transform:none!important;border-color:var(--line-strong)!important}
+body.pro .wr .w12-rn.wr-col.cur{border-color:#F2F2F4!important;background:#1E1E22!important;box-shadow:0 0 0 3px rgba(242,242,244,.08)!important}
+body.pro .wr .w12-rn.wr-col.done{background:#18181B!important;border-color:color-mix(in srgb,#2BD576 35%,transparent)!important}
+body.pro .wr .w12-rn.wr-col.past{border-color:var(--line)!important}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="/config.js"></script>
@@ -7850,7 +7888,34 @@ const w12Sel = open => { const n = +ui.w12Sel; return n >= 1 && n <= 12 ? n : Ma
 
 document.addEventListener('click', e => { const b = e.target.closest?.('[data-w12pick]'); if (!b) return; e.preventDefault(); e.stopPropagation(); ui.w12Sel = +b.dataset.w12pick; ui.pmWk = ui.w12Sel; render(); }, true);
 document.addEventListener('click', e => { if (e.target.closest?.('[data-w12dir]')) ui.w12Sel = null; }, true);
+// Launch PRO: «Дорожная карта» без мультяшной дороги — строгая шкала 12 недель и сетка «направление × неделя»
+function w12RailHtml(w, open, wk, closed, scores){
+  const t0 = today(); const sel = ui.w12Sel || Math.min(open, 12); const end = addDays(w.start, 83);
+  const calPct = Math.max(0, Math.min(100, Math.round(diffDays(t0, w.start) / 84 * 100)));
+  const nClosed = Array.from({ length:12 }, (_, i) => closed(i + 1)).filter(Boolean).length;
+  const dirs = w12Dirs().filter(d => d.start); const calcs = dirs.map(d => ({ d, c:w12Calc(d) }));
+  const cols = Array.from({ length:12 }, (_, i) => { const n = i + 1; const ws = addDays(w.start, i * 7), we = addDays(ws, 6);
+    const st = closed(n) ? 'done' : n === open ? 'cur' : n > open ? 'lock' : 'past'; const sc = scores[i];
+    return `<button type="button" class="w12-rn wr-col ${st}${n === sel ? ' sel' : ''}${n === wk ? ' cal' : ''}" data-w12pick="${n}" aria-pressed="${n === sel}">
+      <span class="wr-k">Неделя ${n}</span><span class="wr-d">${fmt(ws)} – ${fmt(we)}</span>
+      <span class="wr-st"><i class="wr-dot"></i>${st === 'done' ? 'пройдена' : st === 'cur' ? 'сейчас' : st === 'lock' ? 'впереди' : 'открыта'}</span>
+      <span class="wr-sc">${sc != null ? sc + '%' : '—'}</span><span class="wr-bar"><i style="width:${sc || 0}%"></i></span></button>`; }).join('');
+  const grid = calcs.length > 1 ? `<div class="wr-grid" style="--n:12">
+    <div class="wr-gh"><span>Направления</span>${Array.from({ length:12 }, (_, i) => `<span class="${i + 1 === Math.min(open, 12) ? 'cur' : ''}">${i + 1}</span>`).join('')}</div>
+    ${calcs.map(({ d, c }, di) => { const col = TG_COLORS[di % TG_COLORS.length];
+      return `<div class="wr-gr" style="--dc:${col}"><span class="wr-gn"><i></i>${esc(w12Name(d))}</span>${Array.from({ length:12 }, (_, i) => { const n = i + 1; const k = d.weeks[i] || {};
+        if (k.review?.skip) return `<span class="wr-c skip" title="${esc(w12Name(d))} · неделя ${n}: до старта"></span>`;
+        const a = c.of(n), dn = c.doneOf(n); const pc = a.length ? Math.round(dn / a.length * 100) : null;
+        return `<button type="button" class="wr-c${pc == null ? ' empty' : ''}${n === sel ? ' sel' : ''}" data-w12pick="${n}" style="--p:${pc == null ? 0 : Math.max(18, pc)}%" title="${esc(w12Name(d))} · неделя ${n}: ${pc == null ? 'нет задач' : `${dn} из ${a.length} · ${pc}%`}">${pc == null ? '' : `<b>${pc}%</b>`}</button>`; }).join('')}</div>`; }).join('')}
+    <div class="wr-legend"><span><i class="lg0"></i>нет задач</span><span><i class="lg1"></i>начато</span><span><i class="lg2"></i>сделано</span><span><i class="lgs"></i>до старта</span></div></div>` : '';
+  return `<section class="w12-road wr">
+    <header class="wr-hd"><div><small>Цикл 12 недель</small><b>${fmt(w.start)} – ${fmt(end)}</b></div>
+      <div class="wr-kpi"><span><small>Пройдено недель</small><b>${nClosed} из 12</b></span><span><small>Время цикла</small><b>${calPct}%</b></span><span><small>Осталось</small><b>${Math.max(0, diffDays(end, t0) + 1)} ${plural(Math.max(0, diffDays(end, t0) + 1), 'день', 'дня', 'дней')}</b></span></div></header>
+    <div class="wr-rail"><i class="wr-track"><b style="width:${calPct}%"></b></i><div class="wr-cols">${cols}</div></div>
+    ${grid}</section>`;
+}
 function w12RoadHtml(w, open, wk, closed, scores){
+  if (PRO) return w12RailHtml(w, open, wk, closed, scores);
   const W = 1000, H = 230, N = 12;
   const pts = Array.from({ length:N }, (_, i) => { const t = i / (N - 1); return [50 + t * (W - 100), H / 2 + Math.sin(t * Math.PI * 2.25 + .4) * 62]; });
   let d = `M${pts[0][0]} ${pts[0][1]}`;   // плавная кривая через точки (Catmull-Rom → кривые Безье)
